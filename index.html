@@ -10,6 +10,9 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" href="applogoremoved.png">
     <link rel="apple-touch-icon" href="applogoremoved.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&display=swap">
     <title>CardGolf 3D - Professional Edition</title>
     <script src="./three.min.js"></script>
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -3205,6 +3208,13 @@
             { id: 'tapeheart', names: { de:'Klebeband-Herz', en:'Tape Heart', ru:'Сердце из скотча', es:'Corazón de Cinta', tr:'Bant Kalbi', ar:'قلب الشريط اللاصق', fr:'Cœur de Ruban', ja:'テープの心臓', zh:'胶带之心', ko:'테이프 하트' }, color: 0xffb74d, price: -1, glow: true, storyLocked: true }
         ];
 
+        // ===== WEIHNACHTS-UPDATE 2026: Skins (im Shop nur bis 30.12.2026 0 Uhr Berlin; gekaufte bleiben nutzbar) =====
+        ballSkins.push(
+            { id: 'xmas_candy', xmas: true, names: { de:'Zuckerstange', en:'Candy Cane', ru:'Леденец', es:'Bastón de Caramelo', tr:'Şeker Bastonu', ar:'عصا الحلوى', fr:'Sucre d’orge', ja:'キャンディケイン', zh:'拐杖糖', ko:'캔디 케인' }, color: 0xe53935, price: 150 },
+            { id: 'xmas_tree',  xmas: true, names: { de:'Tannenbaum', en:'Christmas Tree', ru:'Ёлка', es:'Árbol de Navidad', tr:'Noel Ağacı', ar:'شجرة الميلاد', fr:'Sapin de Noël', ja:'クリスマスツリー', zh:'圣诞树', ko:'크리스마스 트리' }, color: 0x1b9e4b, price: 250, glow: true },
+            { id: 'xmas_star',  xmas: true, names: { de:'Weihnachtsstern', en:'Christmas Star', ru:'Рождественская звезда', es:'Estrella Navideña', tr:'Noel Yıldızı', ar:'نجمة الميلاد', fr:'Étoile de Noël', ja:'クリスマススター', zh:'圣诞之星', ko:'크리스마스 별' }, color: 0xffd54f, price: 400, metal: true, glow: true }
+        );
+
         const clubSkins = [
             { id: 'wood',      names: { de:'Holz Putter', en:'Wood Putter', ru:'Деревянная клюшка', es:'Palo de Madera', tr:'Tahta Putter', ar:'مضرب خشبي', fr:'Putter en Bois', ja:'ウッドパター', zh:'木制推杆', ko:'나무 퍼터' }, color: 0x7e5c42, price: 0 },
             { id: 'iron',      names: { de:'Eisen', en:'Iron', ru:'Железо', es:'Hierro', tr:'Demir', ar:'حديد', fr:'Fer', ja:'アイアン', zh:'铁杆', ko:'아이언' }, color: 0x95a5a6, price: 200 },
@@ -3239,6 +3249,10 @@
             { id: 'uchiha',    names: { de:'Uchiha', en:'Uchiha', ru:'Учиха', es:'Uchiha', tr:'Uçiha', ar:'أوتشيها', fr:'Uchiha', ja:'うちは', zh:'宇智波', ko:'우치하' }, color: 0xcc0000, price: 10000 },
             { id: 'pixel_iron',names: { de:'Pixel Iron', en:'Pixel Iron', ru:'Пиксель-железо', es:'Hierro Pixel', tr:'Piksel Demir', ar:'حديد بيكسل', fr:'Fer Pixel', ja:'ピクセルアイアン', zh:'像素铁杆', ko:'픽셀 아이언' }, color: 0x00ff88, price: 1500 }
         ];
+
+        clubSkins.push(
+            { id: 'xmas_cane', xmas: true, names: { de:'Zuckerstangen-Schläger', en:'Candy Cane Putter', ru:'Клюшка-леденец', es:'Palo Bastón de Caramelo', tr:'Şeker Bastonu Putter', ar:'مضرب عصا الحلوى', fr:'Putter Sucre d’orge', ja:'キャンディケインパター', zh:'拐杖糖推杆', ko:'캔디 케인 퍼터' }, color: 0xd32f2f, price: 300 }
+        );
 
         let currentLevelIdx = 0;
         let currentAchFilter = 'Alle';
@@ -4405,7 +4419,7 @@
             const boughtLabel = T('shopBought') || 'Bought';
             const skinGrid = document.getElementById('shop-skins');
             skinGrid.innerHTML = '';
-            ballSkins.filter(sk => !sk.ephemeral).forEach(skin => {
+            ballSkins.filter(sk => !sk.ephemeral && (!window.cgXmasSkinVisible || cgXmasSkinVisible(sk))).forEach(skin => {
                 const item = document.createElement('div');
                 const owned = savePath.purchasedSkins.includes(skin.id);
                 const locked = skin.storyLocked && !owned;
@@ -4426,7 +4440,7 @@
 
             const clubGrid = document.getElementById('shop-clubs');
             clubGrid.innerHTML = '';
-            clubSkins.forEach(club => {
+            clubSkins.filter(c => !window.cgXmasSkinVisible || cgXmasSkinVisible(c)).forEach(club => {
                 const item = document.createElement('div');
                 item.className = 'shop-item' + (savePath.currentClub === club.id ? ' selected' : '');
                 const displayName = (club.names && club.names[lang]) ? club.names[lang] : (club.names ? club.names['en'] : club.id);
@@ -9058,7 +9072,7 @@
 
             // ---------- Overlays / Sichtbarkeit ----------
             const shown = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden'; };
-            const OVERLAYS = ['pause-overlay', 'mp-pause-overlay', 'level-complete-overlay', 'story-chapter-overlay', 'shop-confirm-overlay', 'spectator-hud-overlay'];
+            const OVERLAYS = ['pause-overlay', 'mp-pause-overlay', 'level-complete-overlay', 'story-chapter-overlay', 'shop-confirm-overlay', 'spectator-hud-overlay', 'xmas-modal', 'xmas-advent'];
             function overlayOpen() { for (const id of OVERLAYS) { const el = document.getElementById(id); if (el && shown(el)) return el; } return null; }
             const inGame = () => (gameState === 'playing' || gameState === 'openworld') && !overlayOpen();
 
@@ -9234,6 +9248,7 @@
                     if (ov.id === 'pause-overlay') { hidePauseOverlay(); return; }
                     if (ov.id === 'mp-pause-overlay') { hideMpPauseOverlay(); return; }
                     if (ov.id === 'story-chapter-overlay') { closeChapterCard(); return; }
+                    if (ov.id === 'xmas-modal' || ov.id === 'xmas-advent') { window.cgXmasCloseAll(); return; }
                     return;
                 }
                 window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
@@ -9384,6 +9399,377 @@
             requestAnimationFrame(frame);
             window.addEventListener('gamepadconnected', () => { try { refreshStatus(); } catch (e) {} });
             hudTick();
+        })();
+
+        // =====================================================================
+        //  WEIHNACHTS-UPDATE 2026  –  aktiv bis 30.12.2026 00:00 Uhr (Berlin-Zeit)
+        //  Danach verschwinden Deko, Maps, Menü-Design, Meldung und Shop-Items automatisch.
+        // =====================================================================
+        (function () {
+            'use strict';
+            const END = Date.UTC(2026, 11, 29, 23, 0, 0); // 30.12.2026 00:00 Berlin (MEZ = UTC+1)
+            const $ = id => document.getElementById(id);
+            const store = {
+                get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+            };
+            const lang = () => (savePath && savePath.language) || 'en';
+            const active = () => Date.now() < END;
+            const themeOn = () => active() && store.get('cgXmTheme', '1') !== '0';
+            const snowOn = () => active() && store.get('cgXmSnow', '1') !== '0' && savePath.particlesEnabled !== false;
+            window.cgXmasActive = active;
+            window.cgXmasSkinVisible = it => !it.xmas || active() || (savePath.purchasedSkins || []).includes(it.id) || (savePath.purchasedClubs || []).includes(it.id);
+
+            // ---------- Übersetzungen (alle 10 Sprachen) ----------
+            const KEYS = ['xmTitle', 'xmBody', 'xmEnds', 'xmPlay', 'xmShop', 'xmClose', 'xmBadge', 'xmMaps', 'xmMap1', 'xmMap2', 'xmMap3', 'xmTag', 'xmAdv', 'xmAdvHint', 'xmSetTitle', 'xmSetSnow', 'xmSetTheme', 'xmItchOpen'];
+            const TR = {
+                de: ['🎄 Neues Weihnachts-Update!', 'Verschneite Maps mit Sternenhimmel, festliche Deko, 3 Weihnachts-Skins, 1 Schläger, 3 neue Weihnachts-Maps und ein Adventskalender mit Coins warten auf dich!', 'Nur bis {d} (Berlin-Zeit)!', 'Weihnachts-Maps spielen', 'Zum Shop', 'Schließen', 'Weihnachts-Update', 'Weihnachts-Maps', 'Tannenwald', 'Eisbahn', 'Geschenke-Chaos', 'Limitiert', 'Adventskalender', 'Öffne jeden Tag ein Türchen und sichere dir Coins! Heute: Tür {n}', 'Weihnachten', 'Schneeflocken-Effekt', 'Weihnachts-Design', 'itch.io-Seite öffnen'],
+                en: ['🎄 New Christmas Update!', 'Snowy maps under a starry sky, festive decorations, 3 Christmas skins, 1 club, 3 new Christmas maps and an advent calendar with coins are waiting for you!', 'Only until {d} (Berlin time)!', 'Play Christmas maps', 'Go to shop', 'Close', 'Christmas Update', 'Christmas Maps', 'Fir Forest', 'Ice Rink', 'Present Chaos', 'Limited', 'Advent Calendar', 'Open a door every day and grab coins! Today: door {n}', 'Christmas', 'Snowflake effect', 'Christmas design', 'Open itch.io page'],
+                ru: ['🎄 Новое рождественское обновление!', 'Заснеженные карты под звёздным небом, праздничный декор, 3 рождественских скина, 1 клюшка, 3 новые рождественские карты и адвент-календарь с монетами ждут тебя!', 'Только до {d} (по берлинскому времени)!', 'Играть на рождественских картах', 'В магазин', 'Закрыть', 'Рождественское обновление', 'Рождественские карты', 'Еловый лес', 'Каток', 'Хаос подарков', 'Лимит.', 'Адвент-календарь', 'Открывай дверцу каждый день и получай монеты! Сегодня: дверца {n}', 'Рождество', 'Эффект снежинок', 'Рождественский дизайн', 'Открыть страницу itch.io'],
+                es: ['🎄 ¡Nueva actualización navideña!', '¡Mapas nevados bajo un cielo estrellado, decoración festiva, 3 skins navideñas, 1 palo, 3 mapas navideños nuevos y un calendario de adviento con monedas te esperan!', '¡Solo hasta el {d} (hora de Berlín)!', 'Jugar mapas navideños', 'Ir a la tienda', 'Cerrar', 'Actualización navideña', 'Mapas navideños', 'Bosque de abetos', 'Pista de hielo', 'Caos de regalos', 'Limitado', 'Calendario de adviento', '¡Abre una puerta cada día y consigue monedas! Hoy: puerta {n}', 'Navidad', 'Efecto de copos de nieve', 'Diseño navideño', 'Abrir la página de itch.io'],
+                tr: ['🎄 Yeni Noel Güncellemesi!', 'Yıldızlı gökyüzü altında karlı haritalar, bayram süsleri, 3 Noel kostümü, 1 sopa, 3 yeni Noel haritası ve jetonlu bir Advent takvimi seni bekliyor!', 'Yalnızca {d} tarihine kadar (Berlin saati)!', 'Noel haritalarını oyna', 'Mağazaya git', 'Kapat', 'Noel Güncellemesi', 'Noel Haritaları', 'Çam Ormanı', 'Buz Pisti', 'Hediye Kaosu', 'Sınırlı', 'Advent Takvimi', 'Her gün bir kapı aç ve jeton kazan! Bugün: kapı {n}', 'Noel', 'Kar tanesi efekti', 'Noel tasarımı', 'itch.io sayfasını aç'],
+                ar: ['🎄 تحديث عيد الميلاد الجديد!', 'خرائط مثلجة تحت سماء مرصعة بالنجوم وزينة احتفالية و3 أشكال للكرة ومضرب واحد و3 خرائط جديدة لعيد الميلاد وتقويم المجيء بعملات بانتظارك!', 'حتى {d} فقط (بتوقيت برلين)!', 'العب خرائط عيد الميلاد', 'إلى المتجر', 'إغلاق', 'تحديث عيد الميلاد', 'خرائط عيد الميلاد', 'غابة التنوب', 'حلبة الجليد', 'فوضى الهدايا', 'محدود', 'تقويم المجيء', 'افتح بابًا كل يوم واحصل على عملات! اليوم: الباب {n}', 'عيد الميلاد', 'تأثير ندف الثلج', 'تصميم عيد الميلاد', 'فتح صفحة itch.io'],
+                fr: ['🎄 Nouvelle mise à jour de Noël !', 'Des cartes enneigées sous un ciel étoilé, une déco de fête, 3 skins de Noël, 1 club, 3 nouvelles cartes de Noël et un calendrier de l’Avent avec des pièces t’attendent !', 'Seulement jusqu’au {d} (heure de Berlin) !', 'Jouer aux cartes de Noël', 'Aller à la boutique', 'Fermer', 'Mise à jour de Noël', 'Cartes de Noël', 'Forêt de sapins', 'Patinoire', 'Chaos de cadeaux', 'Limité', 'Calendrier de l’Avent', 'Ouvre une porte chaque jour et gagne des pièces ! Aujourd’hui : porte {n}', 'Noël', 'Effet flocons de neige', 'Design de Noël', 'Ouvrir la page itch.io'],
+                ja: ['🎄 新クリスマスアップデート！', '星空の雪マップ、お祝いの飾り、クリスマススキン3種、クラブ1本、新クリスマスマップ3つ、コインがもらえるアドベントカレンダーが登場！', '{d}まで（ベルリン時間）！', 'クリスマスマップを遊ぶ', 'ショップへ', '閉じる', 'クリスマスアップデート', 'クリスマスマップ', 'モミの森', 'スケートリンク', 'プレゼントカオス', '期間限定', 'アドベントカレンダー', '毎日ドアを開けてコインをゲット！今日：ドア{n}', 'クリスマス', '雪の結晶エフェクト', 'クリスマスデザイン', 'itch.ioページを開く'],
+                zh: ['🎄 全新圣诞更新！', '星空下的雪景地图、节日装饰、3款圣诞皮肤、1支球杆、3张全新圣诞地图，还有可领金币的降临节日历！', '仅限至{d}（柏林时间）！', '游玩圣诞地图', '前往商店', '关闭', '圣诞更新', '圣诞地图', '冷杉森林', '溜冰场', '礼物大混乱', '限时', '降临节日历', '每天打开一扇门，领取金币！今天：第{n}扇门', '圣诞节', '雪花特效', '圣诞主题', '打开 itch.io 页面'],
+                ko: ['🎄 새로운 크리스마스 업데이트!', '별빛 아래 눈 덮인 맵, 축제 장식, 크리스마스 스킨 3종, 클럽 1개, 새 크리스마스 맵 3개, 코인을 주는 어드벤트 캘린더가 기다려요!', '{d}까지만 (베를린 시간)!', '크리스마스 맵 플레이', '상점으로', '닫기', '크리스마스 업데이트', '크리스마스 맵', '전나무 숲', '아이스링크', '선물 카오스', '한정', '어드벤트 캘린더', '매일 문을 열고 코인을 받으세요! 오늘: {n}번 문', '크리스마스', '눈송이 효과', '크리스마스 디자인', 'itch.io 페이지 열기']
+            };
+            Object.keys(TR).forEach(l => { if (translations[l]) KEYS.forEach((k, i) => { translations[l][k] = TR[l][i]; }); });
+
+            // ---------- Zeit-Helfer ----------
+            const fmtEnd = () => { try { return new Intl.DateTimeFormat(lang(), { timeZone: 'Europe/Berlin', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(END); } catch (e) { return '30.12.2026 00:00'; } };
+            const leftTxt = () => { const d = Math.max(0, Math.ceil((END - Date.now()) / 864e5)); try { return '⏳ ' + new Intl.RelativeTimeFormat(lang(), { numeric: 'always' }).format(d, 'day'); } catch (e) { return '⏳ ' + d + ' d'; } };
+            function berlinDay() {
+                try { const o = {}; new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).forEach(p => { o[p.type] = p.value; }); return { y: +o.year, m: +o.month, d: +o.day }; }
+                catch (e) { const n = new Date(); return { y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate() }; }
+            }
+            const maxDoor = () => { const b = berlinDay(); return (active() && b.y === 2026 && b.m === 12) ? Math.min(24, b.d) : 0; };
+            const reward = d => d === 24 ? 500 : 20 + d * 5;
+            const gotDoors = () => { try { return JSON.parse(store.get('cgXmasAdvent', '{}')) || {}; } catch (e) { return {}; } };
+            const unclaimed = () => { const g = gotDoors(); let n = 0; for (let d = 1; d <= maxDoor(); d++) if (!g[d]) n++; return n; };
+
+            // ---------- CSS / Schrift ----------
+            const css = document.createElement('style'); css.id = 'xm-css'; css.textContent = "/* ===== WEIHNACHTS-UPDATE 2026 (nur aktiv bis 30.12.2026 0 Uhr Berlin) ===== */\n#itch-badge{display:none!important}\nbody.xmas-menu .menu-screen{background:linear-gradient(160deg,rgba(12,44,38,.97) 0%,rgba(14,28,56,.98) 55%,rgba(74,18,32,.96) 100%)}\nbody.xmas-menu #t-title{font-family:'Mountains of Christmas','Segoe UI',cursive,sans-serif;color:#fff;letter-spacing:2px;text-shadow:0 0 18px rgba(255,255,255,.45),0 3px 0 #b3262e,0 6px 18px rgba(0,0,0,.5)}\nbody.xmas-menu .menu-screen h2{font-family:'Mountains of Christmas','Segoe UI',sans-serif;text-shadow:0 2px 12px rgba(0,0,0,.5)}\nbody.xmas-menu #t-subtitle{color:#ffd9d9!important}\nbody.xmas-menu #btn-play{background:linear-gradient(145deg,#ef5350,#b71c1c)!important;color:#fff!important}\nbody.xmas-menu #btn-shop-nav{background:linear-gradient(145deg,#66bb6a,#2e7d32)!important;color:#fff!important}\nbody.xmas #pause-overlay{background:linear-gradient(160deg,rgba(12,36,32,.94),rgba(40,16,28,.95))!important}\nbody.xmas #mp-pause-overlay{background:linear-gradient(160deg,rgba(10,30,44,.94),rgba(12,50,40,.95))!important}\nbody.xmas #pause-overlay h2,body.xmas #mp-pause-overlay h2{font-family:'Mountains of Christmas','Segoe UI',sans-serif}\n#xm-lights{display:none;position:fixed;left:0;right:0;top:0;height:calc(30px + env(safe-area-inset-top,0px));pointer-events:none;z-index:230;overflow:hidden}\nbody.xmas-menu #xm-lights{display:block}\n#xm-lights i{position:absolute;left:0;right:0;bottom:0;height:30px;background-repeat:repeat-x;background-size:120px 30px}\n#xm-lights i.a{background-image:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='30'><path d='M0 3 Q30 25 60 3 T120 3' fill='none' stroke='%23222' stroke-width='2'/><circle cx='15' cy='14' r='5' fill='%23ff5252'/><circle cx='45' cy='19' r='5' fill='%23ffd740'/><circle cx='75' cy='14' r='5' fill='%2369f0ae'/><circle cx='105' cy='19' r='5' fill='%2340c4ff'/></svg>\");animation:xmA 1.6s ease-in-out infinite}\n#xm-lights i.b{background-image:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='30'><circle cx='15' cy='14' r='5' fill='%2340c4ff'/><circle cx='45' cy='19' r='5' fill='%2369f0ae'/><circle cx='75' cy='14' r='5' fill='%23ffd740'/><circle cx='105' cy='19' r='5' fill='%23ff5252'/></svg>\");animation:xmB 1.6s ease-in-out infinite}\n@keyframes xmA{0%,100%{opacity:1}50%{opacity:.15}}\n@keyframes xmB{0%,100%{opacity:.15}50%{opacity:1}}\n#xm-snow{display:none;position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:225}\nbody.xmas-menu #xm-snow{display:block}\n#xm-row{display:none;flex-wrap:wrap;gap:8px;justify-content:center;margin:-6px 0 clamp(14px,4vh,26px);position:relative;z-index:216}\n.xm-pill{font-family:'Mountains of Christmas','Segoe UI',sans-serif;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 16px;min-height:44px;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;background:linear-gradient(145deg,#d32f2f,#8e1b1b);box-shadow:0 4px 14px rgba(0,0,0,.35);animation:xmPulse 2.4s ease-in-out infinite}\n.xm-pill b{font-size:clamp(.95rem,3.6vw,1.2rem)}\n.xm-pill small{font-size:.7rem;opacity:.9;font-family:'Segoe UI',Tahoma,sans-serif}\n.xm-pill.g{background:linear-gradient(145deg,#2e9e57,#145c2f)}\n@keyframes xmPulse{50%{transform:scale(1.04);box-shadow:0 6px 20px rgba(255,255,255,.25)}}\n@keyframes xmIn{from{opacity:0;transform:scale(.92) translateY(14px)}to{opacity:1;transform:none}}\n#xmas-modal,#xmas-advent{display:none;position:fixed;inset:0;z-index:10000;align-items:center;justify-content:center;box-sizing:border-box;background:rgba(5,10,24,.72);backdrop-filter:blur(8px);padding:calc(12px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))}\n.xm-card{position:relative;width:min(560px,100%);max-height:100%;overflow-y:auto;box-sizing:border-box;padding:22px 22px 18px;border-radius:22px;color:#fff;text-align:center;display:flex;flex-direction:column;gap:12px;background:linear-gradient(160deg,#12362e 0%,#0e1c38 55%,#4a1220 100%);border:2px solid rgba(255,255,255,.22);box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 40px rgba(255,255,255,.04);animation:xmIn .35s cubic-bezier(.34,1.56,.64,1);scrollbar-width:thin}\n.xm-card h2{margin:0;font-family:'Mountains of Christmas','Segoe UI',sans-serif;font-size:clamp(1.5rem,6vw,2.3rem);letter-spacing:1px;text-shadow:0 0 14px rgba(255,255,255,.35),0 3px 0 #b3262e}\n.xm-card p{margin:0;font-size:clamp(.85rem,3.3vw,1rem);line-height:1.45;color:#e8f1ee}\n.xm-gar{font-size:1.6rem;letter-spacing:6px}\n.xm-ends{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:.8rem}\n.xm-ends span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:4px 10px;border-radius:999px;font-weight:700}\n.xm-skins{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}\n.xm-skins span{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14);padding:5px 10px;border-radius:999px;font-size:.78rem}\n.xm-skins i{width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);flex:none}\n.xm-act{display:flex;flex-direction:column;gap:8px}\n.xm-act .btn{margin:0;width:100%;box-sizing:border-box}\n.xm-x{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;font-size:1rem;cursor:pointer}\n[dir=rtl] .xm-x{right:auto;left:8px}\n.xm-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}\n.xm-door{aspect-ratio:1;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:linear-gradient(145deg,#b3262e,#7b1420);color:#fff;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:2px;font-family:inherit;min-width:0}\n.xm-door b{font-size:clamp(.9rem,3.6vw,1.25rem)}\n.xm-door small{font-size:.62rem}\n.xm-door:disabled{cursor:default}\n.xm-door:disabled:not(.open){opacity:.55;filter:grayscale(.4)}\n.xm-door.open{background:linear-gradient(145deg,#2e7d32,#14451a)}\n.xm-door.today{animation:xmPulse 1.6s infinite;border-color:#ffd54f;box-shadow:0 0 14px rgba(255,213,79,.7)}\n.xm-set{background:rgba(46,125,50,.14);border:1px solid rgba(165,214,167,.4);border-radius:14px;padding:16px 22px;margin-bottom:12px}\n.xm-set-h{display:block;font-size:.75rem;letter-spacing:2px;margin-bottom:8px;color:#a5d6a7}\n.xm-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;color:#efebe9}\n.xm-sw{position:relative;width:46px;height:24px;display:inline-block;flex:none}\n.xm-sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:2}\n.xm-sw i{position:absolute;inset:0;border-radius:24px;background:rgba(141,110,99,.55);transition:.2s}\n.xm-sw i::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}\n.xm-sw input:checked+i{background:#66bb6a}\n.xm-sw input:checked+i::after{transform:translateX(22px)}\n.xm-itch{display:flex;align-items:center;gap:8px;padding:8px 14px;margin:0;font-size:.85rem}\n.xm-itch img{height:22px}\n.xm-shop{border-color:#ffd54f!important;box-shadow:0 0 12px rgba(255,213,79,.5);position:relative}\n.xm-tag{position:absolute;top:-8px;right:-6px;font-style:normal;font-size:.55rem;background:#d32f2f;color:#fff;padding:2px 6px;border-radius:999px;font-weight:800}\n@media (max-width:520px){.xm-grid{grid-template-columns:repeat(4,1fr)}}\n@media (max-height:520px){.xm-card{padding:12px 16px;gap:6px}.xm-gar,.xm-skins{display:none}.xm-act{flex-direction:row;flex-wrap:wrap}.xm-act .btn{flex:1 1 30%;padding:10px 8px;font-size:.85rem}.xm-grid{grid-template-columns:repeat(8,1fr)}.xm-card p{font-size:.8rem}}\n@media (min-width:1500px){.xm-card{width:min(720px,55vw)}.xm-card h2{font-size:2.6rem}.xm-card p{font-size:1.2rem}.xm-act .btn{font-size:1.15rem;padding:18px}.xm-pill b{font-size:1.4rem}}\n"; document.head.appendChild(css);
+
+            // ---------- UI bauen ----------
+            let modal, adv, advGrid;
+            function build() {
+                const body = document.body;
+                const lights = document.createElement('div'); lights.id = 'xm-lights'; lights.innerHTML = '<i class="a"></i><i class="b"></i>'; body.appendChild(lights);
+                const cv = document.createElement('canvas'); cv.id = 'xm-snow'; body.appendChild(cv);
+
+                modal = document.createElement('div'); modal.id = 'xmas-modal'; modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true');
+                modal.innerHTML = '<div class="xm-card"><button type="button" class="xm-x" id="xm-x" aria-label="Close">✕</button>' +
+                    '<div class="xm-gar">🎄✨🎁✨🎄</div><h2 id="xm-title"></h2><p id="xm-body"></p>' +
+                    '<div class="xm-skins" id="xm-skins"></div>' +
+                    '<div class="xm-ends"><span id="xm-ends"></span><span id="xm-left"></span></div>' +
+                    '<div class="xm-act"><button type="button" class="btn btn-green" id="xm-play"></button>' +
+                    '<button type="button" class="btn btn-gold" id="xm-adv-btn"></button>' +
+                    '<button type="button" class="btn" id="xm-shop"></button>' +
+                    '<button type="button" class="btn btn-red" id="xm-close"></button></div></div>';
+                body.appendChild(modal);
+
+                adv = document.createElement('div'); adv.id = 'xmas-advent'; adv.setAttribute('role', 'dialog'); adv.setAttribute('aria-modal', 'true');
+                adv.innerHTML = '<div class="xm-card"><button type="button" class="xm-x" id="xm-adv-x" aria-label="Close">✕</button>' +
+                    '<h2 id="xm-adv-title"></h2><p id="xm-adv-hint"></p><div class="xm-grid" id="xm-grid"></div>' +
+                    '<div class="xm-act"><button type="button" class="btn btn-red" id="xm-adv-close"></button></div></div>';
+                body.appendChild(adv); advGrid = $('xm-grid');
+
+                // Zeile im Hauptmenü (bleibt sichtbar, auch nachdem die Meldung weggeklickt wurde)
+                const sub = $('t-subtitle');
+                if (sub) {
+                    const row = document.createElement('div'); row.id = 'xm-row';
+                    row.innerHTML = '<button type="button" class="xm-pill" id="xm-pill"><b id="xm-pill-t"></b><small id="xm-pill-s"></small></button>' +
+                        '<button type="button" class="xm-pill g" id="xm-adv-pill"><b id="xm-adv-t"></b><small id="xm-adv-s"></small></button>';
+                    sub.parentNode.insertBefore(row, sub.nextSibling);
+                }
+                // Button im Einzelspieler-Menü
+                const col = document.querySelector('#menu-singleplayer .cg-col');
+                if (col) { const b = document.createElement('button'); b.type = 'button'; b.id = 'xm-sp-btn'; b.className = 'btn btn-green'; b.innerHTML = '🎄 <span data-xm="xmMaps"></span>'; col.insertBefore(b, col.firstChild); b.addEventListener('click', startMaps); }
+
+                // Einstellungen: Weihnachten-Block + itch.io (statt Badge über dem Logo)
+                const acc = $('settings-account');
+                if (acc) {
+                    const sw = (id, key) => '<div class="xm-row"><span class="stats" data-xm="' + key + '"></span><label class="xm-sw"><input type="checkbox" id="' + id + '"><i></i></label></div>';
+                    const s1 = document.createElement('div'); s1.id = 'xm-settings'; s1.className = 'xm-set';
+                    s1.innerHTML = '<label class="stats xm-set-h">🎄 <span data-xm="xmSetTitle"></span></label>' + sw('xm-t-snow', 'xmSetSnow') + sw('xm-t-theme', 'xmSetTheme');
+                    const s2 = document.createElement('div'); s2.id = 'xm-links'; s2.className = 'xm-set'; s2.style.borderColor = 'rgba(255,255,255,.18)'; s2.style.background = 'rgba(255,255,255,.05)';
+                    s2.innerHTML = '<div class="xm-row"><button type="button" class="btn xm-itch" id="xm-itch"><img alt="itch.io" src="https://static.itch.io/images/badge-color.svg"><span data-xm="xmItchOpen"></span></button></div>';
+                    acc.parentNode.insertBefore(s1, acc); acc.parentNode.insertBefore(s2, acc);
+                    $('xm-t-snow').addEventListener('change', e => { store.set('cgXmSnow', e.target.checked ? '1' : '0'); tick(); });
+                    $('xm-t-theme').addEventListener('change', e => { store.set('cgXmTheme', e.target.checked ? '1' : '0'); if (!e.target.checked) restoreLook(); tick(); });
+                    $('xm-itch').addEventListener('click', () => { try { openItch(); } catch (e) { window.open('https://nicominecit.itch.io/', '_blank'); } });
+                }
+                $('xm-x').onclick = $('xm-close').onclick = () => closeModal(true);
+                $('xm-play').onclick = startMaps;
+                $('xm-shop').onclick = () => { closeModal(true); showMenu('shop'); };
+                $('xm-adv-btn').onclick = openAdvent;
+                $('xm-adv-x').onclick = $('xm-adv-close').onclick = () => { adv.style.display = 'none'; };
+                modal.addEventListener('click', e => { if (e.target === modal) closeModal(true); });
+                adv.addEventListener('click', e => { if (e.target === adv) adv.style.display = 'none'; });
+                if ($('xm-pill')) { $('xm-pill').onclick = openModal; $('xm-adv-pill').onclick = openAdvent; }
+                window.addEventListener('keydown', e => { if (e.key === 'Escape' && (modal.style.display === 'flex' || adv.style.display === 'flex')) { e.stopImmediatePropagation(); e.preventDefault(); window.cgXmasCloseAll(); } }, true);
+                window.addEventListener('resize', sizeSnow);
+            }
+            window.cgXmasCloseAll = function () { if (modal) closeModal(true); if (adv) adv.style.display = 'none'; };
+            function closeModal(mark) { modal.style.display = 'none'; if (mark) store.set('cgXmasSeen26', '1'); }
+            function openModal() { refreshTexts(); adv.style.display = 'none'; modal.style.display = 'flex'; }
+            function openAdvent() { closeModal(true); refreshTexts(); renderAdvent(); adv.style.display = 'flex'; }
+            function startMaps() { window.cgXmasCloseAll(); try { cgStartSession('xmas', [], 0); } catch (e) { console.warn('[xmas]', e); } }
+
+            function renderAdvent() {
+                const got = gotDoors(), mx = maxDoor(); advGrid.innerHTML = '';
+                for (let d = 1; d <= 24; d++) {
+                    const b = document.createElement('button'); b.type = 'button';
+                    b.className = 'xm-door' + (got[d] ? ' open' : '') + (d === mx && !got[d] ? ' today' : '');
+                    b.innerHTML = got[d] ? '<b>✓</b><small>+' + reward(d) + '</small>' : '<b>' + d + '</b><small>' + (d <= mx ? '🎁' : '🔒') + '</small>';
+                    b.disabled = !!got[d] || d > mx;
+                    b.addEventListener('click', () => claim(d));
+                    advGrid.appendChild(b);
+                }
+                $('xm-adv-hint').textContent = T('xmAdvHint').replace('{n}', mx || '–');
+            }
+            function claim(d) {
+                const got = gotDoors();
+                if (got[d] || d > maxDoor() || !active()) return;
+                got[d] = 1; store.set('cgXmasAdvent', JSON.stringify(got));
+                const r = reward(d); savePath.coins += r; savePath.totalCoins = (savePath.totalCoins || 0) + r;
+                try { saveProgress(); updateUI(); } catch (e) {}
+                try { showRewardPopup('+' + r + ' 🪙'); } catch (e) {}
+                try { AudioEngine.success(); } catch (e) {}
+                renderAdvent(); tick();
+            }
+
+            function refreshTexts() {
+                if (!modal) return;
+                document.querySelectorAll('[data-xm]').forEach(e => { e.textContent = T(e.dataset.xm); });
+                const rtl = lang() === 'ar';
+                modal.dir = adv.dir = rtl ? 'rtl' : 'ltr';
+                $('xm-title').textContent = T('xmTitle'); $('xm-body').textContent = T('xmBody');
+                $('xm-ends').textContent = '📅 ' + T('xmEnds').replace('{d}', fmtEnd()); $('xm-left').textContent = leftTxt();
+                $('xm-play').textContent = '🎄 ' + T('xmPlay'); $('xm-adv-btn').textContent = '🎁 ' + T('xmAdv');
+                $('xm-shop').textContent = '🛍️ ' + T('xmShop'); $('xm-close').textContent = T('xmClose'); $('xm-adv-close').textContent = T('xmClose');
+                $('xm-adv-title').textContent = '🎁 ' + T('xmAdv');
+                const sk = $('xm-skins'); sk.innerHTML = '';
+                ballSkins.concat(clubSkins).filter(s => s.xmas).forEach(s => {
+                    const sp = document.createElement('span'); const i = document.createElement('i'); i.style.background = '#' + s.color.toString(16).padStart(6, '0');
+                    sp.appendChild(i); sp.appendChild(document.createTextNode((s.names && (s.names[lang()] || s.names.en)) || s.id)); sk.appendChild(sp);
+                });
+                if ($('xm-pill-t')) { $('xm-pill-t').textContent = '🎄 ' + T('xmBadge'); $('xm-pill-s').textContent = leftTxt(); $('xm-adv-t').textContent = '🎁 ' + T('xmAdv'); const u = unclaimed(); $('xm-adv-s').textContent = u > 0 ? '🎁 ' + u : '✓'; }
+                if ($('xm-t-snow')) { $('xm-t-snow').checked = store.get('cgXmSnow', '1') !== '0'; $('xm-t-theme').checked = store.get('cgXmTheme', '1') !== '0'; }
+            }
+
+            // ---------- Menü-Schnee (2D) ----------
+            const cv = () => $('xm-snow');
+            let flakes = [], ctx = null, snowDrawn = false;
+            function sizeSnow() { const c = cv(); if (!c) return; c.width = innerWidth; c.height = innerHeight; const n = innerWidth < 700 ? 45 : 95; flakes = []; for (let i = 0; i < n; i++) flakes.push({ x: Math.random() * c.width, y: Math.random() * c.height, r: 1 + Math.random() * 2.6, s: 22 + Math.random() * 40, d: Math.random() * 6.28 }); }
+            function menuSnow(dt, t) {
+                const c = cv(); if (!c) return;
+                const on = document.body.classList.contains('xmas-menu') && snowOn();
+                if (!on) { if (snowDrawn && ctx) { ctx.clearRect(0, 0, c.width, c.height); snowDrawn = false; } return; }
+                if (!ctx) ctx = c.getContext('2d');
+                ctx.clearRect(0, 0, c.width, c.height); snowDrawn = true; ctx.fillStyle = 'rgba(255,255,255,.85)';
+                for (const f of flakes) { f.y += f.s * dt; f.x += Math.sin(t / 900 + f.d) * 14 * dt; if (f.y > c.height + 4) { f.y = -4; f.x = Math.random() * c.width; } ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill(); }
+            }
+
+            // ---------- 3D: Deko, Schnee, Lichter, Sterne ----------
+            const S = { list: [], snow: null, snowSp: null, sb: null, lights: null, star: null, wallOrig: null };
+            const R = {};
+            function res() {
+                if (R.ok) return R; R.ok = 1;
+                const m = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .9 }, o || {}));
+                R.trunk = m(0x5d4037); R.fir = [m(0x1b5e20, { flatShading: true }), m(0x2e7d32, { flatShading: true })]; R.snowM = m(0xffffff, { roughness: 1 });
+                R.gold = m(0xffd54f, { emissive: 0xffb300, emissiveIntensity: .8, roughness: .4 }); R.red = m(0xd32f2f); R.black = m(0x222222); R.orange = m(0xff7043); R.ribbon = m(0xffe082, { roughness: .5 });
+                R.gifts = [0xd32f2f, 0x1976d2, 0x2e7d32, 0xfbc02d, 0x8e24aa].map(c => m(c, { roughness: .7 })); R.wall = m(0xb3262e);
+                R.cone = new THREE.ConeGeometry(1, 1, 8); R.cyl = new THREE.CylinderGeometry(1, 1, 1, 8); R.sph = new THREE.SphereGeometry(1, 10, 8); R.box = new THREE.BoxGeometry(1, 1, 1);
+                const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.5, 'rgba(255,255,255,.7)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); R.dot = new THREE.CanvasTexture(c);
+                R.tex = {};
+                return R;
+            }
+            const add = o => { scene.add(o); S.list.push(o); return o; };
+            function mesh(geo, mat, sx, sy, sz, x, y, z, parent) { const o = new THREE.Mesh(geo, mat); o.scale.set(sx, sy, sz); o.position.set(x, y, z); parent.add(o); return o; }
+            function tree(s) {
+                const g = new THREE.Group(); mesh(R.cyl, R.trunk, .5 * s, 1.6 * s, .5 * s, 0, .8 * s, 0, g);
+                [[2.6, 3, 1.4], [2, 2.6, 3.4], [1.4, 2.2, 5.2]].forEach((c, i) => mesh(R.cone, R.fir[i % 2], c[0] * s, c[1] * s, c[0] * s, 0, (c[2] + c[1] / 2) * s, 0, g));
+                mesh(R.cone, R.snowM, .8 * s, 1 * s, .8 * s, 0, 6.75 * s, 0, g); mesh(R.sph, R.gold, .35 * s, .35 * s, .35 * s, 0, 7.6 * s, 0, g); return g;
+            }
+            function snowman(s) {
+                const g = new THREE.Group(); [[1.4, 1.4], [1, 3.2], [.7, 4.5]].forEach(b => mesh(R.sph, R.snowM, b[0] * s, b[0] * s, b[0] * s, 0, b[1] * s, 0, g));
+                const n = mesh(R.cone, R.orange, .12 * s, .7 * s, .12 * s, 0, 4.5 * s, .85 * s, g); n.rotation.x = Math.PI / 2;
+                mesh(R.cyl, R.red, .75 * s, .2 * s, .75 * s, 0, 3.8 * s, 0, g); mesh(R.cyl, R.black, .55 * s, .7 * s, .55 * s, 0, 5.4 * s, 0, g); mesh(R.cyl, R.black, .9 * s, .08 * s, .9 * s, 0, 5.05 * s, 0, g); return g;
+            }
+            function gift(s, i) {
+                const g = new THREE.Group(); mesh(R.box, R.gifts[i % 5], 2 * s, 1.6 * s, 2 * s, 0, .8 * s, 0, g);
+                mesh(R.box, R.ribbon, 2.05 * s, 1.65 * s, .3 * s, 0, .8 * s, 0, g); mesh(R.box, R.ribbon, .3 * s, 1.65 * s, 2.05 * s, 0, .8 * s, 0, g); mesh(R.sph, R.ribbon, .4 * s, .3 * s, .4 * s, 0, 1.75 * s, 0, g); return g;
+            }
+            function ringPt(s, hw, hz, off) { const W = 2 * hw, H = 2 * hz, P = 2 * (W + H); s = ((s % P) + P) % P; if (s < W) return { x: -hw + s, z: -hz - off }; s -= W; if (s < H) return { x: hw + off, z: -hz + s }; s -= H; if (s < W) return { x: hw - s, z: hz + off }; s -= W; return { x: -hw - off, z: hz - s }; }
+            const setAttr = (g, n, a) => { if (g.setAttribute) g.setAttribute(n, a); else g.addAttribute(n, a); };
+            const rnd = () => Math.random();
+
+            function paintLights(ph) {
+                const L = S.lights; if (!L) return; const col = L.geometry.attributes.color, a = col.array, pal = [[1, .32, .32], [1, .84, .25], [.41, .94, .68], [.25, .77, 1]];
+                for (let i = 0; i < a.length / 3; i++) { const c = pal[(i + ph) % 4]; a[i * 3] = c[0]; a[i * 3 + 1] = c[1]; a[i * 3 + 2] = c[2]; } col.needsUpdate = true;
+            }
+            function dress() {
+                if (!themeOn() || !groundMesh || groundMesh.userData.xm || !activeLevelRef) return;
+                res(); const l = activeLevelRef, big = !!l.big, hw = fieldHalfW, hz = fieldHalfZ;
+                groundMesh.userData.xm = 1;
+                scene.background = new THREE.Color(0x22345c); if (scene.fog) scene.fog.color = new THREE.Color(0x22345c);
+                const tex = cardboardTexture(0xe6f0f8); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(big ? 10 : 4, big ? 8 : 3); groundMesh.material.map = tex; groundMesh.material.needsUpdate = true;
+                // Banden: rot mit Schneekappe
+                if (boundaryWalls.length) { S.wallOrig = boundaryWalls[0].material; }
+                boundaryWalls.forEach(w => { w.material = R.wall; const p = w.geometry.parameters || {}; const cap = new THREE.Mesh(R.box, R.snowM); cap.scale.set((p.width || 4) + .2, .6, (p.depth || 4) + .2); cap.position.set(w.position.x, 4.25, w.position.z); add(cap); });
+                // Hindernisse einfärben
+                const pal = [0xd32f2f, 0x2e7d32, 0xf5f5f5, 0xc9a227];
+                obstacles.forEach((o, i) => { if (!o || !o.mesh || !o.mesh.traverse) return; o.mesh.traverse(m => { if (!m.isMesh || !m.material) return; const arr = Array.isArray(m.material); const nm = (arr ? m.material : [m.material]).map(x => { const y = x.clone(); if (y.color && (y.color.r + y.color.g + y.color.b) > .45) { y.color.setHex(pal[i % 4]); y.map = null; } return y; }); m.material = arr ? nm : nm[0]; }); });
+                // Schnee außerhalb des Spielfelds (4 Streifen)
+                [[2 * hw + 120, 60, 0, -(hz + 30)], [2 * hw + 120, 60, 0, hz + 30], [60, 2 * hz, -(hw + 30), 0], [60, 2 * hz, hw + 30, 0]].forEach(p => { const pl = new THREE.Mesh(new THREE.PlaneGeometry(p[0], p[1]), R.snowM); pl.rotation.x = -Math.PI / 2; pl.position.set(p[2], 0, p[3]); add(pl); });
+                // Bäume, Schneemänner, Geschenke
+                const P = 4 * (hw + hz), n = Math.min(26, Math.max(10, Math.round(P / 11)));
+                for (let i = 0; i < n; i++) { const pt = ringPt(i * P / n + rnd() * 3, hw, hz, 5 + rnd() * 5); const t = tree(.9 + rnd() * .7); t.position.set(pt.x, 0, pt.z); t.rotation.y = rnd() * 6; add(t); }
+                [.08, .33, .58, .83].forEach(f => { const pt = ringPt(f * P, hw, hz, 3.5); const sm = snowman(1 + rnd() * .3); sm.position.set(pt.x, 0, pt.z); sm.rotation.y = rnd() * 6; add(sm); });
+                for (let i = 0; i < 8; i++) { const pt = ringPt((i + .5) * P / 8 + 6, hw, hz, 2.5); const g = gift(1 + rnd() * .6, i); g.position.set(pt.x, 0, pt.z); g.rotation.y = rnd() * 6; add(g); }
+                // Lichterkette auf den Banden (blinkt)
+                const pts = [], st = 4; for (let x = -hw; x <= hw; x += st) { pts.push(x, 4.9, -hz, x, 4.9, hz); } for (let z = -hz + st; z < hz; z += st) { pts.push(-hw, 4.9, z, hw, 4.9, z); }
+                const lg = new THREE.BufferGeometry(); setAttr(lg, 'position', new THREE.Float32BufferAttribute(pts, 3)); setAttr(lg, 'color', new THREE.BufferAttribute(new Float32Array(pts.length), 3));
+                S.lights = add(new THREE.Points(lg, new THREE.PointsMaterial({ size: 7, sizeAttenuation: false, map: R.dot, vertexColors: true, transparent: true, depthWrite: false, fog: false }))); S.lights.frustumCulled = false; paintLights(0);
+                // Sternenhimmel
+                const sp = []; for (let i = 0; i < 170; i++) { const th = rnd() * 6.283, ph = .12 + rnd() * 1.15, r = 700; sp.push(r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th)); }
+                const sg = new THREE.BufferGeometry(); setAttr(sg, 'position', new THREE.Float32BufferAttribute(sp, 3)); const stars = add(new THREE.Points(sg, new THREE.PointsMaterial({ size: 2.6, sizeAttenuation: false, color: 0xffffff, fog: false }))); stars.frustumCulled = false;
+                // Stern über dem Loch
+                if (!l.noHole && l.hole && l.hole.x < 9000) { const star = new THREE.Mesh(new THREE.OctahedronGeometry(1), R.gold); star.scale.set(.8, 1.3, .8); star.position.set(l.hole.x, getTerrainHeight(l.hole.x, l.hole.z) + 7, l.hole.z); S.star = add(star); }
+                // fallender Schnee
+                if (snowOn()) {
+                    const cnt = ((innerWidth < 800 ? 260 : 420) * (big ? 1.8 : 1)) | 0, pos = new Float32Array(cnt * 3); S.snowSp = new Float32Array(cnt); S.sb = { x: hw + 20, z: hz + 20 };
+                    for (let i = 0; i < cnt; i++) { pos[i * 3] = (rnd() * 2 - 1) * S.sb.x; pos[i * 3 + 1] = rnd() * 45; pos[i * 3 + 2] = (rnd() * 2 - 1) * S.sb.z; S.snowSp[i] = 2.5 + rnd() * 3.5; }
+                    const g = new THREE.BufferGeometry(); setAttr(g, 'position', new THREE.BufferAttribute(pos, 3));
+                    S.snow = add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: .9, map: R.dot, transparent: true, opacity: .95, depthWrite: false, fog: false }))); S.snow.frustumCulled = false;
+                }
+            }
+            function clear() { S.list.forEach(o => { if (o.parent) o.parent.remove(o); }); S.list = []; S.snow = S.lights = S.star = null; }
+            function restoreLook() {
+                clear();
+                try {
+                    const l = activeLevelRef || {};
+                    if (groundMesh && groundMesh.userData.xm) { const t = cardboardTexture(l.theme && !l.xmas ? l.theme.ground : 0xc19a6b); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(l.big ? 10 : 4, l.big ? 8 : 3); groundMesh.material.map = t; groundMesh.material.needsUpdate = true; groundMesh.userData.xm = 0; }
+                    if (S.wallOrig) boundaryWalls.forEach(w => { w.material = S.wallOrig; });
+                    const sky = (l.theme && !l.xmas) ? l.theme.sky : 0x5d4037; scene.background = new THREE.Color(sky); if (scene.fog) scene.fog.color = new THREE.Color(sky);
+                } catch (e) {}
+            }
+            function ballTex(id) {
+                const c = document.createElement('canvas'); c.width = 128; c.height = 64; const x = c.getContext('2d');
+                if (id === 'xmas_candy') { x.fillStyle = '#fff'; x.fillRect(0, 0, 128, 64); x.fillStyle = '#e53935'; for (let i = -4; i < 12; i++) { x.beginPath(); x.moveTo(i * 16, 0); x.lineTo(i * 16 + 8, 0); x.lineTo(i * 16 + 72, 64); x.lineTo(i * 16 + 64, 64); x.fill(); } }
+                else { x.fillStyle = '#1b9e4b'; x.fillRect(0, 0, 128, 64); const cs = ['#ff5252', '#ffd740', '#40c4ff', '#ffffff']; for (let i = 0; i < 28; i++) { x.fillStyle = cs[i % 4]; x.beginPath(); x.arc(rnd() * 128, 6 + rnd() * 52, 3.2, 0, 6.3); x.fill(); } }
+                return new THREE.CanvasTexture(c);
+            }
+            function ballLook() {
+                const id = savePath.currentSkin; if (!ballMesh || !ballMesh.material || (id !== 'xmas_candy' && id !== 'xmas_tree')) return;
+                res(); if (!R.tex[id]) R.tex[id] = ballTex(id); ballMesh.material.map = R.tex[id]; ballMesh.material.color.setHex(0xffffff); ballMesh.material.needsUpdate = true;
+            }
+
+            // ---------- 3 Weihnachts-Maps (Einzelspieler-Session 'xmas') ----------
+            const XL = [
+                { par: 3, start: { x: -35, z: -8 }, hole: { x: 33, z: 6 }, obs: [[-22, -12, 3, 7, 0, 5], [-18, 8, 3, 6, 0, 9], [-6, -2, 4, 4, .04, 14], [4, 12, 3, 6, 0, 21], [10, -10, 3, 6, 0, 30], [18, 2, 3, 5, .05, 7], [26, -8, 3, 4, 0, 17], [24, 14, 3, 3, 0, 40]], hills: [{ x: -14, z: 0, r: 9, h: .7 }, { x: 12, z: -6, r: 8, h: .6 }], coinPos: [{ x: -10, z: -14 }, { x: 6, z: 4 }, { x: 20, z: 12 }] },
+                { par: 4, ice: 1, start: { x: -36, z: 0 }, hole: { x: 34, z: 0 }, obs: [[-20, 0, 4, 4, .05, 3], [-8, -14, 3, 8, .06, 11], [-8, 14, 3, 8, .06, 12], [6, 0, 5, 5, .05, 19], [16, -10, 3, 6, 0, 25], [16, 10, 3, 6, 0, 26], [26, 0, 3, 3, .07, 33]], hills: [], coinPos: [{ x: -14, z: -6 }, { x: 0, z: 12 }, { x: 22, z: -14 }] },
+                { par: 5, start: { x: -38, z: 14 }, hole: { x: 36, z: -12 }, obs: [[-28, 0, 3, 5, .05, 2], [-20, -14, 4, 4, 0, 8], [-14, 10, 3, 3, .06, 13], [-6, -6, 5, 3, 0, 20], [0, 16, 3, 5, .05, 27], [4, 2, 4, 4, .07, 35], [12, -12, 3, 6, 0, 38], [14, 10, 4, 4, 0, 44], [22, -2, 3, 7, .06, 46], [28, 12, 3, 3, 0, 49]], hills: [{ x: -4, z: 4, r: 10, h: 1 }, { x: 22, z: -12, r: 7, h: .8 }, { x: -24, z: -6, r: 6, h: .6 }], coinPos: [{ x: -20, z: 6 }, { x: 8, z: -2 }, { x: 30, z: 2 }] }
+            ];
+            const xmLevel = i => Object.assign(JSON.parse(JSON.stringify(XL[i])), { customName: T('xmMap' + (i + 1)), theme: { ground: 0xe6f0f8, obstacle: 0xd32f2f, sky: 0x22345c }, xmas: true, xmasIce: !!XL[i].ice });
+
+            // ---------- Wrapper um bestehende Funktionen ----------
+            const _init = initLevel;
+            initLevel = function () {
+                clear();
+                const r = _init.apply(this, arguments);
+                try { dress(); ballLook(); if (activeLevelRef && activeLevelRef.xmasIce) ballPhys.friction = 0.988; } catch (e) { console.warn('[xmas]', e); }
+                return r;
+            };
+            const _pl = cgPlaySessionLevel;
+            cgPlaySessionLevel = function () {
+                if (spSession && spSession.mode === 'xmas') {
+                    if (!active()) { spSession.mode = 'random'; return _pl.apply(this, arguments); }
+                    const lvl = xmLevel(spSession.pos % 3); spSession.current = lvl; initLevel(lvl); showToast('🎄 ' + lvl.customName); return;
+                }
+                return _pl.apply(this, arguments);
+            };
+            const _dn = cgSessionLevelDone;
+            cgSessionLevelDone = function () {
+                const s = spSession;
+                if (s && s.mode === 'xmas') {
+                    try { AudioEngine.success(); } catch (e) {}
+                    let done = {}; try { done = JSON.parse(store.get('cgXmasDone', '{}')) || {}; } catch (e) {}
+                    const i = s.pos % 3;
+                    if (!done[i]) { done[i] = 1; store.set('cgXmasDone', JSON.stringify(done)); savePath.coins += 25; savePath.totalCoins = (savePath.totalCoins || 0) + 25; try { showRewardPopup('+25 🪙'); saveProgress(); updateUI(); } catch (e) {} }
+                    else showToast('✅ ' + T('spDone').replace('{n}', strokes));
+                    s.pos++; cgPlaySessionLevel(); return;
+                }
+                return _dn.apply(this, arguments);
+            };
+            const _ps = populateShop;
+            populateShop = function () {
+                _ps.apply(this, arguments);
+                try {
+                    if (!active()) return;
+                    [['shop-skins', ballSkins.filter(s => !s.ephemeral)], ['shop-clubs', clubSkins]].forEach(p => {
+                        const g = $(p[0]); if (!g) return; const x = p[1].filter(s => window.cgXmasSkinVisible(s) && s.xmas).length, kids = Array.prototype.slice.call(g.children);
+                        kids.slice(kids.length - x).reverse().forEach(el => { el.classList.add('xm-shop'); const t = document.createElement('em'); t.className = 'xm-tag'; t.textContent = '🎄 ' + T('xmTag'); el.appendChild(t); g.insertBefore(el, g.firstChild); });
+                    });
+                } catch (e) {}
+            };
+            const _ut = updateTranslations;
+            updateTranslations = function () { const r = _ut.apply(this, arguments); try { refreshTexts(); } catch (e) {} return r; };
+            const _sm = showMenu;
+            showMenu = function (id) { const r = _sm.apply(this, arguments); try { if (id === 'settings') refreshTexts(); tick(); } catch (e) {} return r; };
+
+            // ---------- Multiplayer: doppelte Menüs/Buttons verhindern ----------
+            const vis = e => !!e && getComputedStyle(e).display !== 'none';
+            function guardMp() {
+                try {
+                    const lo = $('lobby-overlay'), mpP = $('mp-pause-overlay'), sp = $('pause-overlay'), mp = !!(mpState && mpState.hasJoinedMultiplayer), mpPause = vis(mpP);
+                    // Warteraum-Leiste nicht gleichzeitig mit dem Pause-Menü
+                    if (lo) { if (mpPause) { if (lo.dataset.xmHid !== '1' && vis(lo)) { lo.dataset.xmHid = '1'; lo.style.display = 'none'; } } else if (lo.dataset.xmHid === '1') { lo.dataset.xmHid = '0'; if (mpState && mpState.inLobbyArena) lo.style.display = 'flex'; } }
+                    // nur EIN Pause-Menü (Multiplayer oder Einzelspieler)
+                    if (mp && vis(sp)) sp.style.display = 'none';
+                    if (!mp && mpPause) mpP.style.display = 'none';
+                    // "Aufgeben" doppelt zu "Verlassen" in der Lobby / im Pause-Menü
+                    const gu = $('btn-give-up');
+                    if (gu && mp) { if (mpState.inLobbyArena || mpPause) { if (gu.style.display !== 'none') { gu.dataset.xmHid = '1'; gu.style.display = 'none'; } } else if (gu.dataset.xmHid === '1') { gu.dataset.xmHid = '0'; gu.style.display = 'inline-block'; } }
+                    // Multiplayer-Panels: immer nur eines sichtbar (alte Lobby-Karte nie)
+                    const old = $('mp-lobby-ui'); if (old) old.style.display = 'none';
+                    let seen = false; ['mp-results-ui', 'mp-voting-ui', 'mp-waiting-ui', 'mp-setup-ui'].forEach(id => { const e = $(id); if (!e) return; if (e.style.display && e.style.display !== 'none') { if (seen) e.style.display = 'none'; else seen = true; } });
+                } catch (e) {}
+            }
+
+            // ---------- Ticker & Render-Schleife ----------
+            let wasActive = active(), lastT = performance.now(), blink = 0, ph = 0;
+            function tick() {
+                const a = active(), th = themeOn(), b = document.body;
+                b.classList.toggle('xmas', th); b.classList.toggle('xmas-menu', th && !!document.querySelector('.menu-screen.active'));
+                const row = $('xm-row'); if (row) row.style.display = a ? 'flex' : 'none';
+                const sb = $('xm-sp-btn'); if (sb) sb.style.display = a ? '' : 'none';
+                const st = $('xm-settings'); if (st) st.style.display = a ? '' : 'none';
+                if (a) { refreshTexts(); }
+                if (S.snow) S.snow.visible = snowOn();
+                if (wasActive && !a) { restoreLook(); window.cgXmasCloseAll(); }
+                wasActive = a; guardMp();
+            }
+            function loop(now) {
+                requestAnimationFrame(loop);
+                const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+                if (S.snow && S.snow.visible) { const p = S.snow.geometry.attributes.position, a = p.array, sp = S.snowSp, n = sp.length, bx = S.sb.x, bz = S.sb.z; for (let i = 0; i < n; i++) { a[i * 3 + 1] -= sp[i] * dt; a[i * 3] += Math.sin(now / 1000 + i) * .5 * dt; if (a[i * 3 + 1] < 0) { a[i * 3 + 1] = 45; a[i * 3] = (rnd() * 2 - 1) * bx; a[i * 3 + 2] = (rnd() * 2 - 1) * bz; } } p.needsUpdate = true; }
+                if (S.star) S.star.rotation.y += dt * 1.6;
+                if (S.lights) { blink += dt; if (blink > .7) { blink = 0; ph = (ph + 1) % 4; paintLights(ph); } }
+                menuSnow(dt, now);
+            }
+
+            // HUD: bei Sessions (Weihnachts-/Workshop-Maps) Namen + Par der Map statt "Level 0 | Par -"
+            const _uu = updateUI;
+            updateUI = function () {
+                const r = _uu.apply(this, arguments);
+                try { if (spSession && activeLevelRef && activeLevelRef.customName) { const a = $('level'), b = $('parVal'); if (a) a.textContent = activeLevelRef.customName; if (b && activeLevelRef.par !== undefined) b.textContent = activeLevelRef.par; } } catch (e) {}
+                return r;
+            };
+            build(); sizeSnow(); refreshTexts(); tick(); requestAnimationFrame(loop); setInterval(tick, 1000);
+            setTimeout(() => { try { if (active() && store.get('cgXmasSeen26', '0') !== '1' && $('menu-main') && $('menu-main').classList.contains('active')) openModal(); } catch (e) {} }, 1200);
         })();
     </script>
 </body>
