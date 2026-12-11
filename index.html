@@ -1009,29 +1009,6 @@
 @media(max-width:600px){#menu-map-editor{padding-left:8px!important;padding-right:8px!important;gap:9px!important;}#menu-map-editor h2{font-size:clamp(1.15rem,5vw,1.6rem);text-align:center;}#menu-map-editor>div{width:100%;}#menu-map-editor>div:nth-of-type(2){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important;}#menu-map-editor>div:nth-of-type(2) .btn{font-size:.82rem;padding:9px 6px;}#menu-map-editor .ws-lbl{grid-column:1/-1;}#map-editor-canvas{width:100%;}#menu-map-editor>div:nth-of-type(4){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important;}#menu-map-editor>div:nth-of-type(4) .btn{font-size:.8rem;padding:9px 5px;}}
 @media(min-width:601px) and (max-width:1024px){#menu-map-editor{padding-left:16px!important;padding-right:16px!important;}#menu-map-editor>div:nth-of-type(2){display:flex;flex-wrap:wrap;justify-content:center;gap:8px;}}
 </style>
-
-<style id="cg-winter-update">
-:root{--winter-blue:#b8e7ff;--winter-red:#b8323c;--winter-green:#174d3c}
-body.cg-winter{background:#102b3c}
-body.cg-winter .menu-screen{background:radial-gradient(ellipse at 50% 0%,rgba(55,111,145,.96),rgba(12,35,54,.985) 68%,rgba(8,27,42,.99))}
-body.cg-winter .menu-screen::before{background-image:radial-gradient(circle at 15% 20%,#ffffff18 0 2px,transparent 3px),radial-gradient(circle at 80% 30%,#ffffff18 0 2px,transparent 3px),repeating-linear-gradient(135deg,#dff5ff08 0 2px,transparent 2px 24px)}
-body.cg-winter #menu-main h1,body.cg-winter #menu-main h2{color:#eaf8ff;text-shadow:0 3px 18px #65c9ff55}
-body.cg-winter #main-menu-content>img{filter:drop-shadow(0 10px 18px #0009) drop-shadow(0 0 16px #9ee7ff88)!important}
-.cg-winter-banner{width:min(560px,90vw);box-sizing:border-box;margin:8px auto 12px;padding:12px 16px;border:1px solid #d5f3ff88;border-radius:16px;background:linear-gradient(120deg,#a51f35e8,#165b4de8);box-shadow:0 8px 26px #0005;text-align:center;color:#fff;cursor:pointer;position:relative;z-index:220}
-.cg-winter-banner strong{display:block;font-size:1.02rem;letter-spacing:.4px}.cg-winter-banner small{display:block;opacity:.9;margin-top:3px}
-#cg-winter-modal{position:fixed;inset:0;z-index:100001;display:none;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;background:#061521c9;backdrop-filter:blur(8px)}
-#cg-winter-modal.open{display:flex}
-.cg-winter-dialog{width:min(520px,94vw);max-height:88dvh;overflow:auto;box-sizing:border-box;padding:clamp(20px,5vw,32px);border:1px solid #d7f3ff80;border-radius:24px;background:linear-gradient(145deg,#174b53,#122e49 70%,#7d2539);box-shadow:0 24px 80px #0009;text-align:center;color:#fff}
-.cg-winter-dialog h2{font-size:clamp(1.45rem,5vw,2rem);margin:0 0 10px}.cg-winter-dialog p{line-height:1.55}.cg-winter-dialog .btn{width:min(280px,100%);margin:7px auto}
-#cg-snow-layer{position:fixed;inset:0;z-index:190;pointer-events:none;overflow:hidden}
-.cg-snowflake{position:absolute;top:-12px;color:#fff;opacity:.8;text-shadow:0 0 8px #bdeaff;animation:cgSnowFall linear infinite}
-@keyframes cgSnowFall{to{transform:translate3d(var(--drift),110vh,0) rotate(360deg)}}
-body.cg-winter .cg-map-card{background:linear-gradient(145deg,#e8f8ff24,#165c4d33);border-color:#bdeaff66}
-body.cg-winter .cg-canvas-wrap{border-color:#bdeaff;background:#d9edf4}
-@media(max-width:600px){.cg-winter-banner{padding:10px 12px;margin:6px auto 9px}.cg-winter-dialog{border-radius:18px}}
-@media(prefers-reduced-motion:reduce){.cg-snowflake{animation:none;display:none}}
-</style>
-
 </head>
 <body>
 
@@ -1267,11 +1244,6 @@ body.cg-winter .cg-canvas-wrap{border-color:#bdeaff;background:#d9edf4}
         </div>
 
         <div id="menu-main" class="menu-screen active">
-            <button type="button" class="cg-winter-banner" id="cg-winter-banner" onclick="cgWinterOpenNotice()">
-                <strong id="cg-winter-banner-title">🎄 Weihnachts-Update ist da!</strong>
-                <small id="cg-winter-banner-sub">Winter-Maps, festliche Designs und 3 exklusive Skins · Details ansehen</small>
-            </button>
-
 
             <!-- Slide-Panel: Level (links) -->
             <div id="play-panel-left" style="
@@ -3231,10 +3203,6 @@ body.cg-winter .cg-canvas-wrap{border-color:#bdeaff;background:#d9edf4}
             { id: 'marble',   names: { de:'Marmor', en:'Marble', ru:'Мрамор', es:'Mármol', tr:'Mermer', ar:'رخام', fr:'Marbre', ja:'マーブル', zh:'大理石', ko:'마블' }, color: 0xced6e0, price: 600 },
             { id: 'crystal',  names: { de:'Kristall', en:'Crystal', ru:'Кристалл', es:'Cristal', tr:'Kristal', ar:'بلوري', fr:'Cristal', ja:'クリスタル', zh:'水晶', ko:'크리스탈' }, color: 0x747d8c, price: 1000, glow: true },
             { id: 'tapeheart', names: { de:'Klebeband-Herz', en:'Tape Heart', ru:'Сердце из скотча', es:'Corazón de Cinta', tr:'Bant Kalbi', ar:'قلب الشريط اللاصق', fr:'Cœur de Ruban', ja:'テープの心臓', zh:'胶带之心', ko:'테이프 하트' }, color: 0xffb74d, price: -1, glow: true, storyLocked: true }
-            ,{ id:'xmas_santa', names:{de:'🎅 Weihnachtsmann',en:'🎅 Santa',ru:'🎅 Санта',es:'🎅 Papá Noel',tr:'🎅 Noel Baba',ar:'🎅 سانتا',fr:'🎅 Père Noël',ja:'🎅 サンタ',zh:'🎅 圣诞老人',ko:'🎅 산타'}, color:0xc62828, price:0, seasonal:true, glow:true }
-            ,{ id:'xmas_tree', names:{de:'🎄 Weihnachtsbaum',en:'🎄 Christmas Tree',ru:'🎄 Ёлка',es:'🎄 Árbol de Navidad',tr:'🎄 Noel Ağacı',ar:'🎄 شجرة الميلاد',fr:'🎄 Sapin de Noël',ja:'🎄 クリスマスツリー',zh:'🎄 圣诞树',ko:'🎄 크리스마스 트리'}, color:0x16834a, price:0, seasonal:true, glow:true }
-            ,{ id:'xmas_ice', names:{de:'❄️ Eisstern',en:'❄️ Frost Star',ru:'❄️ Ледяная звезда',es:'❄️ Estrella de hielo',tr:'❄️ Buz Yıldızı',ar:'❄️ نجمة الجليد',fr:'❄️ Étoile de glace',ja:'❄️ 氷の星',zh:'❄️ 冰雪之星',ko:'❄️ 얼음 별'}, color:0x8be4ff, price:0, seasonal:true, glow:true }
-
         ];
 
         const clubSkins = [
@@ -4437,7 +4405,7 @@ body.cg-winter .cg-canvas-wrap{border-color:#bdeaff;background:#d9edf4}
             const boughtLabel = T('shopBought') || 'Bought';
             const skinGrid = document.getElementById('shop-skins');
             skinGrid.innerHTML = '';
-            ballSkins.filter(sk => !sk.ephemeral && (!sk.seasonal || (window.cgWinterIsActive && window.cgWinterIsActive()))).forEach(skin => {
+            ballSkins.filter(sk => !sk.ephemeral).forEach(skin => {
                 const item = document.createElement('div');
                 const owned = savePath.purchasedSkins.includes(skin.id);
                 const locked = skin.storyLocked && !owned;
@@ -9418,61 +9386,5 @@ body.cg-winter .cg-canvas-wrap{border-color:#bdeaff;background:#d9edf4}
             hudTick();
         })();
     </script>
-
-<div id="cg-winter-modal" role="dialog" aria-modal="true" aria-labelledby="cg-winter-title">
- <div class="cg-winter-dialog">
-  <div style="font-size:clamp(2.4rem,10vw,4rem)">🎄❄️🎁</div>
-  <h2 id="cg-winter-title">Das Weihnachts-Update ist da!</h2>
-  <p id="cg-winter-copy">Feiere die Winterzeit in CardGolf 3D: mit winterlicher Atmosphäre, festlichen Maps und drei Weihnachts-Skins.</p>
-  <p id="cg-winter-date" style="font-weight:800;color:#c9f0ff">Verfügbar bis 30.12.2026, 00:00 Uhr (Berlin)</p>
-  <button class="btn btn-green" id="cg-winter-close" type="button" onclick="cgWinterDismiss()">Verstanden</button>
- </div>
-</div>
-<div id="cg-snow-layer" aria-hidden="true"></div>
-<script id="cg-winter-event">
-(function(){
- const END=Date.parse('2026-12-29T23:00:00.000Z'); // 30.12.2026 00:00 Europe/Berlin (CET)
- const translations={
- de:{title:'🎄 Weihnachts-Update ist da!',sub:'Winter-Maps, festliche Designs und 3 exklusive Skins · Details ansehen',head:'Das Weihnachts-Update ist da!',copy:'Feiere die Winterzeit in CardGolf 3D: mit winterlicher Atmosphäre, festlichen Maps und drei Weihnachts-Skins.',date:'Verfügbar bis 30.12.2026, 00:00 Uhr (Berlin)',close:'Verstanden'},
- en:{title:'🎄 The Christmas Update is here!',sub:'Winter maps, festive designs and 3 exclusive skins · View details',head:'The Christmas Update is here!',copy:'Celebrate the winter season in CardGolf 3D with a festive atmosphere, winter maps and three Christmas skins.',date:'Available until 30 Dec 2026, 00:00 (Berlin time)',close:'Got it'},
- ru:{title:'🎄 Рождественское обновление!',sub:'Зимние карты, праздничный дизайн и 3 эксклюзивных скина · Подробнее',head:'Рождественское обновление!',copy:'Празднуй зиму в CardGolf 3D: зимняя атмосфера, праздничные карты и три рождественских скина.',date:'Доступно до 30.12.2026, 00:00 (Берлин)',close:'Понятно'},
- es:{title:'🎄 ¡Ya llegó la actualización navideña!',sub:'Mapas invernales, diseños festivos y 3 aspectos exclusivos · Ver detalles',head:'¡Llegó la actualización navideña!',copy:'Celebra el invierno en CardGolf 3D con ambiente festivo, mapas invernales y tres aspectos navideños.',date:'Disponible hasta el 30/12/2026, 00:00 (Berlín)',close:'Entendido'},
- tr:{title:'🎄 Noel güncellemesi geldi!',sub:'Kış haritaları, şenlikli tasarım ve 3 özel kostüm · Ayrıntılar',head:'Noel güncellemesi geldi!',copy:'CardGolf 3D’de kış mevsimini kutla: kış atmosferi, özel haritalar ve üç Noel kostümü.',date:'30.12.2026 00:00 (Berlin) tarihine kadar',close:'Anladım'},
- ar:{title:'🎄 وصل تحديث عيد الميلاد!',sub:'خرائط شتوية وتصاميم احتفالية و3 مظاهر حصرية · التفاصيل',head:'وصل تحديث عيد الميلاد!',copy:'احتفل بالشتاء في CardGolf 3D مع أجواء شتوية وخرائط احتفالية وثلاثة مظاهر لعيد الميلاد.',date:'متاح حتى 30.12.2026، الساعة 00:00 بتوقيت برلين',close:'فهمت'},
- fr:{title:'🎄 La mise à jour de Noël est arrivée !',sub:'Cartes d’hiver, décorations festives et 3 skins exclusifs · Détails',head:'La mise à jour de Noël est arrivée !',copy:'Célèbre l’hiver dans CardGolf 3D avec une ambiance festive, des cartes hivernales et trois skins de Noël.',date:'Disponible jusqu’au 30/12/2026 à 00 h 00 (Berlin)',close:'Compris'},
- ja:{title:'🎄 クリスマスアップデート登場！',sub:'冬のマップ、 праздничなデザイン、限定スキン3種 · 詳細を見る',head:'クリスマスアップデート登場！',copy:'冬の雰囲気、季節限定マップ、3種類のクリスマススキンでCardGolf 3Dを楽しもう。',date:'ベルリン時間 2026年12月30日 00:00まで',close:'確認'},
- zh:{title:'🎄 圣诞节更新上线！',sub:'冬季地图、节日设计和3款限定皮肤 · 查看详情',head:'圣诞节更新上线！',copy:'在 CardGolf 3D 中感受冬日气氛、节日地图和三款圣诞主题皮肤。',date:'柏林时间：截至2026年12月30日00:00',close:'知道了'},
- ko:{title:'🎄 크리스마스 업데이트 출시!',sub:'겨울 맵, 축제 디자인, 한정 스킨 3종 · 자세히 보기',head:'크리스마스 업데이트 출시!',copy:'겨울 분위기와 시즌 맵, 크리스마스 스킨 3종으로 CardGolf 3D를 즐겨보세요.',date:'베를린 시간 2026년 12월 30일 00:00까지',close:'확인'}
- };
- function lang(){let el=document.getElementById('lang-select');return (el&&el.value)||localStorage.getItem('cgLang')||'en'}
- function active(){return Date.now()<END}
- window.cgWinterIsActive=active;
- function apply(){
-  const on=active();document.body.classList.toggle('cg-winter',on);
-  const banner=document.getElementById('cg-winter-banner');if(banner)banner.style.display=on?'block':'none';
-  const layer=document.getElementById('cg-snow-layer');if(layer)layer.style.display=on?'block':'none';
-  if(!on){document.getElementById('cg-winter-modal')?.classList.remove('open');return}
-  const t=translations[lang()]||translations.en;
-  for(const [id,key] of [['cg-winter-banner-title','title'],['cg-winter-banner-sub','sub'],['cg-winter-title','head'],['cg-winter-copy','copy'],['cg-winter-date','date'],['cg-winter-close','close']]){
-   const el=document.getElementById(id);if(el)el.textContent=t[key];
-  }
- }
- window.cgWinterOpenNotice=function(){if(!active())return;apply();document.getElementById('cg-winter-modal').classList.add('open')};
- window.cgWinterDismiss=function(){document.getElementById('cg-winter-modal').classList.remove('open');try{localStorage.setItem('cgWinterNoticeDismissed','1')}catch(e){}};
- function snow(){
-  const layer=document.getElementById('cg-snow-layer');if(!layer||!active())return;
-  layer.innerHTML='';for(let i=0;i<34;i++){const f=document.createElement('span');f.className='cg-snowflake';f.textContent='❄';f.style.left=(Math.random()*100)+'%';f.style.fontSize=(8+Math.random()*13)+'px';f.style.animationDuration=(9+Math.random()*14)+'s';f.style.animationDelay=(-Math.random()*20)+'s';f.style.setProperty('--drift',(Math.random()*100-50)+'px');layer.appendChild(f)}
- }
- function init(){
-  if(!active()){try{if(typeof savePath!=='undefined' && ['xmas_santa','xmas_tree','xmas_ice'].includes(savePath.currentSkin)){savePath.currentSkin='white';if(typeof saveProgress==='function')saveProgress();}}catch(e){}}
-  apply();if(active()){snow();try{if(localStorage.getItem('cgWinterNoticeDismissed')!=='1')setTimeout(()=>window.cgWinterOpenNotice(),650)}catch(e){setTimeout(()=>window.cgWinterOpenNotice(),650)}}
-  const sel=document.getElementById('lang-select');if(sel)sel.addEventListener('change',apply);
-  // Refreshes automatically at the exact end timestamp; event content and decorations disappear together.
-  setTimeout(()=>{apply();try{if(typeof savePath!=='undefined' && ['xmas_santa','xmas_tree','xmas_ice'].includes(savePath.currentSkin)){savePath.currentSkin='white';if(typeof saveProgress==='function')saveProgress();if(typeof updateShop==='function')updateShop();}}catch(e){}},Math.max(0,END-Date.now()+100));
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-})();
-</script>
-
 </body>
 </html>
