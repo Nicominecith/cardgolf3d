@@ -20,6 +20,7 @@
       "icon.ico",
       "three.min.js",
       "Sounds/**/*",
+      "Fonts/**/*",
       "controls/**/*",
       "build/**/*"
     ],
