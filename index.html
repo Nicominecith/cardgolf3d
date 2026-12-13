@@ -3202,6 +3202,7 @@
         // Shop Daten Erweitert (30 Skins / 30 Clubs)
         // names: { de, en, ru, es, tr, ar, fr, ja, zh, ko }
         const ballSkins = [
+            { id: 'davi', names: { de:'einfxchdavi', en:'einfxchdavi' }, color: 0x9146ff, price: 0, secret: true },
             { id: 'white',    names: { de:'Standard', en:'Standard', ru:'Стандарт', es:'Estándar', tr:'Standart', ar:'عادي', fr:'Standard', ja:'スタンダード', zh:'标准', ko:'기본' }, color: 0xffffff, price: 0 },
             { id: 'red',      names: { de:'Rot', en:'Red', ru:'Красный', es:'Rojo', tr:'Kırmızı', ar:'أحمر', fr:'Rouge', ja:'レッド', zh:'红色', ko:'빨강' }, color: 0xff4757, price: 50 },
             { id: 'blue',     names: { de:'Blau', en:'Blue', ru:'Синий', es:'Azul', tr:'Mavi', ar:'أزرق', fr:'Bleu', ja:'ブルー', zh:'蓝色', ko:'파랑' }, color: 0x3498db, price: 50 },
@@ -3243,6 +3244,7 @@
         );
 
         const clubSkins = [
+            { id: 'nuclear', names: { de:'Atomschläger', en:'Nuclear Club' }, color: 0xffd600, price: 0, secret: true },
             { id: 'wood',      names: { de:'Holz Putter', en:'Wood Putter', ru:'Деревянная клюшка', es:'Palo de Madera', tr:'Tahta Putter', ar:'مضرب خشبي', fr:'Putter en Bois', ja:'ウッドパター', zh:'木制推杆', ko:'나무 퍼터' }, color: 0x7e5c42, price: 0 },
             { id: 'iron',      names: { de:'Eisen', en:'Iron', ru:'Железо', es:'Hierro', tr:'Demir', ar:'حديد', fr:'Fer', ja:'アイアン', zh:'铁杆', ko:'아이언' }, color: 0x95a5a6, price: 200 },
             { id: 'steel',     names: { de:'Stahl', en:'Steel', ru:'Сталь', es:'Acero', tr:'Çelik', ar:'فولاذ', fr:'Acier', ja:'スチール', zh:'钢铁', ko:'스틸' }, color: 0xbdc3c7, price: 300 },
@@ -3816,6 +3818,7 @@
                 metalness: currentSkinData.metal ? 0.8 : 0.3
             });
             ballMesh = new THREE.Mesh(ballGeo, ballMat);
+            if (currentSkinData.id === 'davi') { ballMat.color.set(0xffffff); ballMat.map = daviTexture(); }
             ballMesh.castShadow = true;
             ballPhys.pos.set(l.start.x, ballPhys.radius + getTerrainHeight(l.start.x, l.start.z), l.start.z);
             ballMesh.position.copy(ballPhys.pos);
@@ -4253,6 +4256,24 @@
             return tex;
         }
 
+        // Ball-Textur mit dem aktuellen Twitch-Profilbild (vorne und hinten)
+        let daviTex = null;
+        function daviTexture() {
+            if (daviTex) return daviTex;
+            const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+            const g = c.getContext('2d');
+            g.fillStyle = '#9146ff'; g.fillRect(0, 0, 512, 256);
+            g.fillStyle = '#fff'; g.font = 'bold 150px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+            g.fillText('D', 128, 128); g.fillText('D', 384, 128);
+            daviTex = new THREE.CanvasTexture(c);
+            fetch('https://decapi.me/twitch/avatar/einfxchdavi').then(r => r.text()).then(url => {
+                if (!/^https:\/\/static-cdn\.jtvnw\.net\//.test(url.trim())) return;
+                const img = new Image(); img.crossOrigin = 'anonymous';
+                img.onload = () => { g.drawImage(img, 0, 0, 256, 256); g.drawImage(img, 256, 0, 256, 256); daviTex.needsUpdate = true; };
+                img.src = url.trim();
+            }).catch(e => { console.warn('Avatar', e); daviTex = null; });
+            return daviTex;
+        }
         function createClub() {
             if(clubGroup) scene.remove(clubGroup);
             clubGroup = new THREE.Group();
@@ -4314,6 +4335,21 @@
                 uGroup.add(headG);
                 uGroup.position.y = 2.3; // Match game offset
                 clubGroup.add(uGroup);
+            } else if (savePath.currentClub === 'nuclear') {
+                const nGroup = new THREE.Group();
+                const std = (color, emissive) => new THREE.MeshStandardMaterial({ color, emissive: emissive || 0x000000, roughness: 0.35, metalness: 0.7 });
+                const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; nGroup.add(m); return m; };
+                add(new THREE.CylinderGeometry(0.03, 0.03, 4, 10), std(0x37474f), 0, -0.2, 0);
+                for (let i = 0; i < 8; i++) add(new THREE.CylinderGeometry(0.05, 0.05, 0.1, 12), std(i % 2 ? 0x111111 : 0xffd600), 0, 1.1 + i * 0.1, 0);
+                const c = document.createElement('canvas'); c.width = c.height = 128;
+                const g = c.getContext('2d'); g.fillStyle = '#ffd600'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#111';
+                for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3 - Math.PI / 2; g.beginPath(); g.arc(64, 64, 52, a - 0.52, a + 0.52); g.arc(64, 64, 18, a + 0.52, a - 0.52, true); g.fill(); }
+                g.beginPath(); g.arc(64, 64, 11, 0, 7); g.fill();
+                const sign = new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(c), roughness: 0.4 });
+                add(new THREE.CylinderGeometry(0.22, 0.22, 0.55, 20), [std(0xffd600), sign, sign], 0.18, -2.2, 0).rotation.z = Math.PI / 2;
+                [0.02, 0.34].forEach(x => add(new THREE.TorusGeometry(0.23, 0.03, 8, 24), std(0x76ff03, 0x55cc00), x, -2.2, 0).rotation.y = Math.PI / 2);
+                nGroup.position.y = 2.3;
+                clubGroup.add(nGroup);
             } else if (savePath.currentClub === 'pixel_iron') {
                 const pGroup = new THREE.Group();
                 const C = {
@@ -4447,7 +4483,7 @@
             const boughtLabel = T('shopBought') || 'Bought';
             const skinGrid = document.getElementById('shop-skins');
             skinGrid.innerHTML = '';
-            ballSkins.filter(sk => !sk.ephemeral && (!window.cgXmasSkinVisible || cgXmasSkinVisible(sk))).forEach(skin => {
+            ballSkins.filter(sk => !sk.ephemeral && (!sk.secret || savePath.purchasedSkins.includes(sk.id)) && (!window.cgXmasSkinVisible || cgXmasSkinVisible(sk))).forEach(skin => {
                 const item = document.createElement('div');
                 const owned = savePath.purchasedSkins.includes(skin.id);
                 const locked = skin.storyLocked && !owned;
@@ -4468,7 +4504,7 @@
 
             const clubGrid = document.getElementById('shop-clubs');
             clubGrid.innerHTML = '';
-            clubSkins.filter(c => !window.cgXmasSkinVisible || cgXmasSkinVisible(c)).forEach(club => {
+            clubSkins.filter(c => (!c.secret || savePath.purchasedClubs.includes(c.id)) && (!window.cgXmasSkinVisible || cgXmasSkinVisible(c))).forEach(club => {
                 const item = document.createElement('div');
                 item.className = 'shop-item' + (savePath.currentClub === club.id ? ' selected' : '');
                 const displayName = (club.names && club.names[lang]) ? club.names[lang] : (club.names ? club.names['en'] : club.id);
@@ -4513,7 +4549,15 @@
         function redeemCode() {
             const input = document.getElementById('promo-code');
             const code = input.value.trim();
-            if (code === 'Itachi') {
+            if (code.toLowerCase() === 'einfxchdavi') {
+                if (!savePath.purchasedSkins.includes('davi') || !savePath.purchasedClubs.includes('nuclear')) {
+                    if (!savePath.purchasedSkins.includes('davi')) savePath.purchasedSkins.push('davi');
+                    if (!savePath.purchasedClubs.includes('nuclear')) savePath.purchasedClubs.push('nuclear');
+                    savePath.currentSkin = 'davi'; savePath.currentClub = 'nuclear';
+                    saveProgress(); unlockAchievement(ACH.PROMO_USER); createClub(); updateShopUI();
+                    showToast('☢️ Atomschläger + einfxchdavi-Ball freigeschaltet!'); AudioEngine.notify();
+                } else showToast(T('codeAlreadyUsed'));
+            } else if (code === 'Itachi') {
                 if (!savePath.purchasedClubs.includes('uchiha')) {
                     savePath.purchasedClubs.push('uchiha');
                     savePath.currentClub = 'uchiha';
