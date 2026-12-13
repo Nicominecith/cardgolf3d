@@ -45,10 +45,10 @@ function cleanMap(x, user) {
   const pt = (p, dx, dy) => ({ x: n(p && p.x, 30, 870, dx), y: n(p && p.y, 30, 510, dy) });
   const start = pt(x.start, 90, 270), hole = pt(x.hole, 810, 270);
   if (Math.hypot(start.x - hole.x, start.y - hole.y) < 150) return null;
-  const types = ['tree', 'rock', 'crate', 'moving'];
+  const types = ['tree', 'rock', 'crate', 'moving', 'obj'];
   const assets = (Array.isArray(x.assets) ? x.assets : []).slice(0, 40)
     .filter(a => a && types.includes(a.type))
-    .map(a => ({ type: a.type, x: n(a.x, 30, 870, 450), y: n(a.y, 30, 510, 270), moving: a.type === 'moving', size: n(a.size, 10, 40, 22) }))
+    .map(a => ({ type: a.type, x: n(a.x, 30, 870, 450), y: n(a.y, 30, 510, 270), idx: a.type === 'obj' ? Math.max(0, Math.min(49, parseInt(a.idx, 10) || 0)) : undefined, moving: a.type === 'moving' || (a.type === 'obj' && !!a.moving), size: n(a.size, 10, 40, 22) }))
     .filter(a => Math.hypot(a.x - start.x, a.y - start.y) >= 48 && Math.hypot(a.x - hole.x, a.y - hole.y) >= 55);
   const hills = (Array.isArray(x.hills) ? x.hills : []).slice(0, 3)
     .map(h => ({ x: n(h && h.x, 30, 870, 450), y: n(h && h.y, 30, 510, 270), r: n(h && h.r, 20, 70, 45) }));

@@ -1187,6 +1187,8 @@
                     margin-bottom: 4px;
                 " onclick="hidePauseOverlay(); settingsReturnToPause = true; showMenu('settings')">⚙️ Einstellungen</button>
 
+                <button class="btn btn-gold" id="btn-pause-editor" style="display:none; width:260px; font-size:1rem; padding:13px; margin-top:8px;" onclick="backToMapEditor()">🛠️ Zurück zum Editor</button>
+
                 <button class="btn btn-red" id="btn-pause-mainmenu" style="
                     width: 260px;
                     font-size: 1rem;
@@ -1405,14 +1407,16 @@
                 </div>
                 <div class="cg-toolbar" id="map-tools">
                     <button class="btn ws-tool" data-tool="hill" onclick="setMapTool('hill')">⛰️ <span data-lb="toolHill">Hügel</span> (<span id="map-hill-count">0</span>/3)</button>
-                    <button class="btn ws-tool" data-tool="tree" onclick="setMapTool('tree')">🌲 <span data-lb="toolTree">Baum</span></button>
-                    <button class="btn ws-tool" data-tool="rock" onclick="setMapTool('rock')">🪨 <span data-lb="toolRock">Fels</span></button>
-                    <button class="btn ws-tool" data-tool="crate" onclick="setMapTool('crate')">📦 <span data-lb="toolCrate">Kiste</span></button>
-                    <button class="btn ws-tool" data-tool="moving" onclick="setMapTool('moving')">↔️ <span data-lb="toolMoving">Beweglich</span></button>
                     <button class="btn ws-tool" data-tool="start" onclick="setMapTool('start')">📍 <span data-lb="toolStart">Start</span></button>
                     <button class="btn ws-tool" data-tool="hole" onclick="setMapTool('hole')">🏁 <span data-lb="toolHole">Loch</span></button>
                     <button class="btn ws-tool" data-tool="erase" onclick="setMapTool('erase')">🧽 <span data-lb="toolErase">Löschen</span></button>
                 </div>
+                <div class="cg-toolbar">
+                    <b id="map-cat-name" style="color:#ffe0b2">📦 Katalog</b>
+                    <label class="ws-lbl">Größe <select id="map-obj-size" class="ws-input"><option value="18">Klein</option><option value="24" selected>Mittel</option><option value="34">Groß</option></select></label>
+                    <label class="ws-lbl"><input id="map-obj-moving" type="checkbox"> ↔️ Beweglich</label>
+                </div>
+                <div id="map-catalog" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:6px; width:100%; max-height:230px; overflow-y:auto; margin-bottom:10px;"></div>
                 <div class="cg-canvas-wrap">
                     <canvas id="map-editor-canvas" width="900" height="540"></canvas>
                 </div>
@@ -3594,6 +3598,7 @@
         }
 
         // Berechnet die Höhe des Geländes an einer bestimmten Position (X, Z)
+        const HILL_SCALE = 1.8; // Höhe aller Berge
         function getTerrainHeight(x, z) {
             const level = activeLevelRef;
             if (!level || !level.hills || level.noHole) return 0;
@@ -3616,7 +3621,7 @@
             const margin = level.big ? 20 : 8;
             const fadeX = Math.max(0, Math.min(1, (fieldHalfW - Math.abs(x)) / margin));
             const fadeZ = Math.max(0, Math.min(1, (fieldHalfZ - Math.abs(z)) / margin));
-            let height = h * fadeX * fadeZ * smoothFactor;
+            let height = h * HILL_SCALE * fadeX * fadeZ * smoothFactor;
 
             // ECHTES LOCH: Der Boden selbst senkt sich trichterförmig zum Loch hin ab,
             // statt dass nur eine Textur-Deko darüber liegt. So kann die Kartonoberfläche
@@ -4883,6 +4888,8 @@
             if (btnPS) btnPS.innerHTML = '⚙️ ' + T('pauseSettings');
             const btnPM = document.getElementById('btn-pause-mainmenu');
             if (btnPM) btnPM.innerHTML = '🏠 ' + T('pauseMainMenu');
+            const btnPE = document.getElementById('btn-pause-editor');
+            if (btnPE) btnPE.innerHTML = '🛠️ ' + (savePath.language === 'de' ? 'Zurück zum Editor' : 'Back to editor');
             // Slide Panels
             const tPL = document.getElementById('t-panel-level');
             if (tPL) tPL.innerText = T('panelLevel');
@@ -4996,6 +5003,34 @@
         function mapEditorUndo(){ const s=mapHistory.pop(); if(!s){ mapEditorMsg(T('meNothingUndo')); return; } try { mapEditorData=JSON.parse(s); } catch(e) {} const n=document.getElementById('map-name'); if(n) n.value=mapEditorData.name||''; mapEditorDraw(); persistMapEditorDraft(); }
         function mapEditorClear(){ if(!confirm(T('meConfirmClear'))) return; mapPushHistory(); mapEditorData.hills=[]; mapEditorData.assets=[]; mapEditorDraw(); persistMapEditorDraft(); }
         function mapEditorNew(){ mapHistory=[]; mapEditorData={ version:1, name:'', par:3, start:{x:90,y:270}, hole:{x:810,y:270}, hills:[], assets:[] }; try { localStorage.setItem('cgMapEditorDraft', JSON.stringify(mapEditorData)); } catch(e) {} mapEditorInit(); mapEditorMsg(T('meNewMap')); }
+        // ===== Objekt-Katalog =====
+        let mapCatSel = 0;
+        const mapThumbs = [];
+        let mapThumbR = null;
+        function mapThumb(i){
+            if(mapThumbs[i]) return mapThumbs[i];
+            const img=new Image(); mapThumbs[i]=img; img.onload=()=>mapEditorDraw();
+            try {
+                if(!mapThumbR){ mapThumbR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); mapThumbR.setSize(128,128,false); }
+                const sc=cgSetupScene(mapThumbR), cam=new THREE.PerspectiveCamera(32,1,.1,100), model=OBSTACLE_TYPES[i].build(3,3);
+                sc.add(model); cgFrame(model,cam); mapThumbR.render(sc,cam); img.src=mapThumbR.domElement.toDataURL(); cgDispose(model);
+            } catch(e) { console.warn('Vorschau', i, e); }
+            return img;
+        }
+        function mapSelectObj(i){
+            mapCatSel=i; setMapTool('obj',true);
+            document.getElementById('map-cat-name').textContent='📦 '+OBSTACLE_TYPES[i].name;
+            document.querySelectorAll('#map-catalog button').forEach((b,n)=>b.style.outline=n===i?'3px solid #ffd54f':'none');
+        }
+        function mapBuildCatalog(){
+            const box=document.getElementById('map-catalog'); if(!box || box.children.length) return;
+            OBSTACLE_TYPES.forEach((t,i)=>{
+                const b=document.createElement('button'); b.type='button';
+                b.style.cssText='background:rgba(0,0,0,.3);border:0;border-radius:10px;padding:4px;color:#fbe9e7;font:600 10px Poppins,sans-serif;cursor:pointer;';
+                const img=document.createElement('img'); img.src=mapThumb(i).src; img.alt=''; img.style.cssText='width:100%;max-width:64px;display:block;margin:auto;';
+                b.append(img, t.name); b.onclick=()=>mapSelectObj(i); box.appendChild(b);
+            });
+        }
         function mapEditorInit() {
             try { const savedDraft = localStorage.getItem('cgMapEditorDraft'); if (savedDraft) mapEditorData = JSON.parse(savedDraft); } catch(e) {}
             if (!mapEditorData.hills) mapEditorData.hills=[]; if (!mapEditorData.assets) mapEditorData.assets=[];
@@ -5004,12 +5039,16 @@
             const name=document.getElementById('map-name'); if(name){ name.value=mapEditorData.name||''; if(!name.dataset.bound){ name.dataset.bound='1'; name.addEventListener('input',()=>{ mapEditorData.name=name.value.slice(0,32); persistMapEditorDraft(); }); } }
             const par=document.getElementById('map-par'); if(par){ par.value=mapEditorData.par; if(!par.dataset.bound){ par.dataset.bound='1'; par.addEventListener('input',()=>{ mapEditorData.par=Math.max(1,Math.min(9,parseInt(par.value,10)||3)); persistMapEditorDraft(); }); } }
             const canvas=document.getElementById('map-editor-canvas'); if(canvas && !canvas.dataset.bound){ canvas.dataset.bound='1'; canvas.addEventListener('pointerdown', mapEditorPlace); }
-            setMapTool(mapEditorTool, true);
+            // Alte Zufallsobjekte in feste Katalog-Objekte umwandeln (so wie sie bisher gespielt wurden)
+            mapEditorData.assets.forEach((a,i)=>{ if(a.type!=='obj'){ a.moving=a.type==='moving'; a.idx=(i*7+3)%OBSTACLE_TYPES.length; a.type='obj'; } });
+            mapBuildCatalog();
+            if(mapEditorTool==='obj') mapSelectObj(mapCatSel); else setMapTool(mapEditorTool, true);
             mapEditorDraw();
         }
         function setMapTool(tool, silent){
             mapEditorTool=tool;
             document.querySelectorAll('#map-tools .ws-tool').forEach(b=>b.classList.toggle('active', b.dataset.tool===tool));
+            if(tool!=='obj') document.querySelectorAll('#map-catalog button').forEach(b=>b.style.outline='none');
             if(!silent) mapEditorMsg(T('meToolSel').replace('{tool}', T('tool'+tool.charAt(0).toUpperCase()+tool.slice(1))));
         }
         function mapEditorPlace(ev){
@@ -5028,8 +5067,8 @@
                 mapPushHistory(); H.x=x; H.y=y; mapEditorData.assets=mapEditorData.assets.filter(a=>Math.hypot(a.x-x,a.y-y)>=55); mapEditorData.hills=mapEditorData.hills.filter(h=>Math.hypot(h.x-x,h.y-y)>=h.r);
             } else {
                 if(Math.hypot(x-S.x,y-S.y)<48 || Math.hypot(x-H.x,y-H.y)<55){ mapEditorMsg(T('meKeepFree')); return; }
-                if(mapEditorTool==='hill'){ if(mapEditorData.hills.length>=3){ mapEditorMsg(T('meMaxHills')); return; } mapPushHistory(); mapEditorData.hills.push({x,y,r:38+Math.random()*18}); }
-                else { if(mapEditorData.assets.length>=40){ mapEditorMsg(T('meMaxObjs')); return; } mapPushHistory(); mapEditorData.assets.push({type:mapEditorTool,x,y,moving:mapEditorTool==='moving',size:mapEditorTool==='tree'?28:mapEditorTool==='rock'?24:22}); }
+                if(mapEditorTool==='hill'){ if(mapEditorData.hills.length>=3){ mapEditorMsg(T('meMaxHills')); return; } mapPushHistory(); mapEditorData.hills.push({x,y,r:46}); }
+                else { if(mapEditorData.assets.length>=40){ mapEditorMsg(T('meMaxObjs')); return; } mapPushHistory(); mapEditorData.assets.push({type:'obj',idx:mapCatSel,x,y,moving:document.getElementById('map-obj-moving').checked,size:+document.getElementById('map-obj-size').value}); }
             }
             mapEditorData.name=((document.getElementById('map-name')||{}).value||'').trim(); mapEditorDraw(); persistMapEditorDraft();
         }
@@ -5039,7 +5078,7 @@
             ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1; for(let x=0;x<900;x+=30){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,540);ctx.stroke()} for(let y=0;y<540;y+=30){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(900,y);ctx.stroke()}
             ctx.fillStyle='#8dbb65';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(24,24,852,492,28);else ctx.rect(24,24,852,492);ctx.fill();
             mapEditorData.hills.forEach(h=>{ctx.fillStyle='#537c3d';ctx.beginPath();ctx.ellipse(h.x,h.y,h.r*1.2,h.r*.8,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#719d50';ctx.beginPath();ctx.ellipse(h.x-7,h.y-7,h.r*.8,h.r*.55,-.2,0,Math.PI*2);ctx.fill();});
-            mapEditorData.assets.forEach(a=>{ctx.save();ctx.translate(a.x,a.y);if(a.type==='tree'){ctx.fillStyle='#62452d';ctx.fillRect(-4,0,8,19);ctx.fillStyle='#245b36';ctx.beginPath();ctx.arc(0,-5,17,0,Math.PI*2);ctx.fill();}else if(a.type==='rock'){ctx.fillStyle='#9e9e9e';ctx.beginPath();ctx.ellipse(0,0,20,14,-.2,0,Math.PI*2);ctx.fill();}else if(a.type==='crate'){ctx.fillStyle='#9b6335';ctx.fillRect(-13,-13,26,26);ctx.strokeStyle='#e1b47a';ctx.strokeRect(-13,-13,26,26);ctx.beginPath();ctx.moveTo(-12,-12);ctx.lineTo(12,12);ctx.moveTo(12,-12);ctx.lineTo(-12,12);ctx.stroke();}else{ctx.fillStyle='#ef6c00';ctx.beginPath();ctx.arc(0,0,16,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.beginPath();ctx.moveTo(-24,0);ctx.lineTo(24,0);ctx.stroke();}ctx.restore();});
+            mapEditorData.assets.forEach(a=>{ctx.save();ctx.translate(a.x,a.y);if(a.type==='obj'){const d=(a.size||24)*2;const im=mapThumb(a.idx||0);if(im.complete&&im.naturalWidth)ctx.drawImage(im,-d/2,-d/2,d,d);if(a.moving){ctx.fillStyle='#ffd54f';ctx.font='bold 18px sans-serif';ctx.fillText('↕',-4,d/2+8);}}else if(a.type==='tree'){ctx.fillStyle='#62452d';ctx.fillRect(-4,0,8,19);ctx.fillStyle='#245b36';ctx.beginPath();ctx.arc(0,-5,17,0,Math.PI*2);ctx.fill();}else if(a.type==='rock'){ctx.fillStyle='#9e9e9e';ctx.beginPath();ctx.ellipse(0,0,20,14,-.2,0,Math.PI*2);ctx.fill();}else if(a.type==='crate'){ctx.fillStyle='#9b6335';ctx.fillRect(-13,-13,26,26);ctx.strokeStyle='#e1b47a';ctx.strokeRect(-13,-13,26,26);ctx.beginPath();ctx.moveTo(-12,-12);ctx.lineTo(12,12);ctx.moveTo(12,-12);ctx.lineTo(-12,12);ctx.stroke();}else{ctx.fillStyle='#ef6c00';ctx.beginPath();ctx.arc(0,0,16,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.beginPath();ctx.moveTo(-24,0);ctx.lineTo(24,0);ctx.stroke();}ctx.restore();});
             ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(mapEditorData.start.x,mapEditorData.start.y,13,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#222';ctx.stroke();ctx.fillStyle='#222';ctx.font='bold 12px sans-serif';ctx.fillText('START',mapEditorData.start.x-20,mapEditorData.start.y+29);
             ctx.fillStyle='#252525';ctx.beginPath();ctx.arc(mapEditorData.hole.x,mapEditorData.hole.y,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(mapEditorData.hole.x,mapEditorData.hole.y,7,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f5f5f5';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(mapEditorData.hole.x,mapEditorData.hole.y-4);ctx.lineTo(mapEditorData.hole.x,mapEditorData.hole.y-46);ctx.stroke();ctx.fillStyle='#e53935';ctx.beginPath();ctx.moveTo(mapEditorData.hole.x,mapEditorData.hole.y-45);ctx.lineTo(mapEditorData.hole.x+25,mapEditorData.hole.y-38);ctx.lineTo(mapEditorData.hole.x,mapEditorData.hole.y-30);ctx.fill();
             const hc=document.getElementById('map-hill-count');if(hc)hc.textContent=mapEditorData.hills.length;
@@ -5083,10 +5122,10 @@
         function cgSafeMap(m){
             if(!m||typeof m!=='object'||!m.start||!m.hole) return null;
             const n=(v,lo,hi,d)=>{ const f=Number(v); return Number.isFinite(f)?Math.max(lo,Math.min(hi,f)):d; };
-            const types=['tree','rock','crate','moving'];
+            const types=['tree','rock','crate','moving','obj'];
             return { id:String(m.id||''), name:String(m.name||'Map').replace(/[<>"'`\\]/g,'').slice(0,32), par:Math.round(n(m.par,1,9,3)), creatorName:String(m.creatorName||'').replace(/[<>"'`\\]/g,'').slice(0,16),
                 start:{x:n(m.start.x,30,870,90),y:n(m.start.y,30,510,270)}, hole:{x:n(m.hole.x,30,870,810),y:n(m.hole.y,30,510,270)},
-                assets:(Array.isArray(m.assets)?m.assets:[]).slice(0,40).filter(a=>a&&types.includes(a.type)).map(a=>({type:a.type,x:n(a.x,30,870,450),y:n(a.y,30,510,270),moving:a.type==='moving',size:n(a.size,10,40,22)})),
+                assets:(Array.isArray(m.assets)?m.assets:[]).slice(0,40).filter(a=>a&&types.includes(a.type)).map(a=>({type:a.type,idx:a.type==='obj'?Math.max(0,Math.min(49,parseInt(a.idx,10)||0)):undefined,x:n(a.x,30,870,450),y:n(a.y,30,510,270),moving:a.type==='moving'||(a.type==='obj'&&!!a.moving),size:n(a.size,10,40,22)})),
                 hills:(Array.isArray(m.hills)?m.hills:[]).slice(0,3).map(h=>({x:n(h&&h.x,30,870,450),y:n(h&&h.y,30,510,270),r:n(h&&h.r,20,70,45)})) };
         }
         function cgDrawMapPreview(cv,raw){
@@ -5271,7 +5310,7 @@
         function cgMapToLevel(m){ m = cgSafeMap(m); if (!m) return null;
             const cx=x=>(x-450)/10, cz=y=>(y-270)/10;
             const nTypes=(typeof OBSTACLE_TYPES!=='undefined'&&OBSTACLE_TYPES.length)||1;
-            const obs=(m.assets||[]).map((a,i)=>{ const s=(a.size||22)/8; return [cx(a.x),cz(a.y),s,s,a.moving?0.3:0,(i*7+3)%nTypes]; });
+            const obs=(m.assets||[]).map((a,i)=>{ const s=(a.size||22)/8; return [cx(a.x),cz(a.y),s,s,a.moving?0.3:0,a.type==='obj'?a.idx%nTypes:(i*7+3)%nTypes]; });
             const hills=(m.hills||[]).map(h=>({x:cx(h.x),z:cz(h.y),r:(h.r/10)*2.2,h:0.7}));
             return { par:Math.max(1,Math.min(9,parseInt(m.par,10)||3)), start:{x:cx(m.start.x),z:cz(m.start.y)}, hole:{x:cx(m.hole.x),z:cz(m.hole.y)}, obs, coinPos:[], hills, customMapId:m.id, customName:m.name };
         }
@@ -5294,6 +5333,7 @@
         function startRandomSingleplayer(){ cgStartSession('random',[],0); }
         function startAllWorkshopMaps(){ const maps=getSavedWorkshopMaps(); if(!maps.length){ showToast(T('spNoMapsToast')); return; } cgStartSession('workshop',maps,0); }
         function testWorkshopMap(){ if(!saveWorkshopMap()) return; const m=getSavedWorkshopMaps().find(x=>x.id===mapEditorData.id); if(m) cgStartSession('test',[m],0); }
+        function backToMapEditor(){ hidePauseOverlay(); spSession=null; endGameAndReturnToMain(); showMenu('workshop'); toggleWorkshopMapEditor(true); }
         function playWorkshopMap(m){ cgStartSession('workshop',[m],0); }
         function cgSessionRestart(){ if(spSession&&spSession.current) initLevel(spSession.current); else initLevel(Math.max(0,currentLevelIdx)); }
         function cgSessionLevelDone(){
@@ -5413,6 +5453,8 @@
             const overlay = document.getElementById('pause-overlay');
             if (!overlay) return;
             overlay.style.display = 'flex';
+            const edBtn = document.getElementById('btn-pause-editor');
+            if (edBtn) edBtn.style.display = (spSession && spSession.mode === 'test') ? '' : 'none';
             // Level info aktualisieren
             const info = document.getElementById('pause-level-info');
             if (info) {
@@ -6186,7 +6228,43 @@
         let lastFrameTime = performance.now();
         let _acc = 0;
         document.addEventListener('visibilitychange', () => { lastFrameTime = performance.now(); _acc = 0; });
+        // ===== Guckloch: Ball durch Wände/Hindernisse sehen =====
+        const cutU = { cutPos: { value: new THREE.Vector2() }, cutR: { value: 0 }, cutDepth: { value: 0 } };
+        const cutRay = new THREE.Raycaster(), cutDir = new THREE.Vector3(), cutBox = new THREE.Box3(), cutSize = new THREE.Vector2();
+        function cutPatch(m) {
+            const c = m.clone(); // Kopie, damit geteilte Materialien unverändert bleiben
+            c.onBeforeCompile = sh => {
+                Object.assign(sh.uniforms, cutU);
+                sh.vertexShader = 'varying float vCutZ;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vCutZ = -mvPosition.z;');
+                sh.fragmentShader = 'uniform vec2 cutPos; uniform float cutR; uniform float cutDepth; varying float vCutZ;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n if (cutR > 0.0 && vCutZ < cutDepth && distance(gl_FragCoord.xy, cutPos) < cutR) discard;');
+            };
+            c.customProgramCacheKey = () => 'cutout';
+            c.userData.cut = true;
+            return c;
+        }
+        function updateCutout() {
+            cutU.cutR.value = 0;
+            if (!ballMesh) return;
+            const walls = boundaryWalls.concat(obstacles.map(o => o.mesh));
+            walls.forEach(w => w.traverse(n => {
+                if (!n.isMesh) return;
+                if (Array.isArray(n.material)) n.material = n.material.map(m => m.userData.cut ? m : cutPatch(m));
+                else if (!n.material.userData.cut) n.material = cutPatch(n.material);
+            }));
+            const ball = ballMesh.position;
+            const dist = cutDir.copy(ball).sub(camera.position).length();
+            cutRay.set(camera.position, cutDir.normalize()); cutRay.far = dist;
+            const hidden = cutRay.intersectObjects(walls, true).length > 0 || walls.some(w => cutBox.setFromObject(w).containsPoint(ball));
+            if (!hidden) return;
+            camera.updateMatrixWorld();
+            const p = ball.clone().project(camera);
+            renderer.getDrawingBufferSize(cutSize);
+            cutU.cutPos.value.set((p.x + 1) / 2 * cutSize.x, (p.y + 1) / 2 * cutSize.y);
+            cutU.cutDepth.value = -ball.clone().applyMatrix4(camera.matrixWorldInverse).z + 1.5;
+            cutU.cutR.value = 2.2 / (dist * Math.tan(camera.fov * Math.PI / 360)) * cutSize.y / 2;
+        }
         function animate() {
+            updateCutout();
             renderer.render(scene, camera);
             requestAnimationFrame(() => {
                 const now = performance.now();
