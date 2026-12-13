@@ -1412,9 +1412,9 @@
                     <button class="btn ws-tool" data-tool="erase" onclick="setMapTool('erase')">🧽 <span data-lb="toolErase">Löschen</span></button>
                 </div>
                 <div class="cg-toolbar">
-                    <b id="map-cat-name" style="color:#ffe0b2">📦 Katalog</b>
-                    <label class="ws-lbl">Größe <select id="map-obj-size" class="ws-input"><option value="18">Klein</option><option value="24" selected>Mittel</option><option value="34">Groß</option></select></label>
-                    <label class="ws-lbl"><input id="map-obj-moving" type="checkbox"> ↔️ Beweglich</label>
+                    <b id="map-cat-name" style="color:#ffe0b2"><span data-x="cat" data-icon="📦 ">📦 Katalog</span></b>
+                    <label class="ws-lbl"><span data-x="size">Größe</span> <select id="map-obj-size" class="ws-input"><option value="18" data-x="small">Klein</option><option value="24" selected data-x="med">Mittel</option><option value="34" data-x="big">Groß</option></select></label>
+                    <label class="ws-lbl"><input id="map-obj-moving" type="checkbox"> <span data-x="moving" data-icon="↔️ ">↔️ Beweglich</span></label>
                 </div>
                 <div id="map-catalog" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:6px; width:100%; max-height:230px; overflow-y:auto; margin-bottom:10px;"></div>
                 <div class="cg-canvas-wrap">
@@ -3244,7 +3244,7 @@
         );
 
         const clubSkins = [
-            { id: 'nuclear', names: { de:'Atomschläger', en:'Nuclear Club' }, color: 0xffd600, price: 0, secret: true },
+            { id: 'nuclear', names: { de:'Atomschläger', en:'Nuclear Club', ru:'Ядерная клюшка', es:'Palo nuclear', tr:'Nükleer sopa', ar:'المضرب النووي', fr:'Club nucléaire', ja:'核クラブ', zh:'核弹球杆', ko:'핵 클럽' }, color: 0xffd600, price: 0, secret: true },
             { id: 'wood',      names: { de:'Holz Putter', en:'Wood Putter', ru:'Деревянная клюшка', es:'Palo de Madera', tr:'Tahta Putter', ar:'مضرب خشبي', fr:'Putter en Bois', ja:'ウッドパター', zh:'木制推杆', ko:'나무 퍼터' }, color: 0x7e5c42, price: 0 },
             { id: 'iron',      names: { de:'Eisen', en:'Iron', ru:'Железо', es:'Hierro', tr:'Demir', ar:'حديد', fr:'Fer', ja:'アイアン', zh:'铁杆', ko:'아이언' }, color: 0x95a5a6, price: 200 },
             { id: 'steel',     names: { de:'Stahl', en:'Steel', ru:'Сталь', es:'Acero', tr:'Çelik', ar:'فولاذ', fr:'Acier', ja:'スチール', zh:'钢铁', ko:'스틸' }, color: 0xbdc3c7, price: 300 },
@@ -4546,14 +4546,29 @@
             });
         }
 
+        // Texte der neuen Funktionen in allen Sprachen
+        const X_KEYS = 'back cat size small med big moving pub remove ask unlock now sup login none dash close earn spent uses total act gift missed nuke'.split(' ');
+        const X_TEXT = {
+            de: `Zurück zum Editor|Katalog|Größe|Klein|Mittel|Groß|Beweglich|Von dir veröffentlichte Maps|Aus Workshop entfernen|„{n}“ aus dem Workshop entfernen?|Atomschläger + einfxchdavi-Ball freigeschaltet!|Du unterstützt jetzt {n} (7 Tage)|Du unterstützt: {n} (noch {d} Tage)|zählt erst mit Twitch-Login|Du unterstützt gerade niemanden. Trag einen Creator-Code ein.|Creator-Dashboard|Schließen|Einnahmen|Ausgaben deiner Unterstützer|Code-Nutzungen|Unterstützer gesamt|Gerade aktiv|Gutschrift|Verpasste Türchen (❌) sind weg.|Atomschläger`,
+            en: `Back to editor|Catalog|Size|Small|Medium|Large|Moving|Maps you published|Remove from Workshop|Remove “{n}” from the Workshop?|Nuclear Club + einfxchdavi ball unlocked!|You now support {n} (7 days)|You support: {n} ({d} days left)|only counts with Twitch login|You are not supporting anyone. Enter a creator code.|Creator Dashboard|Close|Earnings|Spent by your supporters|Code uses|Total supporters|Active now|Credit|Missed doors (❌) are gone.|Nuclear Club`,
+            ru: `Назад в редактор|Каталог|Размер|Маленький|Средний|Большой|Движется|Ваши опубликованные карты|Удалить из Мастерской|Удалить «{n}» из Мастерской?|Ядерная клюшка и мяч einfxchdavi открыты!|Теперь вы поддерживаете {n} (7 дней)|Вы поддерживаете: {n} (осталось дней: {d})|учитывается только со входом через Twitch|Вы никого не поддерживаете. Введите код автора.|Панель автора|Закрыть|Доход|Траты ваших сторонников|Использования кода|Всего сторонников|Активны сейчас|Зачисление|Пропущенные окошки (❌) пропали.|Ядерная клюшка`,
+            es: `Volver al editor|Catálogo|Tamaño|Pequeño|Mediano|Grande|Móvil|Tus mapas publicados|Quitar del Workshop|¿Quitar «{n}» del Workshop?|¡Palo nuclear y bola de einfxchdavi desbloqueados!|Ahora apoyas a {n} (7 días)|Apoyas a: {n} (quedan {d} días)|solo cuenta con inicio de sesión de Twitch|No apoyas a nadie. Introduce un código de creador.|Panel de creador|Cerrar|Ingresos|Gasto de tus seguidores|Usos del código|Seguidores en total|Activos ahora|Abono|Las casillas perdidas (❌) ya no están.|Palo nuclear`,
+            tr: `Editöre dön|Katalog|Boyut|Küçük|Orta|Büyük|Hareketli|Yayınladığın haritalar|Atölyeden kaldır|“{n}” atölyeden kaldırılsın mı?|Nükleer sopa ve einfxchdavi topu açıldı!|Artık {n} destekliyorsun (7 gün)|Desteklediğin: {n} ({d} gün kaldı)|yalnızca Twitch girişiyle sayılır|Kimseyi desteklemiyorsun. Bir içerik üretici kodu gir.|Üretici paneli|Kapat|Kazanç|Destekçilerinin harcaması|Kod kullanımı|Toplam destekçi|Şu an aktif|Yatırılan|Kaçırılan kapılar (❌) gitti.|Nükleer sopa`,
+            ar: `العودة إلى المحرر|الفهرس|الحجم|صغير|متوسط|كبير|متحرك|خرائطك المنشورة|إزالة من الورشة|إزالة «{n}» من الورشة؟|تم فتح المضرب النووي وكرة einfxchdavi!|أنت الآن تدعم {n} (7 أيام)|أنت تدعم: {n} (بقي {d} أيام)|يُحتسب فقط بعد تسجيل الدخول عبر Twitch|أنت لا تدعم أحدًا. أدخل رمز صانع محتوى.|لوحة صانع المحتوى|إغلاق|الأرباح|إنفاق داعميك|مرات استخدام الرمز|إجمالي الداعمين|النشطون الآن|رصيد مضاف|الأبواب الفائتة (❌) انتهت.|المضرب النووي`,
+            fr: `Retour à l’éditeur|Catalogue|Taille|Petit|Moyen|Grand|Mobile|Tes cartes publiées|Retirer du Workshop|Retirer « {n} » du Workshop ?|Club nucléaire et balle einfxchdavi débloqués !|Tu soutiens maintenant {n} (7 jours)|Tu soutiens : {n} (encore {d} jours)|compte seulement avec la connexion Twitch|Tu ne soutiens personne. Entre un code créateur.|Tableau de bord créateur|Fermer|Revenus|Dépenses de tes soutiens|Utilisations du code|Soutiens au total|Actifs maintenant|Crédit|Les cases manquées (❌) sont perdues.|Club nucléaire`,
+            ja: `エディターに戻る|カタログ|サイズ|小|中|大|動く|公開したマップ|ワークショップから削除|「{n}」をワークショップから削除しますか？|核クラブと einfxchdavi ボールを解除！|{n} をサポート中（7日間）|サポート中：{n}（残り{d}日）|Twitchログイン時のみ反映|誰もサポートしていません。クリエイターコードを入力してください。|クリエイターダッシュボード|閉じる|収益|サポーターの消費額|コード使用回数|サポーター総数|現在有効|入金|逃した扉（❌）は開けられません。|核クラブ`,
+            zh: `返回编辑器|目录|大小|小|中|大|可移动|你发布的地图|从创意工坊移除|要从创意工坊移除“{n}”吗？|已解锁核弹球杆和 einfxchdavi 球！|你现在支持 {n}（7天）|你支持：{n}（还剩{d}天）|需登录 Twitch 才计入|你还没有支持任何人。请输入创作者代码。|创作者面板|关闭|收入|支持者消费|代码使用次数|支持者总数|当前活跃|入账|错过的格子（❌）无法再领取。|核弹球杆`,
+            ko: `에디터로 돌아가기|카탈로그|크기|작게|보통|크게|움직임|내가 게시한 맵|창작마당에서 삭제|“{n}”을(를) 창작마당에서 삭제할까요?|핵 클럽과 einfxchdavi 공 잠금 해제!|이제 {n}을(를) 후원합니다 (7일)|후원 중: {n} ({d}일 남음)|Twitch 로그인 시에만 반영|아직 후원하는 사람이 없습니다. 크리에이터 코드를 입력하세요.|크리에이터 대시보드|닫기|수익|후원자의 지출|코드 사용 횟수|총 후원자|현재 활성|입금|놓친 칸(❌)은 사라집니다.|핵 클럽`,
+        };
+        function X(k, n, d) { const t = (X_TEXT[savePath.language] || X_TEXT.en).split('|')[X_KEYS.indexOf(k)]; return t.replace('{n}', n).replace('{d}', d); }
+        function cgApplyX() { document.querySelectorAll('[data-x]').forEach(e => e.textContent = (e.dataset.icon || '') + X(e.dataset.x)); cgShowCreator(); }
         // ===== Creator-Code =====
         const cgLoggedIn = () => { try { return !!localStorage.getItem('cgTwTok'); } catch (e) { return false; } };
         const cgSupportActive = () => savePath.support && savePath.support.until > Date.now() ? savePath.support : null;
         function cgShowCreator() {
             const el = document.getElementById('creator-info'); if (!el) return;
             const s = cgSupportActive();
-            el.textContent = s ? '💜 Du unterstützt: ' + s.creator + ' (noch ' + Math.ceil((s.until - Date.now()) / 864e5) + ' Tage)' + (cgLoggedIn() ? '' : ' – zählt erst mit Twitch-Login')
-                : 'Du unterstützt gerade niemanden. Trag einen Creator-Code ein.';
+            el.textContent = s ? '💜 ' + X('sup', s.creator, Math.ceil((s.until - Date.now()) / 864e5)) + (cgLoggedIn() ? '' : ' – ' + X('login')) : X('none');
         }
         async function cgSyncCreator() {
             const s = cgSupportActive(); if (!s || s.synced || !cgLoggedIn()) return;
@@ -4576,8 +4591,8 @@
                     if (!savePath.purchasedClubs.includes('nuclear')) savePath.purchasedClubs.push('nuclear');
                     savePath.currentSkin = 'davi'; savePath.currentClub = 'nuclear';
                     saveProgress(); unlockAchievement(ACH.PROMO_USER); createClub(); updateShopUI();
-                    showToast('☢️ Atomschläger + einfxchdavi-Ball freigeschaltet!'); AudioEngine.notify();
-                } else showToast('💜 Du unterstützt jetzt einfxchdavi (7 Tage)');
+                    showToast('☢️ ' + X('unlock')); AudioEngine.notify();
+                } else showToast('💜 ' + X('now', 'einfxchdavi'));
             } else if (code.toLowerCase() === 'itachi') {
                 if (!savePath.purchasedClubs.includes('uchiha')) {
                     savePath.purchasedClubs.push('uchiha');
@@ -4590,7 +4605,7 @@
                     showToast(T('uchihaUnlocked'));
                     AudioEngine.notify();
                 } else {
-                    showToast('💜 Du unterstützt jetzt nicominecith_ttv (7 Tage)');
+                    showToast('💜 ' + X('now', 'nicominecith_ttv'));
                 }
             } else {
                 AudioEngine.error();
@@ -4961,7 +4976,8 @@
             const btnPM = document.getElementById('btn-pause-mainmenu');
             if (btnPM) btnPM.innerHTML = '🏠 ' + T('pauseMainMenu');
             const btnPE = document.getElementById('btn-pause-editor');
-            if (btnPE) btnPE.innerHTML = '🛠️ ' + (savePath.language === 'de' ? 'Zurück zum Editor' : 'Back to editor');
+            if (btnPE) btnPE.innerHTML = '🛠️ ' + X('back');
+            cgApplyX();
             // Slide Panels
             const tPL = document.getElementById('t-panel-level');
             if (tPL) tPL.innerText = T('panelLevel');
@@ -7835,10 +7851,10 @@
             try {
                 const d = await WorkshopStore._load(), own = (d.maps || []).filter(m => (d.myMaps || []).includes(m.id));
                 if (own.length) {
-                    const h = document.createElement('h3'); h.className = 'cg-h3'; h.textContent = '🌍 Von dir veröffentlichte Maps'; box.appendChild(h);
+                    const h = document.createElement('h3'); h.className = 'cg-h3'; h.textContent = '🌍 ' + X('pub'); box.appendChild(h);
                     const g = document.createElement('div'); g.className = 'ws-grid'; box.appendChild(g);
-                    own.forEach(m => g.appendChild(cgMapCard(m, { actions: [{ label: '🗑️ Aus Workshop entfernen', cls: 'btn-red', fn: async () => {
-                        if (!confirm('„' + m.name + '“ aus dem Workshop entfernen?')) return;
+                    own.forEach(m => g.appendChild(cgMapCard(m, { actions: [{ label: '🗑️ ' + X('remove'), cls: 'btn-red', fn: async () => {
+                        if (!confirm(X('ask', m.name))) return;
                         try { await WorkshopStore._call('POST', { action: 'deleteMap', mapId: m.id }); WorkshopStore._cache = null; cgCommunityCache.t = 0; } catch (e) { return showToast(e.message); }
                         wsShowTab('mine');
                     } }] })));
@@ -9709,7 +9725,7 @@
                     b.addEventListener('click', () => claim(d));
                     advGrid.appendChild(b);
                 }
-                $('xm-adv-hint').textContent = T('xmAdvHint').replace('{n}', mx || '–') + (lang() === 'de' ? ' Verpasste Türchen (❌) sind weg.' : ' Missed doors (❌) are gone.');
+                $('xm-adv-hint').textContent = T('xmAdvHint').replace('{n}', mx || '–') + ' ' + X('missed');
             }
             function claim(d) {
                 const got = gotDoors();
@@ -9962,14 +9978,14 @@
             const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
             const btn = el('button', '👑 Admin', 'btn btn-gold'); btn.style.cssText = 'width:250px;display:none';
             const quit = document.getElementById('btn-quit'); quit.parentNode.insertBefore(btn, quit);
-            const dashBtn = el('button', '📊 Creator-Dashboard', 'btn btn-gold'); dashBtn.style.cssText = 'width:250px;display:none';
+            const dashBtn = el('button', '', 'btn btn-gold'); dashBtn.style.cssText = 'width:250px;display:none';
             quit.parentNode.insertBefore(dashBtn, quit);
             dashBtn.onclick = async () => {
                 let st; try { st = (await WorkshopStore._load(true)).creator; } catch (e) { return showToast('⚠️ ' + e.message); }
                 if (!st) return;
-                const close = el('button', '✕ Schließen', 'btn btn-red'); close.onclick = () => box.style.display = 'none';
-                box.replaceChildren(close, el('h2', '📊 Creator-Dashboard'),
-                    ...[['🪙 Einnahmen', st.earned], ['🛒 Ausgaben deiner Unterstützer', st.spent], ['🎟️ Code-Nutzungen', st.uses], ['👥 Unterstützer gesamt', st.supporters], ['💜 Gerade aktiv', st.active]].map(([k, v]) => el('h3', k + ': ' + v)));
+                const close = el('button', '✕ ' + X('close'), 'btn btn-red'); close.onclick = () => box.style.display = 'none';
+                box.replaceChildren(close, el('h2', '📊 ' + X('dash')),
+                    ...[['🪙 ' + X('earn'), st.earned], ['🛒 ' + X('spent'), st.spent], ['🎟️ ' + X('uses'), st.uses], ['👥 ' + X('total'), st.supporters], ['💜 ' + X('act'), st.active]].map(([k, v]) => el('h3', k + ': ' + v)));
                 box.style.display = 'block';
             };
             const box = el('div'); box.style.cssText = 'display:none;position:fixed;inset:0;z-index:900;overflow:auto;background:rgba(30,20,15,.97);color:#fbe9e7;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 32px;text-align:center';
@@ -10007,10 +10023,11 @@
                     const d = await WorkshopStore._load(true);
                     btn.style.display = d.isAdmin ? '' : 'none';
                     dashBtn.style.display = d.creator ? '' : 'none';
+                    dashBtn.textContent = '📊 ' + X('dash');
                     await cgSyncCreator();
                     if (d.myGifts > 0) {
                         const r = await WorkshopStore._call('POST', { action: 'claimGifts' }); WorkshopStore._cache = null;
-                        if (r.paid > 0) { savePath.coins += r.paid; saveProgress(); updateUI(); showToast('🎁 Gutschrift: +' + r.paid + ' 🪙'); }
+                        if (r.paid > 0) { savePath.coins += r.paid; saveProgress(); updateUI(); showToast('🎁 ' + X('gift') + ': +' + r.paid + ' 🪙'); }
                     }
                 } catch (e) { console.warn('[admin]', e); }
                 busy = false;
