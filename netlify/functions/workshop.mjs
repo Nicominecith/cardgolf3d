@@ -4,6 +4,8 @@ const store = () => getStore({ name: 'cardgolf3d-workshop', consistency: 'strong
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'access-control-allow-origin': '*' } });
 // Muss zu WS_BUY_PRICE / WS_CREATOR_CUT in index.html passen.
 const PRICE = 1500, CREATOR_CUT = 1000;
+// Admin wird nur serverseitig anhand des Twitch-Logins geprüft (Token muss aus dieser App stammen).
+const ADMIN = 'nicominecith_ttv', TW_CID = 's0ksdxmpxljqt3ij8cpxs5c0awvtpy';
 const fail = (message, status = 400) => json({ ok: false, error: message }, status);
 
 async function identity(req) {
@@ -15,15 +17,28 @@ async function identity(req) {
     if (!r.ok) return null;
     const u = await r.json();
     if (!u.user_id) return null;
-    return { id: String(u.user_id), name: String(u.login || u.user_name || 'Spieler').slice(0, 25) };
+    return { id: String(u.user_id), name: String(u.login || u.user_name || 'Spieler').slice(0, 25), admin: String(u.login || '').toLowerCase() === ADMIN && u.client_id === TW_CID };
   } catch { return null; }
 }
 
 async function readDB() {
   const db = (await store().get('state', { type: 'json' })) || { items: [], purchases: [], refunds: [], earnings: {} };
   if (!Array.isArray(db.maps)) db.maps = [];
+  if (!Array.isArray(db.gifts)) db.gifts = [];
+  if (!Array.isArray(db.banned)) db.banned = [];
   return db;
 }
+// Entfernt ein Item und merkt Rückerstattungen für alle Käufer vor.
+function removeItem(db, itemId) {
+  const eligible = db.purchases.filter(p => p.itemId === itemId && !p.refunded);
+  for (const p of eligible) {
+    p.refunded = true;
+    if (!db.refunds.some(r => r.purchaseId === p.id)) db.refunds.push({ purchaseId: p.id, itemId, buyerId: p.buyerId, amount: p.price, at: Date.now(), status: 'pending-wallet-integration' });
+  }
+  db.items = db.items.filter(i => i.id !== itemId);
+  return eligible;
+}
+const giftsFor = (db, user) => db.gifts.filter(g => g.to === user.name.toLowerCase());
 async function writeDB(db) { await store().setJSON('state', db); }
 function cleanItem(x, user) {
   if (!x || typeof x !== 'object') return null;
@@ -62,12 +77,36 @@ export default async (req) => {
   const url = new URL(req.url);
   if (req.method === 'GET') {
     const db = await readDB();
-    return json({ ok: true, items: db.items, maps: db.maps.map(({ creatorId, ...m }) => m), myPurchases: user ? db.purchases.filter(p => p.buyerId === user.id) : [], myRefunds: user ? db.refunds.filter(r => r.buyerId === user.id) : [], myEarnings: user ? (db.earnings[user.id] || 0) : 0 });
+    return json({ ok: true, items: db.items, maps: db.maps.map(({ creatorId, ...m }) => m), myPurchases: user ? db.purchases.filter(p => p.buyerId === user.id) : [], myRefunds: user ? db.refunds.filter(r => r.buyerId === user.id) : [], myEarnings: user ? (db.earnings[user.id] || 0) : 0, myMaps: user ? db.maps.filter(m => m.creatorId === user.id).map(m => m.id) : [], myGifts: user ? giftsFor(db, user).reduce((n, g) => n + g.amount, 0) : 0, isAdmin: !!user?.admin, banned: user?.admin ? db.banned : undefined });
   }
   if (!user) return fail('Bitte mit Twitch anmelden; Anmeldung konnte nicht geprüft werden.', 401);
   let body;
   try { body = await req.json(); } catch { return fail('Ungültiges JSON.'); }
   const db = await readDB();
+  if ((body.action === 'publish' || body.action === 'publishMap') && db.banned.includes(user.name.toLowerCase())) return fail('Du wurdest für den Workshop gesperrt.', 403);
+  if (body.action === 'claimGifts') {
+    const mine = giftsFor(db, user);
+    const paid = mine.reduce((n, g) => n + g.amount, 0);
+    if (mine.length) { db.gifts = db.gifts.filter(g => !mine.includes(g)); await writeDB(db); }
+    return json({ ok: true, paid });
+  }
+  if (String(body.action).startsWith('admin')) {
+    if (!user.admin) return fail('Nur für den Admin.', 403);
+    const name = String(body.name || '').trim().replace(/^@/, '').toLowerCase();
+    if (!/^[a-z0-9_]{3,25}$/.test(name)) return fail('Ungültiger Twitch-Name.');
+    if (body.action === 'adminGive') {
+      const amount = Math.floor(Number(body.amount));
+      if (!(amount >= 1 && amount <= 1000000)) return fail('Betrag muss zwischen 1 und 1000000 liegen.');
+      db.gifts.push({ to: name, amount, at: Date.now() });
+    } else if (body.action === 'adminBan') {
+      db.banned = db.banned.filter(n => n !== name);
+      if (body.ban) db.banned.push(name);
+    } else if (body.action === 'adminWipe') {
+      db.items.filter(i => String(i.creatorName).toLowerCase() === name).forEach(i => removeItem(db, i.id));
+      db.maps = db.maps.filter(m => String(m.creatorName).toLowerCase() !== name);
+    } else return fail('Unbekannte Aktion.');
+    await writeDB(db); return json({ ok: true });
+  }
   if (body.action === 'publish') {
     const item = cleanItem(body.item, user);
     if (!item) return fail('Workshop-Item ist ungültig.');
@@ -85,7 +124,7 @@ export default async (req) => {
   if (body.action === 'deleteMap') {
     const m = db.maps.find(i => i.id === String(body.mapId || ''));
     if (!m) return fail('Map nicht gefunden.', 404);
-    if (m.creatorId !== user.id) return fail('Nur der Ersteller darf diese Map löschen.', 403);
+    if (m.creatorId !== user.id && !user.admin) return fail('Nur der Ersteller darf diese Map löschen.', 403);
     db.maps = db.maps.filter(i => i.id !== m.id); await writeDB(db); return json({ ok: true });
   }
   if (body.action === 'purchase') {
@@ -103,14 +142,8 @@ export default async (req) => {
     const itemId = String(body.itemId || '');
     const item = db.items.find(i => i.id === itemId);
     if (!item) return fail('Item nicht gefunden.', 404);
-    if (item.creatorId !== user.id) return fail('Nur der Ersteller darf dieses Item löschen.', 403);
-    const eligible = db.purchases.filter(p => p.itemId === itemId && !p.refunded);
-    for (const p of eligible) {
-      p.refunded = true;
-      const existing = db.refunds.some(r => r.purchaseId === p.id);
-      if (!existing) db.refunds.push({ purchaseId: p.id, itemId, buyerId: p.buyerId, amount: p.price, at: Date.now(), status: 'pending-wallet-integration' });
-    }
-    db.items = db.items.filter(i => i.id !== itemId);
+    if (item.creatorId !== user.id && !user.admin) return fail('Nur der Ersteller darf dieses Item löschen.', 403);
+    const eligible = removeItem(db, itemId);
     await writeDB(db);
     return json({ ok: true, refundedBuyers: eligible.length, refundCoins: eligible.reduce((n, p) => n + p.price, 0) });
   }

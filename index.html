@@ -3110,7 +3110,7 @@
             init() {
                 if (this.initialized) return;
                 this.initialized = true;
-                this.audio = new Audio('Sounds/lobby-music.mp3');
+                this.audio = new Audio(this.track());
                 this.audio.loop = true;
                 this.audio.preload = 'auto';
                 this.audio.volume = savePath.musicMuted ? 0 : (savePath.musicVolume !== undefined ? savePath.musicVolume : 0.5);
@@ -3122,6 +3122,13 @@
                 };
                 document.addEventListener('click', resumeOnce, { once: false });
                 document.addEventListener('touchstart', resumeOnce, { once: false });
+            },
+            xmas: false,
+            track() { return this.xmas ? 'Sounds/xmas-music.mp3' : 'Sounds/lobby-music.mp3'; },
+            setXmas(on) {
+                if (this.xmas === on) return;
+                this.xmas = on;
+                if (this.audio) { this.audio.src = this.track(); this.audio.play().catch(() => {}); }
             },
             setVolume(v) {
                 savePath.musicVolume = v;
@@ -7759,6 +7766,18 @@
             head.appendChild(cb); box.appendChild(head);
             const grid = document.createElement('div'); grid.className = 'ws-grid'; box.appendChild(grid);
             cgRenderMineMaps(box);
+            try {
+                const d = await WorkshopStore._load(), own = (d.maps || []).filter(m => (d.myMaps || []).includes(m.id));
+                if (own.length) {
+                    const h = document.createElement('h3'); h.className = 'cg-h3'; h.textContent = '🌍 Von dir veröffentlichte Maps'; box.appendChild(h);
+                    const g = document.createElement('div'); g.className = 'ws-grid'; box.appendChild(g);
+                    own.forEach(m => g.appendChild(cgMapCard(m, { actions: [{ label: '🗑️ Aus Workshop entfernen', cls: 'btn-red', fn: async () => {
+                        if (!confirm('„' + m.name + '“ aus dem Workshop entfernen?')) return;
+                        try { await WorkshopStore._call('POST', { action: 'deleteMap', mapId: m.id }); WorkshopStore._cache = null; cgCommunityCache.t = 0; } catch (e) { return showToast(e.message); }
+                        wsShowTab('mine');
+                    } }] })));
+                }
+            } catch (e) { console.warn(e); }
             if (!items.length) { const d = document.createElement('div'); d.className = 'sl-msg'; d.style.gridColumn = '1/-1'; d.innerHTML = '<b></b>'; d.firstChild.textContent = '🎨 ' + T('wsMineEmpty'); d.appendChild(document.createTextNode(T('wsMineEmptyHint'))); grid.appendChild(d); return; }
             items.forEach(it => {
                 const card = document.createElement('div'); card.className = 'ws-card';
@@ -9838,6 +9857,7 @@
             let wasActive = active(), lastT = performance.now(), blink = 0, ph = 0;
             function tick() {
                 const a = active(), th = themeOn(), b = document.body;
+                MusicEngine.setXmas(!!th);
                 b.classList.toggle('xmas', th); b.classList.toggle('xmas-menu', th && !!document.querySelector('.menu-screen.active'));
                 const row = $('xm-row'); if (row) row.style.display = a ? 'flex' : 'none';
                 const sb = $('xm-sp-btn'); if (sb) sb.style.display = a ? '' : 'none';
@@ -9866,6 +9886,56 @@
             const css2 = document.createElement('style'); css2.textContent = '@media (prefers-reduced-motion:reduce){.xm-pill,.xm-door.today,#xm-lights i,.xm-card{animation:none!important}}@media (max-height:760px){#xm-row{margin:-14px 0 10px;gap:6px}.xm-pill{padding:5px 12px;min-height:38px}.xm-pill small{display:none}}'; document.head.appendChild(css2);
             build(); sizeSnow(); refreshTexts(); tick(); requestAnimationFrame(loop); setInterval(tick, 1000);
             setTimeout(() => { try { if (active() && store.get('cgXmasSeen26', '0') !== '1' && $('menu-main') && $('menu-main').classList.contains('active')) openModal(); } catch (e) {} }, 1200);
+        })();
+    </script>
+    <script>
+        // ===== Admin-Menü und Geldgeschenke =====
+        (function () {
+            const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+            const btn = el('button', '👑 Admin', 'btn btn-gold'); btn.style.cssText = 'width:250px;display:none';
+            const quit = document.getElementById('btn-quit'); quit.parentNode.insertBefore(btn, quit);
+            const box = el('div'); box.style.cssText = 'display:none;position:fixed;inset:0;z-index:900;overflow:auto;background:rgba(30,20,15,.97);color:#fbe9e7;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 32px;text-align:center';
+            document.body.appendChild(box);
+            async function send(body, ask) {
+                if (ask && !confirm(ask)) return;
+                try { await WorkshopStore._call('POST', body); WorkshopStore._cache = null; cgCommunityCache.t = 0; showToast('✅ Erledigt'); render(); }
+                catch (e) { showToast('⚠️ ' + e.message); }
+            }
+            const action = (label, fn, cls) => { const b = el('button', label, 'btn ' + (cls || '')); b.style.margin = '4px'; b.onclick = fn; return b; };
+            async function render() {
+                let d; try { d = await WorkshopStore._load(true); } catch (e) { return showToast('⚠️ ' + e.message); }
+                if (!d.isAdmin) return;
+                const name = el('input', '', 'ws-input'); name.placeholder = 'Twitch-Name';
+                const amount = el('input', '', 'ws-input'); amount.type = 'number'; amount.min = 1; amount.value = 500; amount.style.width = '110px';
+                box.replaceChildren(action('✕ Schließen', () => box.style.display = 'none', 'btn-red'), el('h2', '👑 Admin'), name, amount, el('br'),
+                    action('🪙 Geld geben', () => send({ action: 'adminGive', name: name.value, amount: amount.value }, amount.value + ' Münzen an ' + name.value + '?'), 'btn-green'),
+                    action('⛔ Sperren', () => send({ action: 'adminBan', name: name.value, ban: true }, name.value + ' sperren?')),
+                    action('✅ Entsperren', () => send({ action: 'adminBan', name: name.value, ban: false })),
+                    action('🧹 Alles von ihm löschen', () => send({ action: 'adminWipe', name: name.value }, 'ALLE Skins und Maps von ' + name.value + ' löschen?'), 'btn-red'),
+                    el('p', 'Gesperrt: ' + ((d.banned || []).join(', ') || 'niemand')));
+                const row = (label, body) => { const r = el('div', label + ' '); r.appendChild(action('🗑️', () => send(body, label + ' löschen?'), 'btn-red')); box.appendChild(r); };
+                box.appendChild(el('h3', 'Skins im Workshop'));
+                (d.items || []).forEach(i => row((i.type === 'club' ? '🏌️ ' : '⚪ ') + i.name + ' (' + i.creatorName + ')', { action: 'delete', itemId: i.id }));
+                box.appendChild(el('h3', 'Maps im Workshop'));
+                (d.maps || []).forEach(m => row('🗺️ ' + m.name + ' (' + m.creatorName + ')', { action: 'deleteMap', mapId: m.id }));
+            }
+            btn.onclick = () => { box.style.display = 'block'; render(); };
+            let busy = false;
+            async function check() {
+                let tok = null; try { tok = localStorage.getItem('cgTwTok'); } catch (e) {}
+                if (!tok) { btn.style.display = 'none'; box.style.display = 'none'; return; }
+                if (busy) return; busy = true;
+                try {
+                    const d = await WorkshopStore._load(true);
+                    btn.style.display = d.isAdmin ? '' : 'none';
+                    if (d.myGifts > 0) {
+                        const r = await WorkshopStore._call('POST', { action: 'claimGifts' }); WorkshopStore._cache = null;
+                        if (r.paid > 0) { savePath.coins += r.paid; saveProgress(); updateUI(); showToast('🎁 Admin-Geschenk: +' + r.paid + ' 🪙'); }
+                    }
+                } catch (e) { console.warn('[admin]', e); }
+                busy = false;
+            }
+            setTimeout(check, 1500); setInterval(check, 60000);
         })();
     </script>
 </body>
