@@ -6,6 +6,7 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), { status
 const PRICE = 1500, CREATOR_CUT = 1000;
 // Admin wird nur serverseitig anhand des Twitch-Logins geprüft (Token muss aus dieser App stammen).
 const ADMIN = 'nicominecith_ttv', TW_CID = 's0ksdxmpxljqt3ij8cpxs5c0awvtpy';
+const CREATORS = ['einfxchdavi', 'nicominecith_ttv'], SHARE = 0.15, WEEK = 7 * 864e5;
 const fail = (message, status = 400) => json({ ok: false, error: message }, status);
 
 async function identity(req) {
@@ -17,7 +18,7 @@ async function identity(req) {
     if (!r.ok) return null;
     const u = await r.json();
     if (!u.user_id) return null;
-    return { id: String(u.user_id), name: String(u.login || u.user_name || 'Spieler').slice(0, 25), admin: String(u.login || '').toLowerCase() === ADMIN && u.client_id === TW_CID };
+    return { id: String(u.user_id), name: String(u.login || u.user_name || 'Spieler').slice(0, 25), admin: String(u.login || '').toLowerCase() === ADMIN && u.client_id === TW_CID, login: u.client_id === TW_CID ? String(u.login || '').toLowerCase() : '' };
   } catch { return null; }
 }
 
@@ -26,6 +27,8 @@ async function readDB() {
   if (!Array.isArray(db.maps)) db.maps = [];
   if (!Array.isArray(db.gifts)) db.gifts = [];
   if (!Array.isArray(db.banned)) db.banned = [];
+  if (!db.support) db.support = {};
+  if (!db.creators) db.creators = {};
   return db;
 }
 // Entfernt ein Item und merkt Rückerstattungen für alle Käufer vor.
@@ -38,6 +41,7 @@ function removeItem(db, itemId) {
   db.items = db.items.filter(i => i.id !== itemId);
   return eligible;
 }
+const creatorStats = (db, name) => (db.creators[name] ||= { uses: 0, spent: 0, earned: 0, users: [] });
 const giftsFor = (db, user) => db.gifts.filter(g => g.to === user.name.toLowerCase());
 async function writeDB(db) { await store().setJSON('state', db); }
 function cleanItem(x, user) {
@@ -77,13 +81,40 @@ export default async (req) => {
   const url = new URL(req.url);
   if (req.method === 'GET') {
     const db = await readDB();
-    return json({ ok: true, items: db.items, maps: db.maps.map(({ creatorId, ...m }) => m), myPurchases: user ? db.purchases.filter(p => p.buyerId === user.id) : [], myRefunds: user ? db.refunds.filter(r => r.buyerId === user.id) : [], myEarnings: user ? (db.earnings[user.id] || 0) : 0, myMaps: user ? db.maps.filter(m => m.creatorId === user.id).map(m => m.id) : [], myGifts: user ? giftsFor(db, user).reduce((n, g) => n + g.amount, 0) : 0, isAdmin: !!user?.admin, banned: user?.admin ? db.banned : undefined });
+    return json({ ok: true, items: db.items, maps: db.maps.map(({ creatorId, ...m }) => m), myPurchases: user ? db.purchases.filter(p => p.buyerId === user.id) : [], myRefunds: user ? db.refunds.filter(r => r.buyerId === user.id) : [], myEarnings: user ? (db.earnings[user.id] || 0) : 0, myMaps: user ? db.maps.filter(m => m.creatorId === user.id).map(m => m.id) : [], myGifts: user ? giftsFor(db, user).reduce((n, g) => n + g.amount, 0) : 0, isAdmin: !!user?.admin, banned: user?.admin ? db.banned : undefined, creator: user && CREATORS.includes(user.login) ? (({ users, ...st }) => ({ ...st, supporters: users.length, active: Object.values(db.support).filter(x => x.creator === user.login && x.until > Date.now()).length }))(creatorStats(db, user.login)) : undefined });
   }
   if (!user) return fail('Bitte mit Twitch anmelden; Anmeldung konnte nicht geprüft werden.', 401);
   let body;
   try { body = await req.json(); } catch { return fail('Ungültiges JSON.'); }
   const db = await readDB();
   if ((body.action === 'publish' || body.action === 'publishMap') && db.banned.includes(user.name.toLowerCase())) return fail('Du wurdest für den Workshop gesperrt.', 403);
+  if (body.action === 'useCode') {
+    const creator = String(body.creator || '');
+    if (!CREATORS.includes(creator) || !user.login) return fail('Unbekannter Code.');
+    if (creator === user.login) return json({ ok: true }); // kein Anteil an sich selbst
+    const old = db.support[user.id], now = Date.now();
+    const until = Math.min(Number(body.until) || now + WEEK, now + WEEK);
+    const st = creatorStats(db, creator);
+    if (!(old && old.creator === creator && old.until > now)) st.uses++;
+    if (!st.users.includes(user.id)) st.users.push(user.id);
+    db.support[user.id] = { ...old, creator, until };
+    await writeDB(db); return json({ ok: true });
+  }
+  if (body.action === 'spend') {
+    const sup = db.support[user.id];
+    if (!sup || sup.until <= Date.now()) return json({ ok: true });
+    // Die Ausgaben meldet der Client, deshalb Obergrenzen gegen Missbrauch.
+    const day = new Date().toISOString().slice(0, 10);
+    if (sup.day !== day) { sup.day = day; sup.today = 0; }
+    const amount = Math.max(0, Math.min(5000, 10000 - sup.today, Math.floor(Number(body.amount) || 0)));
+    if (!amount) return json({ ok: true });
+    sup.today += amount;
+    const st = creatorStats(db, sup.creator);
+    st.spent += amount;
+    const pay = Math.floor(st.spent * SHARE) - st.earned;
+    if (pay > 0) { st.earned += pay; db.gifts.push({ to: sup.creator, amount: pay, at: Date.now() }); }
+    await writeDB(db); return json({ ok: true });
+  }
   if (body.action === 'claimGifts') {
     const mine = giftsFor(db, user);
     const paid = mine.reduce((n, g) => n + g.amount, 0);

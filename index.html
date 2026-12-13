@@ -1516,7 +1516,7 @@
             <div class="shop-grid" id="shop-skins" style="flex-wrap: wrap; justify-content: center; max-height: 50vh; overflow-y: auto;"></div>
             <div class="shop-grid" id="shop-clubs" style="display:none; flex-wrap: wrap; justify-content: center; max-height: 50vh; overflow-y: auto;"></div>
             
-            <div id="promo-code-container" style="margin-top: 20px; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 15px; pointer-events: auto;">
+            <div id="promo-code-container" style="margin-top: 20px; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 15px; pointer-events: auto;"><div id="creator-info" style="margin-bottom:8px;font-weight:700"></div>
                 <input type="text" id="promo-code" placeholder="Code eingeben..." style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 8px 15px; border-radius: 20px; outline: none;">
                 <button class="btn" id="btn-redeem" style="padding: 8px 20px; font-size: 0.9rem;" onclick="redeemCode()">Einlösen</button>
             </div>
@@ -4521,7 +4521,7 @@
             if (savePath.purchasedClubs.includes(id)) {
                 savePath.currentClub = id;
             } else if (savePath.coins >= price) {
-                savePath.coins -= price;
+                savePath.coins -= price; cgSupport(price);
                 savePath.purchasedClubs.push(id);
                 unlockAchievement(ACH.FIRST_CLUB);
                 if (savePath.purchasedClubs.length >= 5) unlockAchievement(ACH.CLUBS_5);
@@ -4546,9 +4546,30 @@
             });
         }
 
+        // ===== Creator-Code =====
+        const cgLoggedIn = () => { try { return !!localStorage.getItem('cgTwTok'); } catch (e) { return false; } };
+        const cgSupportActive = () => savePath.support && savePath.support.until > Date.now() ? savePath.support : null;
+        function cgShowCreator() {
+            const el = document.getElementById('creator-info'); if (!el) return;
+            const s = cgSupportActive();
+            el.textContent = s ? '💜 Du unterstützt: ' + s.creator + ' (noch ' + Math.ceil((s.until - Date.now()) / 864e5) + ' Tage)' + (cgLoggedIn() ? '' : ' – zählt erst mit Twitch-Login')
+                : 'Du unterstützt gerade niemanden. Trag einen Creator-Code ein.';
+        }
+        async function cgSyncCreator() {
+            const s = cgSupportActive(); if (!s || s.synced || !cgLoggedIn()) return;
+            try { await WorkshopStore._call('POST', { action: 'useCode', creator: s.creator, until: s.until }); s.synced = true; saveProgress(); } catch (e) { console.warn('[creator]', e); }
+        }
+        function cgUseCreator(creator) { savePath.support = { creator, until: Date.now() + 7 * 864e5 }; saveProgress(); cgShowCreator(); cgSyncCreator(); }
+        async function cgSupport(amount) {
+            if (!cgSupportActive() || !cgLoggedIn()) return;
+            await cgSyncCreator();
+            try { await WorkshopStore._call('POST', { action: 'spend', amount }); } catch (e) { console.warn('[creator]', e); }
+        }
         function redeemCode() {
             const input = document.getElementById('promo-code');
             const code = input.value.trim();
+            const creator = { einfxchdavi: 'einfxchdavi', itachi: 'nicominecith_ttv' }[code.toLowerCase()];
+            if (creator) cgUseCreator(creator);
             if (code.toLowerCase() === 'einfxchdavi') {
                 if (!savePath.purchasedSkins.includes('davi') || !savePath.purchasedClubs.includes('nuclear')) {
                     if (!savePath.purchasedSkins.includes('davi')) savePath.purchasedSkins.push('davi');
@@ -4556,8 +4577,8 @@
                     savePath.currentSkin = 'davi'; savePath.currentClub = 'nuclear';
                     saveProgress(); unlockAchievement(ACH.PROMO_USER); createClub(); updateShopUI();
                     showToast('☢️ Atomschläger + einfxchdavi-Ball freigeschaltet!'); AudioEngine.notify();
-                } else showToast(T('codeAlreadyUsed'));
-            } else if (code === 'Itachi') {
+                } else showToast('💜 Du unterstützt jetzt einfxchdavi (7 Tage)');
+            } else if (code.toLowerCase() === 'itachi') {
                 if (!savePath.purchasedClubs.includes('uchiha')) {
                     savePath.purchasedClubs.push('uchiha');
                     savePath.currentClub = 'uchiha';
@@ -4569,7 +4590,7 @@
                     showToast(T('uchihaUnlocked'));
                     AudioEngine.notify();
                 } else {
-                    showToast(T('codeAlreadyUsed'));
+                    showToast('💜 Du unterstützt jetzt nicominecith_ttv (7 Tage)');
                 }
             } else {
                 AudioEngine.error();
@@ -5430,7 +5451,7 @@
                 showToast(T('skinSelected'));
             }
             else if (savePath.coins >= price) {
-                savePath.coins -= price; savePath.purchasedSkins.push(id); savePath.currentSkin = id;
+                savePath.coins -= price; cgSupport(price); savePath.purchasedSkins.push(id); savePath.currentSkin = id;
                 unlockAchievement(ACH.FIRST_SKIN);
                 if (savePath.purchasedSkins.length >= 5) unlockAchievement(ACH.SKINS_5);
                 if (savePath.purchasedSkins.length >= 15) unlockAchievement(ACH.SKINS_15);
@@ -5444,6 +5465,7 @@
         }
 
         function updateShopUI() {
+            cgShowCreator();
             populateShop();
         }
 
@@ -7705,7 +7727,7 @@
             if (wsIsOwned(it)) return;
             if (savePath.coins < WS_BUY_PRICE) { AudioEngine.error(); return showToast(T('notEnoughCoins')); }
             try { await WorkshopStore.recordSale(it.id); } catch (e) { AudioEngine.error(); return showToast(T('wsServerFail')); }
-            savePath.coins -= WS_BUY_PRICE;
+            savePath.coins -= WS_BUY_PRICE; cgSupport(WS_BUY_PRICE);
             if (!savePath.workshopOwned) savePath.workshopOwned = {};
             savePath.workshopOwned[it.id] = it; wsRegister(it);
             (it.type === 'club' ? savePath.purchasedClubs : savePath.purchasedSkins).push(it.id);
@@ -7779,7 +7801,7 @@
             const item = { id: 'ws_' + Date.now().toString(36) + rnd, type: wsDraft.type, name: wsDraft.name, creatorId: String(savePath.twitchId), creatorName: wsCleanName(savePath.twitchName, 16),
                 color: wsDraft.color, shaft: wsDraft.shaft, glow: wsDraft.glow, metal: wsDraft.type === 'ball' && wsDraft.metal, shape: { size: +($lb('ws-size')?.value || 100), width: +($lb('ws-width')?.value || 100), shaftLength: +($lb('ws-shaft-length')?.value || 145), grip: +($lb('ws-grip')?.value || 46), roughness: +($lb('ws-rough')?.value || 50), mark: wsCleanName($lb('ws-mark')?.value || 'CG', 5) }, sales: 0, created: Date.now() };
             try { await WorkshopStore.publish(item); } catch (e) { $lb('ws-publish').disabled = false; AudioEngine.error(); return showToast(T('wsServerFail')); }
-            savePath.coins -= WS_CREATE_COST;
+            savePath.coins -= WS_CREATE_COST; cgSupport(WS_CREATE_COST);
             if (!savePath.workshopOwned) savePath.workshopOwned = {};
             savePath.workshopOwned[item.id] = item; wsRegister(item);
             (item.type === 'club' ? savePath.purchasedClubs : savePath.purchasedSkins).push(item.id);
@@ -9940,6 +9962,16 @@
             const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
             const btn = el('button', '👑 Admin', 'btn btn-gold'); btn.style.cssText = 'width:250px;display:none';
             const quit = document.getElementById('btn-quit'); quit.parentNode.insertBefore(btn, quit);
+            const dashBtn = el('button', '📊 Creator-Dashboard', 'btn btn-gold'); dashBtn.style.cssText = 'width:250px;display:none';
+            quit.parentNode.insertBefore(dashBtn, quit);
+            dashBtn.onclick = async () => {
+                let st; try { st = (await WorkshopStore._load(true)).creator; } catch (e) { return showToast('⚠️ ' + e.message); }
+                if (!st) return;
+                const close = el('button', '✕ Schließen', 'btn btn-red'); close.onclick = () => box.style.display = 'none';
+                box.replaceChildren(close, el('h2', '📊 Creator-Dashboard'),
+                    ...[['🪙 Einnahmen', st.earned], ['🛒 Ausgaben deiner Unterstützer', st.spent], ['🎟️ Code-Nutzungen', st.uses], ['👥 Unterstützer gesamt', st.supporters], ['💜 Gerade aktiv', st.active]].map(([k, v]) => el('h3', k + ': ' + v)));
+                box.style.display = 'block';
+            };
             const box = el('div'); box.style.cssText = 'display:none;position:fixed;inset:0;z-index:900;overflow:auto;background:rgba(30,20,15,.97);color:#fbe9e7;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 32px;text-align:center';
             document.body.appendChild(box);
             async function send(body, ask) {
@@ -9969,14 +10001,16 @@
             let busy = false;
             async function check() {
                 let tok = null; try { tok = localStorage.getItem('cgTwTok'); } catch (e) {}
-                if (!tok) { btn.style.display = 'none'; box.style.display = 'none'; return; }
+                if (!tok) { btn.style.display = dashBtn.style.display = 'none'; box.style.display = 'none'; return; }
                 if (busy) return; busy = true;
                 try {
                     const d = await WorkshopStore._load(true);
                     btn.style.display = d.isAdmin ? '' : 'none';
+                    dashBtn.style.display = d.creator ? '' : 'none';
+                    await cgSyncCreator();
                     if (d.myGifts > 0) {
                         const r = await WorkshopStore._call('POST', { action: 'claimGifts' }); WorkshopStore._cache = null;
-                        if (r.paid > 0) { savePath.coins += r.paid; saveProgress(); updateUI(); showToast('🎁 Admin-Geschenk: +' + r.paid + ' 🪙'); }
+                        if (r.paid > 0) { savePath.coins += r.paid; saveProgress(); updateUI(); showToast('🎁 Gutschrift: +' + r.paid + ' 🪙'); }
                     }
                 } catch (e) { console.warn('[admin]', e); }
                 busy = false;
