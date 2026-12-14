@@ -1777,6 +1777,7 @@
                     <input type="text" id="mp-code" placeholder="z.B. GOLF123"
                         style="background: rgba(0,0,0,0.3); border: 2px solid rgba(255,255,255,0.15); color: white; padding: 14px; border-radius: 10px; width: 100%; box-sizing: border-box; font-size: clamp(1rem, 5.5vw, 1.5rem); letter-spacing: clamp(1px, 1.2vw, 5px); text-align: center; outline: none; font-family: inherit;"
                         oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')">
+                    <label style="display:block;color:#ffcc80;font-weight:700;margin:4px 0 8px"><input type="checkbox" id="mp-spectate-only"> <span data-x="spec" data-icon="👀 ">👀 Nur zuschauen</span></label>
                     <button class="btn" id="btn-mp-connect" onclick="connectMultiplayer()" style="width: 100%; background: linear-gradient(145deg,#80deea,#26c6da); color:#004d40; font-size:1.1rem; padding:14px;">🔗 Verbinden</button>
                 </div>
                 <!-- SERVERLISTE -->
@@ -4582,18 +4583,18 @@
         }
 
         // Texte der neuen Funktionen in allen Sprachen
-        const X_KEYS = 'back cat size small med big moving pub remove ask unlock now sup login none dash close earn spent uses total act gift missed nuke gbtn gname gsend gsent gconf glogin gpoor grecv'.split(' ');
+        const X_KEYS = 'back cat size small med big moving pub remove ask unlock now sup login none dash close earn spent uses total act gift missed nuke gbtn gname gsend gsent gconf glogin gpoor grecv spec specon'.split(' ');
         const X_TEXT = {
-            de: `Zurück zum Editor|Katalog|Größe|Klein|Mittel|Groß|Beweglich|Von dir veröffentlichte Maps|Aus Workshop entfernen|„{n}“ aus dem Workshop entfernen?|Atomschläger + einfxchdavi-Ball freigeschaltet!|Du unterstützt jetzt {n} (7 Tage)|Du unterstützt: {n} (noch {d} Tage)|zählt erst mit Twitch-Login|Du unterstützt gerade niemanden. Trag einen Creator-Code ein.|Creator-Dashboard|Schließen|Einnahmen|Ausgaben deiner Unterstützer|Code-Nutzungen|Unterstützer gesamt|Gerade aktiv|Gutschrift|Verpasste Türchen (❌) sind weg.|Atomschläger|Verschenken|Twitch-Name des Empfängers|Geschenk senden|Geschenk an {n} gesendet!|{d} an {n} verschenken?|Dafür musst du mit Twitch angemeldet sein.|Nicht genug Münzen.|Geschenk von {n}: {d}`,
-            en: `Back to editor|Catalog|Size|Small|Medium|Large|Moving|Maps you published|Remove from Workshop|Remove “{n}” from the Workshop?|Nuclear Club + einfxchdavi ball unlocked!|You now support {n} (7 days)|You support: {n} ({d} days left)|only counts with Twitch login|You are not supporting anyone. Enter a creator code.|Creator Dashboard|Close|Earnings|Spent by your supporters|Code uses|Total supporters|Active now|Credit|Missed doors (❌) are gone.|Nuclear Club|Send a gift|Recipient’s Twitch name|Send gift|Gift sent to {n}!|Send {d} to {n}?|You need to log in with Twitch first.|Not enough coins.|Gift from {n}: {d}`,
-            ru: `Назад в редактор|Каталог|Размер|Маленький|Средний|Большой|Движется|Ваши опубликованные карты|Удалить из Мастерской|Удалить «{n}» из Мастерской?|Ядерная клюшка и мяч einfxchdavi открыты!|Теперь вы поддерживаете {n} (7 дней)|Вы поддерживаете: {n} (осталось дней: {d})|учитывается только со входом через Twitch|Вы никого не поддерживаете. Введите код автора.|Панель автора|Закрыть|Доход|Траты ваших сторонников|Использования кода|Всего сторонников|Активны сейчас|Зачисление|Пропущенные окошки (❌) пропали.|Ядерная клюшка|Подарить|Ник получателя в Twitch|Отправить подарок|Подарок отправлен: {n}!|Подарить {d} игроку {n}?|Сначала войдите через Twitch.|Недостаточно монет.|Подарок от {n}: {d}`,
-            es: `Volver al editor|Catálogo|Tamaño|Pequeño|Mediano|Grande|Móvil|Tus mapas publicados|Quitar del Workshop|¿Quitar «{n}» del Workshop?|¡Palo nuclear y bola de einfxchdavi desbloqueados!|Ahora apoyas a {n} (7 días)|Apoyas a: {n} (quedan {d} días)|solo cuenta con inicio de sesión de Twitch|No apoyas a nadie. Introduce un código de creador.|Panel de creador|Cerrar|Ingresos|Gasto de tus seguidores|Usos del código|Seguidores en total|Activos ahora|Abono|Las casillas perdidas (❌) ya no están.|Palo nuclear|Regalar|Nombre de Twitch del destinatario|Enviar regalo|¡Regalo enviado a {n}!|¿Regalar {d} a {n}?|Primero inicia sesión con Twitch.|No tienes suficientes monedas.|Regalo de {n}: {d}`,
-            tr: `Editöre dön|Katalog|Boyut|Küçük|Orta|Büyük|Hareketli|Yayınladığın haritalar|Atölyeden kaldır|“{n}” atölyeden kaldırılsın mı?|Nükleer sopa ve einfxchdavi topu açıldı!|Artık {n} destekliyorsun (7 gün)|Desteklediğin: {n} ({d} gün kaldı)|yalnızca Twitch girişiyle sayılır|Kimseyi desteklemiyorsun. Bir içerik üretici kodu gir.|Üretici paneli|Kapat|Kazanç|Destekçilerinin harcaması|Kod kullanımı|Toplam destekçi|Şu an aktif|Yatırılan|Kaçırılan kapılar (❌) gitti.|Nükleer sopa|Hediye et|Alıcının Twitch adı|Hediyeyi gönder|Hediye {n} adlı kişiye gönderildi!|{d}, {n} adlı kişiye hediye edilsin mi?|Önce Twitch ile giriş yap.|Yeterli paran yok.|{n} adlı kişiden hediye: {d}`,
-            ar: `العودة إلى المحرر|الفهرس|الحجم|صغير|متوسط|كبير|متحرك|خرائطك المنشورة|إزالة من الورشة|إزالة «{n}» من الورشة؟|تم فتح المضرب النووي وكرة einfxchdavi!|أنت الآن تدعم {n} (7 أيام)|أنت تدعم: {n} (بقي {d} أيام)|يُحتسب فقط بعد تسجيل الدخول عبر Twitch|أنت لا تدعم أحدًا. أدخل رمز صانع محتوى.|لوحة صانع المحتوى|إغلاق|الأرباح|إنفاق داعميك|مرات استخدام الرمز|إجمالي الداعمين|النشطون الآن|رصيد مضاف|الأبواب الفائتة (❌) انتهت.|المضرب النووي|إرسال هدية|اسم المستلم على Twitch|أرسل الهدية|أُرسلت الهدية إلى {n}!|إهداء {d} إلى {n}؟|سجّل الدخول عبر Twitch أولاً.|لا تملك عملات كافية.|هدية من {n}: {d}`,
-            fr: `Retour à l’éditeur|Catalogue|Taille|Petit|Moyen|Grand|Mobile|Tes cartes publiées|Retirer du Workshop|Retirer « {n} » du Workshop ?|Club nucléaire et balle einfxchdavi débloqués !|Tu soutiens maintenant {n} (7 jours)|Tu soutiens : {n} (encore {d} jours)|compte seulement avec la connexion Twitch|Tu ne soutiens personne. Entre un code créateur.|Tableau de bord créateur|Fermer|Revenus|Dépenses de tes soutiens|Utilisations du code|Soutiens au total|Actifs maintenant|Crédit|Les cases manquées (❌) sont perdues.|Club nucléaire|Offrir|Pseudo Twitch du destinataire|Envoyer le cadeau|Cadeau envoyé à {n} !|Offrir {d} à {n} ?|Connecte-toi d’abord avec Twitch.|Pas assez de pièces.|Cadeau de {n} : {d}`,
-            ja: `エディターに戻る|カタログ|サイズ|小|中|大|動く|公開したマップ|ワークショップから削除|「{n}」をワークショップから削除しますか？|核クラブと einfxchdavi ボールを解除！|{n} をサポート中（7日間）|サポート中：{n}（残り{d}日）|Twitchログイン時のみ反映|誰もサポートしていません。クリエイターコードを入力してください。|クリエイターダッシュボード|閉じる|収益|サポーターの消費額|コード使用回数|サポーター総数|現在有効|入金|逃した扉（❌）は開けられません。|核クラブ|プレゼントする|相手のTwitch名|プレゼントを送る|{n} にプレゼントを送りました！|{d} を {n} に贈りますか？|先にTwitchでログインしてください。|コインが足りません。|{n} からのプレゼント：{d}`,
-            zh: `返回编辑器|目录|大小|小|中|大|可移动|你发布的地图|从创意工坊移除|要从创意工坊移除“{n}”吗？|已解锁核弹球杆和 einfxchdavi 球！|你现在支持 {n}（7天）|你支持：{n}（还剩{d}天）|需登录 Twitch 才计入|你还没有支持任何人。请输入创作者代码。|创作者面板|关闭|收入|支持者消费|代码使用次数|支持者总数|当前活跃|入账|错过的格子（❌）无法再领取。|核弹球杆|赠送礼物|收礼人的 Twitch 名称|发送礼物|礼物已发送给 {n}！|要把 {d} 送给 {n} 吗？|请先用 Twitch 登录。|金币不足。|来自 {n} 的礼物：{d}`,
-            ko: `에디터로 돌아가기|카탈로그|크기|작게|보통|크게|움직임|내가 게시한 맵|창작마당에서 삭제|“{n}”을(를) 창작마당에서 삭제할까요?|핵 클럽과 einfxchdavi 공 잠금 해제!|이제 {n}을(를) 후원합니다 (7일)|후원 중: {n} ({d}일 남음)|Twitch 로그인 시에만 반영|아직 후원하는 사람이 없습니다. 크리에이터 코드를 입력하세요.|크리에이터 대시보드|닫기|수익|후원자의 지출|코드 사용 횟수|총 후원자|현재 활성|입금|놓친 칸(❌)은 사라집니다.|핵 클럽|선물하기|받는 사람의 Twitch 이름|선물 보내기|{n}에게 선물을 보냈습니다!|{d}을(를) {n}에게 선물할까요?|먼저 Twitch로 로그인하세요.|코인이 부족합니다.|{n}의 선물: {d}`,
+            de: `Zurück zum Editor|Katalog|Größe|Klein|Mittel|Groß|Beweglich|Von dir veröffentlichte Maps|Aus Workshop entfernen|„{n}“ aus dem Workshop entfernen?|Atomschläger + einfxchdavi-Ball freigeschaltet!|Du unterstützt jetzt {n} (7 Tage)|Du unterstützt: {n} (noch {d} Tage)|zählt erst mit Twitch-Login|Du unterstützt gerade niemanden. Trag einen Creator-Code ein.|Creator-Dashboard|Schließen|Einnahmen|Ausgaben deiner Unterstützer|Code-Nutzungen|Unterstützer gesamt|Gerade aktiv|Gutschrift|Verpasste Türchen (❌) sind weg.|Atomschläger|Verschenken|Twitch-Name des Empfängers|Geschenk senden|Geschenk an {n} gesendet!|{d} an {n} verschenken?|Dafür musst du mit Twitch angemeldet sein.|Nicht genug Münzen.|Geschenk von {n}: {d}|Nur zuschauen|Du schaust jetzt zu`,
+            en: `Back to editor|Catalog|Size|Small|Medium|Large|Moving|Maps you published|Remove from Workshop|Remove “{n}” from the Workshop?|Nuclear Club + einfxchdavi ball unlocked!|You now support {n} (7 days)|You support: {n} ({d} days left)|only counts with Twitch login|You are not supporting anyone. Enter a creator code.|Creator Dashboard|Close|Earnings|Spent by your supporters|Code uses|Total supporters|Active now|Credit|Missed doors (❌) are gone.|Nuclear Club|Send a gift|Recipient’s Twitch name|Send gift|Gift sent to {n}!|Send {d} to {n}?|You need to log in with Twitch first.|Not enough coins.|Gift from {n}: {d}|Spectate only|You are now spectating`,
+            ru: `Назад в редактор|Каталог|Размер|Маленький|Средний|Большой|Движется|Ваши опубликованные карты|Удалить из Мастерской|Удалить «{n}» из Мастерской?|Ядерная клюшка и мяч einfxchdavi открыты!|Теперь вы поддерживаете {n} (7 дней)|Вы поддерживаете: {n} (осталось дней: {d})|учитывается только со входом через Twitch|Вы никого не поддерживаете. Введите код автора.|Панель автора|Закрыть|Доход|Траты ваших сторонников|Использования кода|Всего сторонников|Активны сейчас|Зачисление|Пропущенные окошки (❌) пропали.|Ядерная клюшка|Подарить|Ник получателя в Twitch|Отправить подарок|Подарок отправлен: {n}!|Подарить {d} игроку {n}?|Сначала войдите через Twitch.|Недостаточно монет.|Подарок от {n}: {d}|Только смотреть|Вы теперь зритель`,
+            es: `Volver al editor|Catálogo|Tamaño|Pequeño|Mediano|Grande|Móvil|Tus mapas publicados|Quitar del Workshop|¿Quitar «{n}» del Workshop?|¡Palo nuclear y bola de einfxchdavi desbloqueados!|Ahora apoyas a {n} (7 días)|Apoyas a: {n} (quedan {d} días)|solo cuenta con inicio de sesión de Twitch|No apoyas a nadie. Introduce un código de creador.|Panel de creador|Cerrar|Ingresos|Gasto de tus seguidores|Usos del código|Seguidores en total|Activos ahora|Abono|Las casillas perdidas (❌) ya no están.|Palo nuclear|Regalar|Nombre de Twitch del destinatario|Enviar regalo|¡Regalo enviado a {n}!|¿Regalar {d} a {n}?|Primero inicia sesión con Twitch.|No tienes suficientes monedas.|Regalo de {n}: {d}|Solo mirar|Ahora eres espectador`,
+            tr: `Editöre dön|Katalog|Boyut|Küçük|Orta|Büyük|Hareketli|Yayınladığın haritalar|Atölyeden kaldır|“{n}” atölyeden kaldırılsın mı?|Nükleer sopa ve einfxchdavi topu açıldı!|Artık {n} destekliyorsun (7 gün)|Desteklediğin: {n} ({d} gün kaldı)|yalnızca Twitch girişiyle sayılır|Kimseyi desteklemiyorsun. Bir içerik üretici kodu gir.|Üretici paneli|Kapat|Kazanç|Destekçilerinin harcaması|Kod kullanımı|Toplam destekçi|Şu an aktif|Yatırılan|Kaçırılan kapılar (❌) gitti.|Nükleer sopa|Hediye et|Alıcının Twitch adı|Hediyeyi gönder|Hediye {n} adlı kişiye gönderildi!|{d}, {n} adlı kişiye hediye edilsin mi?|Önce Twitch ile giriş yap.|Yeterli paran yok.|{n} adlı kişiden hediye: {d}|Sadece izle|Artık izleyicisin`,
+            ar: `العودة إلى المحرر|الفهرس|الحجم|صغير|متوسط|كبير|متحرك|خرائطك المنشورة|إزالة من الورشة|إزالة «{n}» من الورشة؟|تم فتح المضرب النووي وكرة einfxchdavi!|أنت الآن تدعم {n} (7 أيام)|أنت تدعم: {n} (بقي {d} أيام)|يُحتسب فقط بعد تسجيل الدخول عبر Twitch|أنت لا تدعم أحدًا. أدخل رمز صانع محتوى.|لوحة صانع المحتوى|إغلاق|الأرباح|إنفاق داعميك|مرات استخدام الرمز|إجمالي الداعمين|النشطون الآن|رصيد مضاف|الأبواب الفائتة (❌) انتهت.|المضرب النووي|إرسال هدية|اسم المستلم على Twitch|أرسل الهدية|أُرسلت الهدية إلى {n}!|إهداء {d} إلى {n}؟|سجّل الدخول عبر Twitch أولاً.|لا تملك عملات كافية.|هدية من {n}: {d}|المشاهدة فقط|أنت الآن تشاهد`,
+            fr: `Retour à l’éditeur|Catalogue|Taille|Petit|Moyen|Grand|Mobile|Tes cartes publiées|Retirer du Workshop|Retirer « {n} » du Workshop ?|Club nucléaire et balle einfxchdavi débloqués !|Tu soutiens maintenant {n} (7 jours)|Tu soutiens : {n} (encore {d} jours)|compte seulement avec la connexion Twitch|Tu ne soutiens personne. Entre un code créateur.|Tableau de bord créateur|Fermer|Revenus|Dépenses de tes soutiens|Utilisations du code|Soutiens au total|Actifs maintenant|Crédit|Les cases manquées (❌) sont perdues.|Club nucléaire|Offrir|Pseudo Twitch du destinataire|Envoyer le cadeau|Cadeau envoyé à {n} !|Offrir {d} à {n} ?|Connecte-toi d’abord avec Twitch.|Pas assez de pièces.|Cadeau de {n} : {d}|Regarder seulement|Tu es maintenant spectateur`,
+            ja: `エディターに戻る|カタログ|サイズ|小|中|大|動く|公開したマップ|ワークショップから削除|「{n}」をワークショップから削除しますか？|核クラブと einfxchdavi ボールを解除！|{n} をサポート中（7日間）|サポート中：{n}（残り{d}日）|Twitchログイン時のみ反映|誰もサポートしていません。クリエイターコードを入力してください。|クリエイターダッシュボード|閉じる|収益|サポーターの消費額|コード使用回数|サポーター総数|現在有効|入金|逃した扉（❌）は開けられません。|核クラブ|プレゼントする|相手のTwitch名|プレゼントを送る|{n} にプレゼントを送りました！|{d} を {n} に贈りますか？|先にTwitchでログインしてください。|コインが足りません。|{n} からのプレゼント：{d}|観戦のみ|観戦中です`,
+            zh: `返回编辑器|目录|大小|小|中|大|可移动|你发布的地图|从创意工坊移除|要从创意工坊移除“{n}”吗？|已解锁核弹球杆和 einfxchdavi 球！|你现在支持 {n}（7天）|你支持：{n}（还剩{d}天）|需登录 Twitch 才计入|你还没有支持任何人。请输入创作者代码。|创作者面板|关闭|收入|支持者消费|代码使用次数|支持者总数|当前活跃|入账|错过的格子（❌）无法再领取。|核弹球杆|赠送礼物|收礼人的 Twitch 名称|发送礼物|礼物已发送给 {n}！|要把 {d} 送给 {n} 吗？|请先用 Twitch 登录。|金币不足。|来自 {n} 的礼物：{d}|仅观战|你现在正在观战`,
+            ko: `에디터로 돌아가기|카탈로그|크기|작게|보통|크게|움직임|내가 게시한 맵|창작마당에서 삭제|“{n}”을(를) 창작마당에서 삭제할까요?|핵 클럽과 einfxchdavi 공 잠금 해제!|이제 {n}을(를) 후원합니다 (7일)|후원 중: {n} ({d}일 남음)|Twitch 로그인 시에만 반영|아직 후원하는 사람이 없습니다. 크리에이터 코드를 입력하세요.|크리에이터 대시보드|닫기|수익|후원자의 지출|코드 사용 횟수|총 후원자|현재 활성|입금|놓친 칸(❌)은 사라집니다.|핵 클럽|선물하기|받는 사람의 Twitch 이름|선물 보내기|{n}에게 선물을 보냈습니다!|{d}을(를) {n}에게 선물할까요?|먼저 Twitch로 로그인하세요.|코인이 부족합니다.|{n}의 선물: {d}|관전만 하기|이제 관전 중입니다`,
         };
         function X(k, n, d) { const t = (X_TEXT[savePath.language] || X_TEXT.en).split('|')[X_KEYS.indexOf(k)]; return t.replace('{n}', n).replace('{d}', d); }
         function cgApplyX() { document.querySelectorAll('[data-x]').forEach(e => e.textContent = (e.dataset.icon || '') + X(e.dataset.x)); cgShowCreator(); }
@@ -6434,6 +6435,7 @@
             cutU.cutR.value = 2.2 / (dist * Math.tan(camera.fov * Math.PI / 360)) * cutSize.y / 2;
         }
         function animate() {
+            if (mpState.spectator && ballMesh) { ballMesh.visible = false; if (clubGroup) clubGroup.visible = false; }
             updateCutout();
             renderer.render(scene, camera);
             requestAnimationFrame(() => {
@@ -6492,7 +6494,7 @@
                 </div>`;
             });
             // Spielerzähler-Anzeige aktualisieren (max. 8 Spieler)
-            const total = Object.keys(remotePlayers).length + 1;
+            const total = cgPlayerCount();
             const countEl = document.getElementById('mp-player-count');
             const fillEl = document.getElementById('mp-count-fill');
             const labelEl = document.getElementById('mp-player-count-label');
@@ -6643,7 +6645,7 @@
         }
         function updateLobbyOverlay() {
             const el = $lb('lobby-overlay'); if (!el || !mpState.inLobbyArena) return;
-            const total = Object.keys(remotePlayers).length + 1;
+            const total = cgPlayerCount();
             $lb('lo-title').textContent = '🛋️ ' + T('lbTitle');
             $lb('lo-count').textContent = total + ' / ' + MAX_PLAYERS;
             // Infos: Sichtbarkeit (+ Code nur bei privaten Räumen)
@@ -6664,7 +6666,7 @@
                 if (isHosting && !me && pid) { const k = document.createElement('button'); k.type = 'button'; k.className = 'lo-kick'; k.textContent = '✕'; k.title = T('lbKick'); k.setAttribute('aria-label', T('lbKick')); k.onclick = () => kickPlayer(pid); d.appendChild(k); }
                 box.appendChild(d);
             };
-            addPlayer(savePath.playerName + ((savePath.story && savePath.story.completed) ? ' ⭐' : ''), savePath.currentSkin, true, isHosting);
+            if (!mpState.spectator) addPlayer(savePath.playerName + ((savePath.story && savePath.story.completed) ? ' ⭐' : ''), savePath.currentSkin, true, isHosting);
             Object.values(remotePlayers).forEach(p => addPlayer((p.name || T('settingsPlayer')) + (p.storyDone ? ' ⭐' : ''), p.skinId, false, p.id === mpState.hostId, p.id));
             // Start-Knopf nur für den Host
             const st = $lb('lo-start');
@@ -6676,7 +6678,7 @@
         }
         function hostStartGame() {
             if (!isHosting || !mpState.inLobbyArena) return;
-            const total = connections.filter(c => c.open).length + 1;
+            const total = cgPlayerCount();
             if (total < 2) return showToast(T('lbNeedTwo'));
             stopRoomListing();
             mpState.inLobbyArena = false; mpState.multiplayerGameActive = true;
@@ -6908,6 +6910,7 @@
             if (roomSetup.vis === 'followers' && !cgTwitchReady()) { renderRoomSetup(); return showToast(T('lbNeedTwitchHost')); }
 
             stopBrowsing();
+            mpState.spectator = false;
             currentRoomCode = generateRoomCode();
             const code = currentRoomCode;
 
@@ -6933,12 +6936,7 @@
                 opened = true;
                 isHosting = true; peer = tryPeer;
                 peer.on('connection', conn => {
-                    // Läuft das Spiel schon (oder ist der Raum nicht im Warteraum) -> abweisen
-                    if (!mpState.inLobbyArena) {
-                        conn.on('open', () => { conn.send({ type: 'roomClosed' }); setTimeout(() => conn.close(), 300); });
-                        return;
-                    }
-                    if (connections.length + 1 >= MAX_PLAYERS) {
+                    if (connections.length >= MAX_PLAYERS + 8) {
                         conn.on('open', () => { conn.send({ type: 'roomFull' }); setTimeout(() => conn.close(), 300); });
                         return;
                     }
@@ -6990,6 +6988,7 @@
             mpState.hostId = 'cardgolf-' + code;
             roomMeta = { vis: 'private', max: MAX_PLAYERS, code, ownerName: '', ownerTid: '', ownerTname: '' };
             connections = []; isHosting = false;
+            mpState.spectator = !!document.getElementById('mp-spectate-only').checked;
 
             const btn = document.getElementById('btn-mp-connect');
             if (btn) { btn.disabled = true; btn.textContent = '⏳ ' + T('lbConnecting'); }
@@ -7025,6 +7024,29 @@
             if (isHosting) checkAllReady();
         }
 
+        // ===== Zuschauer =====
+        const cgPlayerCount = () => Object.keys(remotePlayers).length + (mpState.spectator ? 0 : 1);
+        function cgWatch() { showMenu('mp-waiting'); updateMpWaitingList(); updateSpectatorHud(); }
+        // Host: schickt neuen Zuschauern die Mitspieler und den Spielstand
+        function cgSendSpectatorState(conn) {
+            const me = { id: peer.id, name: savePath.playerName, skinId: savePath.currentSkin, storyDone: !!(savePath.story && savePath.story.completed) };
+            [me, ...Object.values(remotePlayers)].forEach(p => conn.send({ type: 'playerInfo', id: p.id, name: p.name, skinId: p.skinId, storyDone: !!p.storyDone, skinDef: p.skinDef || null }));
+            conn.send({ type: 'spectatorState', lobby: !!mpState.inLobbyArena, voting: !!mpState.isVoting, options: mpState.votingOptions, level: mpState.curLevel, chaos: mpState.chaosEvent, round: mpState.currentRound, finished: mpState.playerFinished, scores: mpState.playerScores });
+        }
+        function cgStartSpectating(st) {
+            clearTimeout(joinTimeout);
+            mpState.spectator = true; mpState.hasJoinedMultiplayer = true;
+            showToast('👀 ' + X('specon'));
+            if (st.lobby) { updateLobbyOverlay(); return; }
+            mpState.inLobbyArena = false; mpState.multiplayerGameActive = true; setLobbyOverlay(false);
+            mpState.currentRound = st.round; mpState.playerScores = st.scores || {};
+            if (st.voting) return initVotingUI(st.options, st.chaos);
+            respawnRemotePlayerMeshes();
+            initLevel(st.level); applyChaosEvent(st.chaos);
+            mpState.chaosEvent = st.chaos; mpState.playerFinished = st.finished || {};
+            Object.keys(mpState.playerFinished).forEach(id => { const rp = remotePlayers[id]; if (rp) { scene.remove(rp.mesh); scene.remove(rp.label); rp.mesh = rp.label = null; } });
+            cgWatch();
+        }
         function checkAllReady() {
             return; // ersetzt durch den Warteraum: der Host startet das Spiel selbst (hostStartGame)
             if (!isHosting || mpState.isVoting) return;
@@ -7044,12 +7066,13 @@
             if (gameState === 'mp-waiting') { updateSpectatorHud(); return; }
             const list = document.getElementById('mp-waiting-list');
             if (!list) return;
-            const total = connections.length + 1;
+            const total = cgPlayerCount();
             const finished = Object.keys(mpState.playerFinished).length;
 
             list.innerHTML = `<p id="t-mp-waiting-status" style="text-align:center; margin-bottom:10px; color:#fbe9e7;">${T('doneLabel')}: <b style="color:#ffcc80;">${finished} / ${total}</b></p>`;
 
             const players = [{id: peer.id, name: savePath.playerName + ((savePath.story && savePath.story.completed) ? ' ⭐' : '') + ' (Du)', done: !!mpState.playerFinished[peer.id]}];
+            if (mpState.spectator) players.length = 0;
             Object.values(remotePlayers).forEach(p => players.push({id: p.id, name: p.name + (p.storyDone ? ' ⭐' : ''), done: !!mpState.playerFinished[p.id]}));
 
             players.forEach(p => {
@@ -7126,7 +7149,7 @@
 
         function checkRoundEnd() {
             if (!isHosting) return;
-            const totalPlayers = connections.length + 1;
+            const totalPlayers = cgPlayerCount();
             const finishedCount = Object.keys(mpState.playerFinished).length;
             
             if (finishedCount >= totalPlayers) {
@@ -7346,9 +7369,11 @@
             setTimeout(() => { 
                 mpState.isVoting = false; 
                 respawnRemotePlayerMeshes();
+                mpState.curLevel = winnerIdx;
                 initLevel(winnerIdx); 
                 applyChaosEvent(mpState.chaosEvent);
                 showChaosBanner(mpState.chaosEvent);
+                if (mpState.spectator) cgWatch();
             }, 2000);
         }
 
@@ -7379,11 +7404,12 @@
 
         function broadcastData(data) {
             if (!peer || connections.length === 0) return;
+            if (mpState.spectator && data.type !== 'chat' && data.type !== 'obsPing') return;
             connections.forEach(c => { if (c.open) c.send(data); });
         }
 
         function broadcastSync() {
-            if (!peer || !peer.id || connections.length === 0) return;
+            if (!peer || !peer.id || connections.length === 0 || mpState.spectator) return;
             if (Date.now() - lastSyncTime < 50) return;
             lastSyncTime = Date.now();
             connections.forEach(c => { if (c.open) c.send({ type: 'sync', id: peer.id, pos: { x: ballPhys.pos.x, y: ballPhys.pos.y, z: ballPhys.pos.z }, vel: { x: ballPhys.vx, z: ballPhys.vz }, skinId: savePath.currentSkin, strokes: strokes }); });
@@ -7395,7 +7421,7 @@
                 setMpStatus(T('connected') + ' (' + (connections.length + 1) + '/' + MAX_PLAYERS + ' ' + T('players') + ')', 'connected');
                 showToast(T('connected'));
                 if (isHosting) conn.send({ type: 'roomInfo', max: MAX_PLAYERS, vis: roomMeta.vis, code: roomMeta.code, ownerName: roomMeta.ownerName, ownerTid: roomMeta.ownerTid, ownerTname: roomMeta.ownerTname });
-                conn.send({ type: 'playerInfo', id: peer.id, name: savePath.playerName, skinId: savePath.currentSkin, isReady: mpState.isReady, storyDone: !!(savePath.story && savePath.story.completed), uid: savePath.twitchId || '', skinDef: mySkinDef() });
+                conn.send({ type: 'playerInfo', spectator: !!mpState.spectator, id: peer.id, name: savePath.playerName, skinId: savePath.currentSkin, isReady: mpState.isReady, storyDone: !!(savePath.story && savePath.story.completed), uid: savePath.twitchId || '', skinDef: mySkinDef() });
                 updateMpPlayerList();
             });
             conn.on('data', data => {
@@ -7425,7 +7451,15 @@
                     if (conn.peer === mpState.hostId) { mpState.inLobbyArena = false; mpState.multiplayerGameActive = true; setLobbyOverlay(false); }
                     return;
                 }
+                if (data.type === 'spectatorState') {
+                    if (conn.peer === mpState.hostId) cgStartSpectating(data);
+                    return;
+                }
                 if (data.type === 'playerInfo') {
+                    if (isHosting && !remotePlayers[data.id] && (conn.cgSpec || data.spectator || !mpState.inLobbyArena || Object.keys(remotePlayers).length + 1 >= MAX_PLAYERS)) {
+                        if (data.uid && bannedUids[data.uid]) { conn.send({ type: 'kicked' }); setTimeout(() => conn.close(), 250); return; }
+                        conn.cgSpec = true; cgSendSpectatorState(conn); return;
+                    }
                     if (!remotePlayers[data.id]) {
                         if (isHosting && data.uid && bannedUids[data.uid]) { try { conn.send({ type: 'kicked' }); } catch (e) {} setTimeout(() => { try { conn.close(); } catch (e) {} }, 250); return; }
                         if (data.skinDef && data.skinId && !ballSkins.find(s => s.id === data.skinId)) ballSkins.push({ id: String(data.skinId).slice(0, 40), names: { en: '?' }, color: (+data.skinDef.color) || 0xffffff, glow: !!data.skinDef.glow, metal: !!data.skinDef.metal, price: 0, ephemeral: true });
@@ -7442,7 +7476,7 @@
                         if (isHosting) {
                             connections.forEach(c => { if (c.open && c.peer !== conn.peer) c.send(data); });
                             Object.keys(remotePlayers).forEach(pid => { if (pid !== data.id) { const rp = remotePlayers[pid]; conn.send({ type: 'playerInfo', id: pid, name: rp.name, skinId: rp.skinId, isReady: rp.isReady, storyDone: !!rp.storyDone, uid: rp.uid || '', skinDef: rp.skinDef || null }); } });
-                            conn.send({ type: 'playerInfo', id: peer.id, name: savePath.playerName, skinId: savePath.currentSkin, isReady: mpState.isReady, storyDone: !!(savePath.story && savePath.story.completed), uid: savePath.twitchId || '', skinDef: mySkinDef() });
+                            conn.send({ type: 'playerInfo', spectator: !!mpState.spectator, id: peer.id, name: savePath.playerName, skinId: savePath.currentSkin, isReady: mpState.isReady, storyDone: !!(savePath.story && savePath.story.completed), uid: savePath.twitchId || '', skinDef: mySkinDef() });
                         }
                     } else {
                         Object.assign(remotePlayers[data.id], { name: data.name, skinId: data.skinId, isReady: !!data.isReady, storyDone: !!data.storyDone });
@@ -7524,6 +7558,7 @@
             });
             conn.on('close', () => {
                 if (!mpState.hasJoinedMultiplayer && !isHosting) return; // Beitritt noch nicht abgeschlossen
+                if (conn.cgSpec) { connections = connections.filter(c => c.peer !== conn.peer); return; }
                 const name = remotePlayers[conn.peer]?.name || T('settingsPlayer');
                 if (remotePlayers[conn.peer]) { scene.remove(remotePlayers[conn.peer].mesh); if (remotePlayers[conn.peer].clubGroup) scene.remove(remotePlayers[conn.peer].clubGroup); if (remotePlayers[conn.peer].label) scene.remove(remotePlayers[conn.peer].label); delete remotePlayers[conn.peer]; }
                 connections = connections.filter(c => c.peer !== conn.peer);
@@ -7570,6 +7605,7 @@
         }
 
         function exitMultiplayer() {
+            mpState.spectator = false;
             cgRejoinIntentionalExit = true;
             try { localStorage.removeItem("cardgolf3d_pending_rejoin_v1"); } catch (e) {}
             destroyDirectory(); setLobbyOverlay(false); clearTimeout(joinTimeout);
@@ -8050,7 +8086,7 @@
         }
 
         function checkAllReplayReady() {
-            const totalPlayers = connections.length + 1;
+            const totalPlayers = cgPlayerCount();
             const readyCount = Object.keys(replayRequests).length;
             const statusEl = document.getElementById('mp-replay-status');
             if (statusEl) statusEl.textContent = `${T('mpReplay')}: ${readyCount} / ${totalPlayers}`;
@@ -8066,8 +8102,8 @@
 
         // Prüfen ob nur noch ein Spieler in der Lobby -> automatisch Gewinner / Auto-Kick
         function checkLastPlayerStanding() {
-            if (!mpState.hasJoinedMultiplayer) return;
-            const totalPlayers = connections.length + 1;
+            if (!mpState.hasJoinedMultiplayer || mpState.spectator) return;
+            const totalPlayers = cgPlayerCount();
             if (totalPlayers === 1) {
                 if (mpState.matchOver) {
                     // Im Ergebnis-Screen und allein -> Auto-Kick nach kurzer Verzögerung
@@ -9016,9 +9052,10 @@
             const ov = document.getElementById('spectator-hud-overlay');
             if (!ov || gameState !== 'mp-waiting') return;
 
-            const total = connections.length + 1;
+            const total = cgPlayerCount();
             const finished = Object.keys(mpState.playerFinished).length;
             const players = [{id: peer ? peer.id : 'local', name: savePath.playerName + ((savePath.story && savePath.story.completed) ? ' ⭐' : '') + ' (Du)', done: !!mpState.playerFinished[peer ? peer.id : 'local']}];
+            if (mpState.spectator) players.length = 0;
             Object.values(remotePlayers).forEach(p => players.push({id: p.id, name: p.name + (p.storyDone ? ' ⭐' : ''), done: !!mpState.playerFinished[p.id]}));
 
             let playersHtml = players.map(p => `
