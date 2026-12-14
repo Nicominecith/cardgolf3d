@@ -6628,6 +6628,15 @@
             applyChaosEvent('none');
             setLobbyOverlay(true);
         }
+        function setLobbyVis(v) {
+            if (!isHosting || !mpState.inLobbyArena || roomMeta.vis === v) return;
+            if (v === 'followers' && !cgTwitchReady()) return showToast(T('lbNeedTwitchHost'));
+            stopRoomListing();
+            Object.assign(roomMeta, { vis: v, ownerTid: savePath.twitchId || '', ownerTname: savePath.twitchName || '' });
+            if (v !== 'private') startRoomListing();
+            broadcastData({ type: 'roomVis', vis: v, ownerTid: roomMeta.ownerTid, ownerTname: roomMeta.ownerTname });
+            updateLobbyOverlay();
+        }
         function setLobbyOverlay(show) {
             const el = $lb('lobby-overlay'); if (!el) return;
             el.style.display = show ? 'flex' : 'none';
@@ -6651,7 +6660,16 @@
             // Infos: Sichtbarkeit (+ Code nur bei privaten Räumen)
             const meta = $lb('lo-meta'); meta.innerHTML = '';
             const addChip = (txt, cls, onclick) => { const c = document.createElement('span'); c.className = 'lo-chip' + (cls ? ' ' + cls : ''); c.textContent = txt; if (onclick) c.onclick = onclick; meta.appendChild(c); };
-            if (roomMeta.vis === 'private') { addChip('🔒 ' + T('lbVisPrivate'), ''); if (roomMeta.code) addChip(roomMeta.code, 'code', copyLobbyCode); }
+            if (isHosting) {
+                // Host kann die Sichtbarkeit im Warteraum umschalten
+                [['private', '🔒 ', 'lbVisPrivate'], ['public', '🌐 ', 'lbVisPublic'], ['followers', '⭐ ', 'lbVisFollowers']].forEach(([v, icon, key]) => {
+                    addChip(icon + T(key), '', () => setLobbyVis(v));
+                    const c = meta.lastChild; c.style.cursor = 'pointer';
+                    if (roomMeta.vis === v) c.style.outline = '3px solid #ffd54f'; else c.style.opacity = '.6';
+                });
+                if (roomMeta.vis === 'private' && roomMeta.code) addChip(roomMeta.code, 'code', copyLobbyCode);
+            }
+            else if (roomMeta.vis === 'private') { addChip('🔒 ' + T('lbVisPrivate'), ''); if (roomMeta.code) addChip(roomMeta.code, 'code', copyLobbyCode); }
             else if (roomMeta.vis === 'public') addChip('🌐 ' + T('lbPublicBadge'), '');
             else addChip('⭐ ' + T('lbFollowerBadge') + (roomMeta.ownerTname ? ' · ' + roomMeta.ownerTname : ''), 'f');
             // Spielerliste
@@ -7449,6 +7467,10 @@
                 }
                 if (data.type === 'startGame') {
                     if (conn.peer === mpState.hostId) { mpState.inLobbyArena = false; mpState.multiplayerGameActive = true; setLobbyOverlay(false); }
+                    return;
+                }
+                if (data.type === 'roomVis') {
+                    if (conn.peer === mpState.hostId) { Object.assign(roomMeta, { vis: data.vis, ownerTid: String(data.ownerTid || ''), ownerTname: String(data.ownerTname || '') }); updateLobbyOverlay(); }
                     return;
                 }
                 if (data.type === 'spectatorState') {
