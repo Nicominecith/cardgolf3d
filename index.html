@@ -5521,7 +5521,10 @@
         function renderLevelGrid() {
             const grid = document.getElementById('levelGrid');
             grid.innerHTML = '';
-            for(let i=0; i<levels.length; i++) {
+            // Erst 10 Level zeigen; nach 8 davon (bzw. 18, 28 …) kommen 10 weitere dazu
+            let shown = 10;
+            while (savePath.unlockedLevel - 1 >= shown - 2 && shown < levels.length) shown += 10;
+            for(let i=0; i<Math.min(shown, levels.length); i++) {
                 const btn = document.createElement('div');
                 const isLocked = (i + 1) > savePath.unlockedLevel;
                 btn.className = `level-btn ${isLocked ? 'locked' : 'unlocked'}`;
