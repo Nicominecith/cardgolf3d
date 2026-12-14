@@ -1516,7 +1516,7 @@
             <div class="shop-grid" id="shop-skins" style="flex-wrap: wrap; justify-content: center; max-height: 50vh; overflow-y: auto;"></div>
             <div class="shop-grid" id="shop-clubs" style="display:none; flex-wrap: wrap; justify-content: center; max-height: 50vh; overflow-y: auto;"></div>
             
-            <div id="promo-code-container" style="margin-top: 20px; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 15px; pointer-events: auto;"><div id="creator-info" style="margin-bottom:8px;font-weight:700"></div>
+            <div id="promo-code-container" style="margin-top: 20px; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 15px; pointer-events: auto;"><button class="btn btn-gold" type="button" data-x="gbtn" data-icon="🎁 " onclick="cgOpenGift()" style="margin-bottom:8px">🎁 Verschenken</button><div id="creator-info" style="margin-bottom:8px;font-weight:700"></div>
                 <input type="text" id="promo-code" placeholder="Code eingeben..." style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 8px 15px; border-radius: 20px; outline: none;">
                 <button class="btn" id="btn-redeem" style="padding: 8px 20px; font-size: 0.9rem;" onclick="redeemCode()">Einlösen</button>
             </div>
@@ -3897,7 +3897,7 @@
 
             // Hindernisse (50 verschiedene Büro-/Bastel-Objekte als Look)
             l.obs.forEach((o, idx) => {
-                const typeIdx = (o[5] !== undefined) ? o[5] : (idx % OBSTACLE_TYPES.length);
+                const typeIdx = (o[5] !== undefined) ? o[5] : (idx % BASE_TYPES);
                 let group;
                 if (OBSTACLE_TYPES[typeIdx]) {
                     group = OBSTACLE_TYPES[typeIdx].build(o[2], o[3], l.theme ? l.theme.obstacle : undefined);
@@ -4235,6 +4235,41 @@
             { name: 'Wattebausch-Turm', build: (w,d) => buildSphereObs(w,d, 0xfafafa, false) },
             { name: 'Geheimnisvolle Kiste', build: (w,d) => buildBoxDeco(w,d, 0xffd54f, 'stripe') }
         ];
+        const BASE_TYPES = OBSTACLE_TYPES.length;
+        // Zusätzliche Editor-Objekte. Nur hinten anhängen, die Nummern stehen in gespeicherten Maps.
+        (function () {
+            const B = (w,h,d) => new THREE.BoxGeometry(w,h,d), C = (a,b,h,n) => new THREE.CylinderGeometry(a,b,h,n||16),
+                  S = r => new THREE.SphereGeometry(r,16,12), K = (r,h,n) => new THREE.ConeGeometry(r,h,n||16), R = (r,t) => new THREE.TorusGeometry(r,t,8,24);
+            // Teil: [Geometrie, Farbe, x, y, z, rx, ry, rz] – Grundfläche 3x3, Boden bei y = -0.8
+            const add = (name, parts) => OBSTACLE_TYPES.push({ name, build: (w,d) => {
+                const g = new THREE.Group();
+                parts().forEach(([geo,col,x=0,y=0,z=0,rx=0,ry=0,rz=0]) => { const m = new THREE.Mesh(geo, matCard(col)); m.position.set(x,y,z); m.rotation.set(rx,ry,rz); m.castShadow = true; g.add(m); });
+                g.scale.set(w/3, (w+d)/6, d/3); return g;
+            } });
+            const green=0x2e7d32, brown=0x6d4c41, white=0xfafafa, red=0xc62828, gold=0xffc107, grey=0x8d8d8d;
+            const tree = c => () => [[C(.3,.35,.8),brown,0,-.4],[K(1.5,1.5),c,0,.7],[K(1.15,1.3),c,0,1.5],[K(.8,1.1),c,0,2.3]];
+            const gift = (c,r) => () => [[B(2.8,2,2.8),c,0,.2],[B(2.85,2.05,.5),r,0,.2],[B(.5,2.05,2.85),r,0,.2],[R(.4,.14),r,-.35,1.4],[R(.4,.14),r,.35,1.4]];
+            add('Tannenbaum', tree(green));
+            add('Verschneite Tanne', tree(0xcfe8e0));
+            add('Schneemann', () => [[S(1.3),white,0,.3],[S(.9),white,0,1.9],[S(.6),white,0,3],[K(.14,.7),0xef6c00,0,3,.8,Math.PI/2],[C(.5,.5,.7),0x212121,0,3.8]]);
+            add('Geschenk rot', gift(red,gold));
+            add('Geschenk blau', gift(0x1565c0,white));
+            add('Zuckerstange', () => [...[0,1,2,3,4,5,6].map(i => [C(.35,.35,.5),i%2?white:red,-.6,-.55+i*.5]), [new THREE.TorusGeometry(.6,.35,10,16,Math.PI),red,0,2.7]]);
+            add('Lebkuchenhaus', () => [[B(2.6,1.8,2.6),0xa0522d,0,.1],[K(2.2,1.4,4),white,0,1.7,0,0,Math.PI/4],[B(.7,1,.1),red,0,-.3,1.32]]);
+            add('Weihnachtskugel', () => [[S(1.4),red,0,.6],[C(.35,.35,.4),gold,0,2.1],[R(.25,.07),gold,0,2.5]]);
+            add('Kerze', () => [[C(1.3,1.4,.3),gold,0,-.65],[C(.7,.7,2.4),red,0,.6],[K(.3,.8),gold,0,2.3]]);
+            add('Laubbaum', () => [[C(.35,.45,1.8),brown,0,.1],[S(1.4),0x558b2f,0,2],[S(.9),0x689f38,.7,2.6]]);
+            add('Felsen', () => [[new THREE.DodecahedronGeometry(1.5),grey,0,0],[new THREE.DodecahedronGeometry(.7),0x757575,1,-.3,.8]]);
+            add('Busch', () => [[S(1),green,-.6],[S(1),0x388e3c,.6],[S(1.1),0x43a047,0,.5]]);
+            add('Pilz', () => [[C(.5,.7,1.8),white,0,.1],[new THREE.SphereGeometry(1.6,16,8,0,Math.PI*2,0,Math.PI/2),red,0,.9],[S(.2),white,.6,2.3,.4],[S(.2),white,-.7,2.1,.3]]);
+            add('Kaktus', () => [[C(.5,.5,3),green,0,.7],[C(.3,.3,1),green,.9,1.1,0,0,0,Math.PI/2],[C(.3,.3,1.2),green,1.3,1.6]]);
+            add('Holzzaun', () => [...[-1.3,0,1.3].map(x => [B(.35,1.8,.35),brown,x,.1]), [B(3,.25,.2),0xa1887f,0,.6], [B(3,.25,.2),0xa1887f,0,0]]);
+            add('Ziegelmauer', () => [0,1,2,3].flatMap(r => [-1,0,1].map(c => [B(.95,.5,1),(r+c)%2?0xb23b2a:0x9a3324,c+(r%2)*.2-.1,-.55+r*.55])));
+            add('Holzfass', () => [[C(1.2,1.2,2.4),brown,0,.4],[R(1.22,.1),grey,0,1.2,0,Math.PI/2],[R(1.22,.1),grey,0,-.4,0,Math.PI/2]]);
+            add('Reifenstapel', () => [0,1,2].map(i => [R(1,.4),0x222222,0,-.4+i*.75,0,Math.PI/2]));
+            add('Kürbis', () => [[S(1.4),0xef6c00,0,.4],[C(.15,.25,.6),green,0,1.9]]);
+            add('Iglu', () => [[new THREE.SphereGeometry(1.7,20,10,0,Math.PI*2,0,Math.PI/2),0xe3f2fd,0,-.8],[C(.7,.7,1,16),white,0,-.6,1.4,Math.PI/2],[C(.45,.45,.1),0x263238,0,-.6,1.92,Math.PI/2]]);
+        })();
 
         function cardboardTexture(baseColor = 0xc19a6b, size = 512) {
             const c = document.createElement('canvas');
@@ -4547,18 +4582,18 @@
         }
 
         // Texte der neuen Funktionen in allen Sprachen
-        const X_KEYS = 'back cat size small med big moving pub remove ask unlock now sup login none dash close earn spent uses total act gift missed nuke'.split(' ');
+        const X_KEYS = 'back cat size small med big moving pub remove ask unlock now sup login none dash close earn spent uses total act gift missed nuke gbtn gname gsend gsent gconf glogin gpoor grecv'.split(' ');
         const X_TEXT = {
-            de: `Zurück zum Editor|Katalog|Größe|Klein|Mittel|Groß|Beweglich|Von dir veröffentlichte Maps|Aus Workshop entfernen|„{n}“ aus dem Workshop entfernen?|Atomschläger + einfxchdavi-Ball freigeschaltet!|Du unterstützt jetzt {n} (7 Tage)|Du unterstützt: {n} (noch {d} Tage)|zählt erst mit Twitch-Login|Du unterstützt gerade niemanden. Trag einen Creator-Code ein.|Creator-Dashboard|Schließen|Einnahmen|Ausgaben deiner Unterstützer|Code-Nutzungen|Unterstützer gesamt|Gerade aktiv|Gutschrift|Verpasste Türchen (❌) sind weg.|Atomschläger`,
-            en: `Back to editor|Catalog|Size|Small|Medium|Large|Moving|Maps you published|Remove from Workshop|Remove “{n}” from the Workshop?|Nuclear Club + einfxchdavi ball unlocked!|You now support {n} (7 days)|You support: {n} ({d} days left)|only counts with Twitch login|You are not supporting anyone. Enter a creator code.|Creator Dashboard|Close|Earnings|Spent by your supporters|Code uses|Total supporters|Active now|Credit|Missed doors (❌) are gone.|Nuclear Club`,
-            ru: `Назад в редактор|Каталог|Размер|Маленький|Средний|Большой|Движется|Ваши опубликованные карты|Удалить из Мастерской|Удалить «{n}» из Мастерской?|Ядерная клюшка и мяч einfxchdavi открыты!|Теперь вы поддерживаете {n} (7 дней)|Вы поддерживаете: {n} (осталось дней: {d})|учитывается только со входом через Twitch|Вы никого не поддерживаете. Введите код автора.|Панель автора|Закрыть|Доход|Траты ваших сторонников|Использования кода|Всего сторонников|Активны сейчас|Зачисление|Пропущенные окошки (❌) пропали.|Ядерная клюшка`,
-            es: `Volver al editor|Catálogo|Tamaño|Pequeño|Mediano|Grande|Móvil|Tus mapas publicados|Quitar del Workshop|¿Quitar «{n}» del Workshop?|¡Palo nuclear y bola de einfxchdavi desbloqueados!|Ahora apoyas a {n} (7 días)|Apoyas a: {n} (quedan {d} días)|solo cuenta con inicio de sesión de Twitch|No apoyas a nadie. Introduce un código de creador.|Panel de creador|Cerrar|Ingresos|Gasto de tus seguidores|Usos del código|Seguidores en total|Activos ahora|Abono|Las casillas perdidas (❌) ya no están.|Palo nuclear`,
-            tr: `Editöre dön|Katalog|Boyut|Küçük|Orta|Büyük|Hareketli|Yayınladığın haritalar|Atölyeden kaldır|“{n}” atölyeden kaldırılsın mı?|Nükleer sopa ve einfxchdavi topu açıldı!|Artık {n} destekliyorsun (7 gün)|Desteklediğin: {n} ({d} gün kaldı)|yalnızca Twitch girişiyle sayılır|Kimseyi desteklemiyorsun. Bir içerik üretici kodu gir.|Üretici paneli|Kapat|Kazanç|Destekçilerinin harcaması|Kod kullanımı|Toplam destekçi|Şu an aktif|Yatırılan|Kaçırılan kapılar (❌) gitti.|Nükleer sopa`,
-            ar: `العودة إلى المحرر|الفهرس|الحجم|صغير|متوسط|كبير|متحرك|خرائطك المنشورة|إزالة من الورشة|إزالة «{n}» من الورشة؟|تم فتح المضرب النووي وكرة einfxchdavi!|أنت الآن تدعم {n} (7 أيام)|أنت تدعم: {n} (بقي {d} أيام)|يُحتسب فقط بعد تسجيل الدخول عبر Twitch|أنت لا تدعم أحدًا. أدخل رمز صانع محتوى.|لوحة صانع المحتوى|إغلاق|الأرباح|إنفاق داعميك|مرات استخدام الرمز|إجمالي الداعمين|النشطون الآن|رصيد مضاف|الأبواب الفائتة (❌) انتهت.|المضرب النووي`,
-            fr: `Retour à l’éditeur|Catalogue|Taille|Petit|Moyen|Grand|Mobile|Tes cartes publiées|Retirer du Workshop|Retirer « {n} » du Workshop ?|Club nucléaire et balle einfxchdavi débloqués !|Tu soutiens maintenant {n} (7 jours)|Tu soutiens : {n} (encore {d} jours)|compte seulement avec la connexion Twitch|Tu ne soutiens personne. Entre un code créateur.|Tableau de bord créateur|Fermer|Revenus|Dépenses de tes soutiens|Utilisations du code|Soutiens au total|Actifs maintenant|Crédit|Les cases manquées (❌) sont perdues.|Club nucléaire`,
-            ja: `エディターに戻る|カタログ|サイズ|小|中|大|動く|公開したマップ|ワークショップから削除|「{n}」をワークショップから削除しますか？|核クラブと einfxchdavi ボールを解除！|{n} をサポート中（7日間）|サポート中：{n}（残り{d}日）|Twitchログイン時のみ反映|誰もサポートしていません。クリエイターコードを入力してください。|クリエイターダッシュボード|閉じる|収益|サポーターの消費額|コード使用回数|サポーター総数|現在有効|入金|逃した扉（❌）は開けられません。|核クラブ`,
-            zh: `返回编辑器|目录|大小|小|中|大|可移动|你发布的地图|从创意工坊移除|要从创意工坊移除“{n}”吗？|已解锁核弹球杆和 einfxchdavi 球！|你现在支持 {n}（7天）|你支持：{n}（还剩{d}天）|需登录 Twitch 才计入|你还没有支持任何人。请输入创作者代码。|创作者面板|关闭|收入|支持者消费|代码使用次数|支持者总数|当前活跃|入账|错过的格子（❌）无法再领取。|核弹球杆`,
-            ko: `에디터로 돌아가기|카탈로그|크기|작게|보통|크게|움직임|내가 게시한 맵|창작마당에서 삭제|“{n}”을(를) 창작마당에서 삭제할까요?|핵 클럽과 einfxchdavi 공 잠금 해제!|이제 {n}을(를) 후원합니다 (7일)|후원 중: {n} ({d}일 남음)|Twitch 로그인 시에만 반영|아직 후원하는 사람이 없습니다. 크리에이터 코드를 입력하세요.|크리에이터 대시보드|닫기|수익|후원자의 지출|코드 사용 횟수|총 후원자|현재 활성|입금|놓친 칸(❌)은 사라집니다.|핵 클럽`,
+            de: `Zurück zum Editor|Katalog|Größe|Klein|Mittel|Groß|Beweglich|Von dir veröffentlichte Maps|Aus Workshop entfernen|„{n}“ aus dem Workshop entfernen?|Atomschläger + einfxchdavi-Ball freigeschaltet!|Du unterstützt jetzt {n} (7 Tage)|Du unterstützt: {n} (noch {d} Tage)|zählt erst mit Twitch-Login|Du unterstützt gerade niemanden. Trag einen Creator-Code ein.|Creator-Dashboard|Schließen|Einnahmen|Ausgaben deiner Unterstützer|Code-Nutzungen|Unterstützer gesamt|Gerade aktiv|Gutschrift|Verpasste Türchen (❌) sind weg.|Atomschläger|Verschenken|Twitch-Name des Empfängers|Geschenk senden|Geschenk an {n} gesendet!|{d} an {n} verschenken?|Dafür musst du mit Twitch angemeldet sein.|Nicht genug Münzen.|Geschenk von {n}: {d}`,
+            en: `Back to editor|Catalog|Size|Small|Medium|Large|Moving|Maps you published|Remove from Workshop|Remove “{n}” from the Workshop?|Nuclear Club + einfxchdavi ball unlocked!|You now support {n} (7 days)|You support: {n} ({d} days left)|only counts with Twitch login|You are not supporting anyone. Enter a creator code.|Creator Dashboard|Close|Earnings|Spent by your supporters|Code uses|Total supporters|Active now|Credit|Missed doors (❌) are gone.|Nuclear Club|Send a gift|Recipient’s Twitch name|Send gift|Gift sent to {n}!|Send {d} to {n}?|You need to log in with Twitch first.|Not enough coins.|Gift from {n}: {d}`,
+            ru: `Назад в редактор|Каталог|Размер|Маленький|Средний|Большой|Движется|Ваши опубликованные карты|Удалить из Мастерской|Удалить «{n}» из Мастерской?|Ядерная клюшка и мяч einfxchdavi открыты!|Теперь вы поддерживаете {n} (7 дней)|Вы поддерживаете: {n} (осталось дней: {d})|учитывается только со входом через Twitch|Вы никого не поддерживаете. Введите код автора.|Панель автора|Закрыть|Доход|Траты ваших сторонников|Использования кода|Всего сторонников|Активны сейчас|Зачисление|Пропущенные окошки (❌) пропали.|Ядерная клюшка|Подарить|Ник получателя в Twitch|Отправить подарок|Подарок отправлен: {n}!|Подарить {d} игроку {n}?|Сначала войдите через Twitch.|Недостаточно монет.|Подарок от {n}: {d}`,
+            es: `Volver al editor|Catálogo|Tamaño|Pequeño|Mediano|Grande|Móvil|Tus mapas publicados|Quitar del Workshop|¿Quitar «{n}» del Workshop?|¡Palo nuclear y bola de einfxchdavi desbloqueados!|Ahora apoyas a {n} (7 días)|Apoyas a: {n} (quedan {d} días)|solo cuenta con inicio de sesión de Twitch|No apoyas a nadie. Introduce un código de creador.|Panel de creador|Cerrar|Ingresos|Gasto de tus seguidores|Usos del código|Seguidores en total|Activos ahora|Abono|Las casillas perdidas (❌) ya no están.|Palo nuclear|Regalar|Nombre de Twitch del destinatario|Enviar regalo|¡Regalo enviado a {n}!|¿Regalar {d} a {n}?|Primero inicia sesión con Twitch.|No tienes suficientes monedas.|Regalo de {n}: {d}`,
+            tr: `Editöre dön|Katalog|Boyut|Küçük|Orta|Büyük|Hareketli|Yayınladığın haritalar|Atölyeden kaldır|“{n}” atölyeden kaldırılsın mı?|Nükleer sopa ve einfxchdavi topu açıldı!|Artık {n} destekliyorsun (7 gün)|Desteklediğin: {n} ({d} gün kaldı)|yalnızca Twitch girişiyle sayılır|Kimseyi desteklemiyorsun. Bir içerik üretici kodu gir.|Üretici paneli|Kapat|Kazanç|Destekçilerinin harcaması|Kod kullanımı|Toplam destekçi|Şu an aktif|Yatırılan|Kaçırılan kapılar (❌) gitti.|Nükleer sopa|Hediye et|Alıcının Twitch adı|Hediyeyi gönder|Hediye {n} adlı kişiye gönderildi!|{d}, {n} adlı kişiye hediye edilsin mi?|Önce Twitch ile giriş yap.|Yeterli paran yok.|{n} adlı kişiden hediye: {d}`,
+            ar: `العودة إلى المحرر|الفهرس|الحجم|صغير|متوسط|كبير|متحرك|خرائطك المنشورة|إزالة من الورشة|إزالة «{n}» من الورشة؟|تم فتح المضرب النووي وكرة einfxchdavi!|أنت الآن تدعم {n} (7 أيام)|أنت تدعم: {n} (بقي {d} أيام)|يُحتسب فقط بعد تسجيل الدخول عبر Twitch|أنت لا تدعم أحدًا. أدخل رمز صانع محتوى.|لوحة صانع المحتوى|إغلاق|الأرباح|إنفاق داعميك|مرات استخدام الرمز|إجمالي الداعمين|النشطون الآن|رصيد مضاف|الأبواب الفائتة (❌) انتهت.|المضرب النووي|إرسال هدية|اسم المستلم على Twitch|أرسل الهدية|أُرسلت الهدية إلى {n}!|إهداء {d} إلى {n}؟|سجّل الدخول عبر Twitch أولاً.|لا تملك عملات كافية.|هدية من {n}: {d}`,
+            fr: `Retour à l’éditeur|Catalogue|Taille|Petit|Moyen|Grand|Mobile|Tes cartes publiées|Retirer du Workshop|Retirer « {n} » du Workshop ?|Club nucléaire et balle einfxchdavi débloqués !|Tu soutiens maintenant {n} (7 jours)|Tu soutiens : {n} (encore {d} jours)|compte seulement avec la connexion Twitch|Tu ne soutiens personne. Entre un code créateur.|Tableau de bord créateur|Fermer|Revenus|Dépenses de tes soutiens|Utilisations du code|Soutiens au total|Actifs maintenant|Crédit|Les cases manquées (❌) sont perdues.|Club nucléaire|Offrir|Pseudo Twitch du destinataire|Envoyer le cadeau|Cadeau envoyé à {n} !|Offrir {d} à {n} ?|Connecte-toi d’abord avec Twitch.|Pas assez de pièces.|Cadeau de {n} : {d}`,
+            ja: `エディターに戻る|カタログ|サイズ|小|中|大|動く|公開したマップ|ワークショップから削除|「{n}」をワークショップから削除しますか？|核クラブと einfxchdavi ボールを解除！|{n} をサポート中（7日間）|サポート中：{n}（残り{d}日）|Twitchログイン時のみ反映|誰もサポートしていません。クリエイターコードを入力してください。|クリエイターダッシュボード|閉じる|収益|サポーターの消費額|コード使用回数|サポーター総数|現在有効|入金|逃した扉（❌）は開けられません。|核クラブ|プレゼントする|相手のTwitch名|プレゼントを送る|{n} にプレゼントを送りました！|{d} を {n} に贈りますか？|先にTwitchでログインしてください。|コインが足りません。|{n} からのプレゼント：{d}`,
+            zh: `返回编辑器|目录|大小|小|中|大|可移动|你发布的地图|从创意工坊移除|要从创意工坊移除“{n}”吗？|已解锁核弹球杆和 einfxchdavi 球！|你现在支持 {n}（7天）|你支持：{n}（还剩{d}天）|需登录 Twitch 才计入|你还没有支持任何人。请输入创作者代码。|创作者面板|关闭|收入|支持者消费|代码使用次数|支持者总数|当前活跃|入账|错过的格子（❌）无法再领取。|核弹球杆|赠送礼物|收礼人的 Twitch 名称|发送礼物|礼物已发送给 {n}！|要把 {d} 送给 {n} 吗？|请先用 Twitch 登录。|金币不足。|来自 {n} 的礼物：{d}`,
+            ko: `에디터로 돌아가기|카탈로그|크기|작게|보통|크게|움직임|내가 게시한 맵|창작마당에서 삭제|“{n}”을(를) 창작마당에서 삭제할까요?|핵 클럽과 einfxchdavi 공 잠금 해제!|이제 {n}을(를) 후원합니다 (7일)|후원 중: {n} ({d}일 남음)|Twitch 로그인 시에만 반영|아직 후원하는 사람이 없습니다. 크리에이터 코드를 입력하세요.|크리에이터 대시보드|닫기|수익|후원자의 지출|코드 사용 횟수|총 후원자|현재 활성|입금|놓친 칸(❌)은 사라집니다.|핵 클럽|선물하기|받는 사람의 Twitch 이름|선물 보내기|{n}에게 선물을 보냈습니다!|{d}을(를) {n}에게 선물할까요?|먼저 Twitch로 로그인하세요.|코인이 부족합니다.|{n}의 선물: {d}`,
         };
         function X(k, n, d) { const t = (X_TEXT[savePath.language] || X_TEXT.en).split('|')[X_KEYS.indexOf(k)]; return t.replace('{n}', n).replace('{d}', d); }
         function cgApplyX() { document.querySelectorAll('[data-x]').forEach(e => e.textContent = (e.dataset.icon || '') + X(e.dataset.x)); cgShowCreator(); }
@@ -4579,6 +4614,41 @@
             if (!cgSupportActive() || !cgLoggedIn()) return;
             await cgSyncCreator();
             try { await WorkshopStore._call('POST', { action: 'spend', amount }); } catch (e) { console.warn('[creator]', e); }
+        }
+        // ===== Shop-Sachen verschenken =====
+        const cgGiftList = () => [['skin', ballSkins], ['club', clubSkins]].flatMap(([kind, list]) => list
+            .filter(i => i.price > 0 && !i.secret && !i.ephemeral && !i.storyLocked && (!window.cgXmasSkinVisible || cgXmasSkinVisible(i)))
+            .map(i => ({ kind, id: i.id, price: i.price, label: (kind === 'club' ? '🏌️ ' : '⚪ ') + (i.names[savePath.language] || i.names.en) })));
+        function cgOpenGift() {
+            if (!cgLoggedIn()) return showToast(X('glogin'));
+            const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+            const box = el('div'); box.style.cssText = 'position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:rgba(30,20,15,.97);color:#fbe9e7;padding:16px';
+            const list = cgGiftList(), sel = el('select', '', 'ws-input'), name = el('input', '', 'ws-input');
+            list.forEach((i, n) => { const o = el('option', i.label + ' – ' + i.price + ' 🪙'); o.value = n; sel.appendChild(o); });
+            name.placeholder = X('gname');
+            const send = el('button', '🎁 ' + X('gsend'), 'btn btn-green'), close = el('button', X('close'), 'btn btn-red');
+            close.onclick = () => box.remove();
+            send.onclick = async () => {
+                const item = list[sel.value], to = name.value.trim().replace(/^@/, '');
+                if (!item || !to) return;
+                if (savePath.coins < item.price) return showToast(X('gpoor'));
+                if (!confirm(X('gconf', to, item.label))) return;
+                send.disabled = true;
+                try {
+                    await WorkshopStore._call('POST', { action: 'giftItem', name: to, kind: item.kind, itemId: item.id });
+                    savePath.coins -= item.price; cgSupport(item.price); saveProgress(); updateUI(); box.remove(); showToast('🎁 ' + X('gsent', to));
+                } catch (e) { send.disabled = false; showToast('⚠️ ' + e.message); }
+            };
+            box.append(el('h2', '🎁 ' + X('gbtn')), sel, name, send, close); document.body.appendChild(box);
+        }
+        // Erhaltenes Geschenk gutschreiben; besitzt man es schon, gibt es den Preis in Münzen.
+        function cgReceiveGift(g) {
+            const list = g.kind === 'club' ? clubSkins : ballSkins, item = list.find(i => i.id === g.id);
+            if (!item || item.secret) return;
+            const owned = g.kind === 'club' ? savePath.purchasedClubs : savePath.purchasedSkins;
+            if (owned.includes(item.id)) savePath.coins += item.price || 0; else owned.push(item.id);
+            saveProgress(); updateUI(); updateShopUI();
+            showToast('🎁 ' + X('grecv', g.from, item.names[savePath.language] || item.names.en));
         }
         function redeemCode() {
             const input = document.getElementById('promo-code');
@@ -5114,7 +5184,7 @@
             const box=document.getElementById('map-catalog'); if(!box || box.children.length) return;
             OBSTACLE_TYPES.forEach((t,i)=>{
                 const b=document.createElement('button'); b.type='button';
-                b.style.cssText='background:rgba(0,0,0,.3);border:0;border-radius:10px;padding:4px;color:#fbe9e7;font:600 10px Poppins,sans-serif;cursor:pointer;';
+                b.style.order=i<BASE_TYPES?0:-1; b.style.cssText='order:'+b.style.order+';background:rgba(0,0,0,.3);border:0;border-radius:10px;padding:4px;color:#fbe9e7;font:600 10px Poppins,sans-serif;cursor:pointer;';
                 const img=document.createElement('img'); img.src=mapThumb(i).src; img.alt=''; img.style.cssText='width:100%;max-width:64px;display:block;margin:auto;';
                 b.append(img, t.name); b.onclick=()=>mapSelectObj(i); box.appendChild(b);
             });
@@ -5126,9 +5196,20 @@
             mapEditorData.par=Math.max(1,Math.min(9,parseInt(mapEditorData.par,10)||3));
             const name=document.getElementById('map-name'); if(name){ name.value=mapEditorData.name||''; if(!name.dataset.bound){ name.dataset.bound='1'; name.addEventListener('input',()=>{ mapEditorData.name=name.value.slice(0,32); persistMapEditorDraft(); }); } }
             const par=document.getElementById('map-par'); if(par){ par.value=mapEditorData.par; if(!par.dataset.bound){ par.dataset.bound='1'; par.addEventListener('input',()=>{ mapEditorData.par=Math.max(1,Math.min(9,parseInt(par.value,10)||3)); persistMapEditorDraft(); }); } }
-            const canvas=document.getElementById('map-editor-canvas'); if(canvas && !canvas.dataset.bound){ canvas.dataset.bound='1'; canvas.addEventListener('pointerdown', mapEditorPlace); }
+            const canvas=document.getElementById('map-editor-canvas'); if(canvas && !canvas.dataset.bound){ canvas.dataset.bound='1'; canvas.style.touchAction='none';
+                canvas.addEventListener('pointerdown', ev => {
+                    const pos = e => { const r = canvas.getBoundingClientRect(); return { x: Math.max(30, Math.min(870, (e.clientX - r.left) / r.width * 900)), y: Math.max(30, Math.min(510, (e.clientY - r.top) / r.height * 540)) }; };
+                    const p = pos(ev), d = mapEditorData;
+                    const hit = mapEditorTool !== 'erase' && [d.start, d.hole, ...d.assets].find(o => Math.hypot(o.x - p.x, o.y - p.y) < 22);
+                    if (!hit) return mapEditorPlace(ev);
+                    mapPushHistory(); canvas.setPointerCapture(ev.pointerId);
+                    const move = e => { Object.assign(hit, pos(e)); mapEditorDraw(); };
+                    const up = () => { canvas.removeEventListener('pointermove', move); canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointercancel', up);
+                        try { localStorage.setItem('cgMapEditorDraft', JSON.stringify(mapEditorData)); } catch (e) {} };
+                    canvas.addEventListener('pointermove', move); canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+                }); }
             // Alte Zufallsobjekte in feste Katalog-Objekte umwandeln (so wie sie bisher gespielt wurden)
-            mapEditorData.assets.forEach((a,i)=>{ if(a.type!=='obj'){ a.moving=a.type==='moving'; a.idx=(i*7+3)%OBSTACLE_TYPES.length; a.type='obj'; } });
+            mapEditorData.assets.forEach((a,i)=>{ if(a.type!=='obj'){ a.moving=a.type==='moving'; a.idx=(i*7+3)%BASE_TYPES; a.type='obj'; } });
             mapBuildCatalog();
             if(mapEditorTool==='obj') mapSelectObj(mapCatSel); else setMapTool(mapEditorTool, true);
             mapEditorDraw();
@@ -5213,7 +5294,7 @@
             const types=['tree','rock','crate','moving','obj'];
             return { id:String(m.id||''), name:String(m.name||'Map').replace(/[<>"'`\\]/g,'').slice(0,32), par:Math.round(n(m.par,1,9,3)), creatorName:String(m.creatorName||'').replace(/[<>"'`\\]/g,'').slice(0,16),
                 start:{x:n(m.start.x,30,870,90),y:n(m.start.y,30,510,270)}, hole:{x:n(m.hole.x,30,870,810),y:n(m.hole.y,30,510,270)},
-                assets:(Array.isArray(m.assets)?m.assets:[]).slice(0,40).filter(a=>a&&types.includes(a.type)).map(a=>({type:a.type,idx:a.type==='obj'?Math.max(0,Math.min(49,parseInt(a.idx,10)||0)):undefined,x:n(a.x,30,870,450),y:n(a.y,30,510,270),moving:a.type==='moving'||(a.type==='obj'&&!!a.moving),size:n(a.size,10,40,22)})),
+                assets:(Array.isArray(m.assets)?m.assets:[]).slice(0,40).filter(a=>a&&types.includes(a.type)).map(a=>({type:a.type,idx:a.type==='obj'?Math.max(0,Math.min(OBSTACLE_TYPES.length-1,parseInt(a.idx,10)||0)):undefined,x:n(a.x,30,870,450),y:n(a.y,30,510,270),moving:a.type==='moving'||(a.type==='obj'&&!!a.moving),size:n(a.size,10,40,22)})),
                 hills:(Array.isArray(m.hills)?m.hills:[]).slice(0,3).map(h=>({x:n(h&&h.x,30,870,450),y:n(h&&h.y,30,510,270),r:n(h&&h.r,20,70,45)})) };
         }
         function cgDrawMapPreview(cv,raw){
@@ -5397,8 +5478,8 @@
         // ---- Level-Ablauf: Workshop-Maps nacheinander, danach zufällige Level ----
         function cgMapToLevel(m){ m = cgSafeMap(m); if (!m) return null;
             const cx=x=>(x-450)/10, cz=y=>(y-270)/10;
-            const nTypes=(typeof OBSTACLE_TYPES!=='undefined'&&OBSTACLE_TYPES.length)||1;
-            const obs=(m.assets||[]).map((a,i)=>{ const s=(a.size||22)/8; return [cx(a.x),cz(a.y),s,s,a.moving?0.3:0,a.type==='obj'?a.idx%nTypes:(i*7+3)%nTypes]; });
+            const nTypes=(typeof OBSTACLE_TYPES!=='undefined'&&BASE_TYPES)||1;
+            const obs=(m.assets||[]).map((a,i)=>{ const s=(a.size||22)/8; return [cx(a.x),cz(a.y),s,s,a.moving?0.3:0,a.type==='obj'?a.idx%OBSTACLE_TYPES.length:(i*7+3)%nTypes]; });
             const hills=(m.hills||[]).map(h=>({x:cx(h.x),z:cz(h.y),r:(h.r/10)*2.2,h:0.7}));
             return { par:Math.max(1,Math.min(9,parseInt(m.par,10)||3)), start:{x:cx(m.start.x),z:cz(m.start.y)}, hole:{x:cx(m.hole.x),z:cz(m.hole.y)}, obs, coinPos:[], hills, customMapId:m.id, customName:m.name };
         }
@@ -6178,7 +6259,7 @@
                             if (!savePath.touchedObstacleTypes.includes(o.typeIdx)) {
                                 savePath.touchedObstacleTypes.push(o.typeIdx);
                                 if (savePath.touchedObstacleTypes.length >= 25) unlockAchievement('ACH_307');
-                                if (savePath.touchedObstacleTypes.length >= OBSTACLE_TYPES.length) unlockAchievement('ACH_308');
+                                if (savePath.touchedObstacleTypes.length >= BASE_TYPES) unlockAchievement('ACH_308');
                             }
                         }
                     }
@@ -8714,7 +8795,7 @@
                     oz = (Math.random() * 2 - 1) * (halfZ - 10);
                     tries++;
                 } while ((Math.hypot(ox - start.x, oz - start.z) < 8 || Math.hypot(ox - hole.x, oz - hole.z) < 8) && tries < 20);
-                obs.push([ox, oz, 2 + Math.random() * 3, 2 + Math.random() * 3, Math.random() < 0.15 ? (0.02 + Math.random() * 0.03) : 0, Math.floor(Math.random() * OBSTACLE_TYPES.length)]);
+                obs.push([ox, oz, 2 + Math.random() * 3, 2 + Math.random() * 3, Math.random() < 0.15 ? (0.02 + Math.random() * 0.03) : 0, Math.floor(Math.random() * BASE_TYPES)]);
             }
 
             const coinPos = [];
@@ -10027,6 +10108,7 @@
                     await cgSyncCreator();
                     if (d.myGifts > 0) {
                         const r = await WorkshopStore._call('POST', { action: 'claimGifts' }); WorkshopStore._cache = null;
+                        (r.items || []).forEach(cgReceiveGift);
                         if (r.paid > 0) { savePath.coins += r.paid; saveProgress(); updateUI(); showToast('🎁 ' + X('gift') + ': +' + r.paid + ' 🪙'); }
                     }
                 } catch (e) { console.warn('[admin]', e); }

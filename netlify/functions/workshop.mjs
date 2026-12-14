@@ -28,6 +28,8 @@ async function readDB() {
   if (!Array.isArray(db.gifts)) db.gifts = [];
   if (!Array.isArray(db.banned)) db.banned = [];
   if (!db.support) db.support = {};
+  if (!Array.isArray(db.itemGifts)) db.itemGifts = [];
+  if (!db.sent) db.sent = {};
   if (!db.creators) db.creators = {};
   return db;
 }
@@ -67,7 +69,7 @@ function cleanMap(x, user) {
   const types = ['tree', 'rock', 'crate', 'moving', 'obj'];
   const assets = (Array.isArray(x.assets) ? x.assets : []).slice(0, 40)
     .filter(a => a && types.includes(a.type))
-    .map(a => ({ type: a.type, x: n(a.x, 30, 870, 450), y: n(a.y, 30, 510, 270), idx: a.type === 'obj' ? Math.max(0, Math.min(49, parseInt(a.idx, 10) || 0)) : undefined, moving: a.type === 'moving' || (a.type === 'obj' && !!a.moving), size: n(a.size, 10, 40, 22) }))
+    .map(a => ({ type: a.type, x: n(a.x, 30, 870, 450), y: n(a.y, 30, 510, 270), idx: a.type === 'obj' ? Math.max(0, Math.min(99, parseInt(a.idx, 10) || 0)) : undefined, moving: a.type === 'moving' || (a.type === 'obj' && !!a.moving), size: n(a.size, 10, 40, 22) }))
     .filter(a => Math.hypot(a.x - start.x, a.y - start.y) >= 48 && Math.hypot(a.x - hole.x, a.y - hole.y) >= 55);
   const hills = (Array.isArray(x.hills) ? x.hills : []).slice(0, 3)
     .map(h => ({ x: n(h && h.x, 30, 870, 450), y: n(h && h.y, 30, 510, 270), r: n(h && h.r, 20, 70, 45) }));
@@ -81,7 +83,7 @@ export default async (req) => {
   const url = new URL(req.url);
   if (req.method === 'GET') {
     const db = await readDB();
-    return json({ ok: true, items: db.items, maps: db.maps.map(({ creatorId, ...m }) => m), myPurchases: user ? db.purchases.filter(p => p.buyerId === user.id) : [], myRefunds: user ? db.refunds.filter(r => r.buyerId === user.id) : [], myEarnings: user ? (db.earnings[user.id] || 0) : 0, myMaps: user ? db.maps.filter(m => m.creatorId === user.id).map(m => m.id) : [], myGifts: user ? giftsFor(db, user).reduce((n, g) => n + g.amount, 0) : 0, isAdmin: !!user?.admin, banned: user?.admin ? db.banned : undefined, creator: user && CREATORS.includes(user.login) ? (({ users, ...st }) => ({ ...st, supporters: users.length, active: Object.values(db.support).filter(x => x.creator === user.login && x.until > Date.now()).length }))(creatorStats(db, user.login)) : undefined });
+    return json({ ok: true, items: db.items, maps: db.maps.map(({ creatorId, ...m }) => m), myPurchases: user ? db.purchases.filter(p => p.buyerId === user.id) : [], myRefunds: user ? db.refunds.filter(r => r.buyerId === user.id) : [], myEarnings: user ? (db.earnings[user.id] || 0) : 0, myMaps: user ? db.maps.filter(m => m.creatorId === user.id).map(m => m.id) : [], myGifts: user ? giftsFor(db, user).reduce((n, g) => n + g.amount, 0) + db.itemGifts.filter(g => g.to === user.login).length : 0, isAdmin: !!user?.admin, banned: user?.admin ? db.banned : undefined, creator: user && CREATORS.includes(user.login) ? (({ users, ...st }) => ({ ...st, supporters: users.length, active: Object.values(db.support).filter(x => x.creator === user.login && x.until > Date.now()).length }))(creatorStats(db, user.login)) : undefined });
   }
   if (!user) return fail('Bitte mit Twitch anmelden; Anmeldung konnte nicht geprüft werden.', 401);
   let body;
@@ -115,11 +117,22 @@ export default async (req) => {
     if (pay > 0) { st.earned += pay; db.gifts.push({ to: sup.creator, amount: pay, at: Date.now() }); }
     await writeDB(db); return json({ ok: true });
   }
+  if (body.action === 'giftItem') {
+    const to = String(body.name || '').trim().replace(/^@/, '').toLowerCase(), id = String(body.itemId || ''), kind = body.kind === 'club' ? 'club' : 'skin';
+    if (!user.login || !/^[a-z0-9_]{3,25}$/.test(to) || to === user.login) return fail('Ungültiger Twitch-Name.');
+    if (!/^[a-z0-9_]{1,40}$/i.test(id) || id.startsWith('ws_') || id === 'davi' || id === 'nuclear') return fail('Das kann man nicht verschenken.');
+    const day = new Date().toISOString().slice(0, 10), sent = db.sent[user.id]?.day === day ? db.sent[user.id] : { day, n: 0 };
+    if (sent.n >= 10 || db.itemGifts.filter(g => g.to === to).length >= 20) return fail('Geschenk-Limit erreicht.');
+    sent.n++; db.sent[user.id] = sent;
+    db.itemGifts.push({ to, kind, id, from: user.login });
+    await writeDB(db); return json({ ok: true });
+  }
   if (body.action === 'claimGifts') {
     const mine = giftsFor(db, user);
     const paid = mine.reduce((n, g) => n + g.amount, 0);
-    if (mine.length) { db.gifts = db.gifts.filter(g => !mine.includes(g)); await writeDB(db); }
-    return json({ ok: true, paid });
+    const items = db.itemGifts.filter(g => g.to === user.login);
+    if (mine.length || items.length) { db.gifts = db.gifts.filter(g => !mine.includes(g)); db.itemGifts = db.itemGifts.filter(g => !items.includes(g)); await writeDB(db); }
+    return json({ ok: true, paid, items });
   }
   if (String(body.action).startsWith('admin')) {
     if (!user.admin) return fail('Nur für den Admin.', 403);
