@@ -6,7 +6,7 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), { status
 const PRICE = 1500, CREATOR_CUT = 1000;
 // Admin wird nur serverseitig anhand des Twitch-Logins geprüft (Token muss aus dieser App stammen).
 const ADMIN = 'nicominecith_ttv', TW_CID = 's0ksdxmpxljqt3ij8cpxs5c0awvtpy';
-const CREATORS = ['einfxchdavi', 'nicominecith_ttv'], SHARE = 0.15, WEEK = 7 * 864e5;
+const CREATORS = ['einfxchdavi', 'nicominecith_ttv', 'letshugotv'], SHARE = 0.15, WEEK = 7 * 864e5;
 const fail = (message, status = 400) => json({ ok: false, error: message }, status);
 
 async function identity(req) {

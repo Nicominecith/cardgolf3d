@@ -1510,10 +1510,12 @@
             <div class="shop-tabs">
                 <button class="btn" id="btn-shop-skins" onclick="showShopTab('skins')">Skins</button>
                 <button class="btn" id="btn-shop-clubs" onclick="showShopTab('clubs')">Schläger</button>
+                <button class="btn" id="btn-shop-trails" onclick="showShopTab('trails')" data-x="trl" data-icon="✨ ">✨ Schweife</button>
             </div>
             <p style="margin-bottom: 30px;"><span id="t-balance-label">Guthaben: </span><span id="shopCoins" style="color: #f1c40f;">0</span> Coins</p>
             <div id="shop-message" class="shop-msg"></div>
             <div class="shop-grid" id="shop-skins" style="flex-wrap: wrap; justify-content: center; max-height: 50vh; overflow-y: auto;"></div>
+            <div class="shop-grid" id="shop-trails" style="display:none; flex-wrap: wrap; justify-content: center; max-height: 50vh; overflow-y: auto;"></div>
             <div class="shop-grid" id="shop-clubs" style="display:none; flex-wrap: wrap; justify-content: center; max-height: 50vh; overflow-y: auto;"></div>
             
             <div id="promo-code-container" style="margin-top: 20px; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 15px; pointer-events: auto;"><button class="btn btn-gold" type="button" data-x="gbtn" data-icon="🎁 " onclick="cgOpenGift()" style="margin-bottom:8px">🎁 Verschenken</button><div id="creator-info" style="margin-bottom:8px;font-weight:700"></div>
@@ -3203,6 +3205,7 @@
         // Shop Daten Erweitert (30 Skins / 30 Clubs)
         // names: { de, en, ru, es, tr, ar, fr, ja, zh, ko }
         const ballSkins = [
+            { id: 'hugo', names: { de:'Hugo-Edition', en:'Hugo Edition', ru:'Hugo Edition', es:'Edición Hugo', tr:'Hugo Sürümü', ar:'إصدار هوغو', fr:'Édition Hugo', ja:'Hugoエディション', zh:'Hugo 版', ko:'Hugo 에디션' }, color: 0xf7f2e6, price: 0, secret: true },
             { id: 'davi', names: { de:'einfxchdavi', en:'einfxchdavi' }, color: 0x9146ff, price: 0, secret: true },
             { id: 'white',    names: { de:'Standard', en:'Standard', ru:'Стандарт', es:'Estándar', tr:'Standart', ar:'عادي', fr:'Standard', ja:'スタンダード', zh:'标准', ko:'기본' }, color: 0xffffff, price: 0 },
             { id: 'red',      names: { de:'Rot', en:'Red', ru:'Красный', es:'Rojo', tr:'Kırmızı', ar:'أحمر', fr:'Rouge', ja:'レッド', zh:'红色', ko:'빨강' }, color: 0xff4757, price: 50 },
@@ -3245,6 +3248,7 @@
         );
 
         const clubSkins = [
+            { id: 'hugo_club', names: { de:'Hugos goldener Schläger', en:'Hugo’s Golden Club', ru:'Золотая клюшка Hugo', es:'Palo dorado de Hugo', tr:'Hugo’nun Altın Sopası', ar:'مضرب هوغو الذهبي', fr:'Club doré de Hugo', ja:'Hugoの金のクラブ', zh:'Hugo 的黄金球杆', ko:'Hugo의 황금 클럽' }, color: 0xffc233, price: 0, secret: true },
             { id: 'nuclear', names: { de:'Atomschläger', en:'Nuclear Club', ru:'Ядерная клюшка', es:'Palo nuclear', tr:'Nükleer sopa', ar:'المضرب النووي', fr:'Club nucléaire', ja:'核クラブ', zh:'核弹球杆', ko:'핵 클럽' }, color: 0xffd600, price: 0, secret: true },
             { id: 'wood',      names: { de:'Holz Putter', en:'Wood Putter', ru:'Деревянная клюшка', es:'Palo de Madera', tr:'Tahta Putter', ar:'مضرب خشبي', fr:'Putter en Bois', ja:'ウッドパター', zh:'木制推杆', ko:'나무 퍼터' }, color: 0x7e5c42, price: 0 },
             { id: 'iron',      names: { de:'Eisen', en:'Iron', ru:'Железо', es:'Hierro', tr:'Demir', ar:'حديد', fr:'Fer', ja:'アイアン', zh:'铁杆', ko:'아이언' }, color: 0x95a5a6, price: 200 },
@@ -3819,6 +3823,7 @@
                 metalness: currentSkinData.metal ? 0.8 : 0.3
             });
             ballMesh = new THREE.Mesh(ballGeo, ballMat);
+            if (currentSkinData.id === 'hugo') { const ht = cgHugoBall(); ballMat.color.set(0xffffff); ballMat.map = ht.map; ballMat.bumpMap = ht.bump; ballMat.bumpScale = .12; }
             if (currentSkinData.id === 'davi') { ballMat.color.set(0xffffff); ballMat.map = daviTexture(); }
             ballMesh.castShadow = true;
             ballPhys.pos.set(l.start.x, ballPhys.radius + getTerrainHeight(l.start.x, l.start.z), l.start.z);
@@ -4310,6 +4315,170 @@
             }).catch(e => { console.warn('Avatar', e); daviTex = null; });
             return daviTex;
         }
+
+        // ===== Hugo-Edition (Ball + Schläger) =====
+        function cgCT(w,h,fn,col=true,rep){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');fn(g,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t}
+function cgSun(g,x,y,s,c='#ffc233'){g.fillStyle=c;g.fillRect(x-s*1.5,y-s*1.5,s*3,s*3);for(let i=0;i<8;i++){const a=i*Math.PI/4,r=s*2.6;g.fillRect(x+Math.cos(a)*r-s/2,y+Math.sin(a)*r-s/2,s,s)}}
+        let hugoClubProto = null, hugoBallTex = null;
+        function cgBuildHugoClub() {
+            const V3 = THREE.Vector3, V2 = THREE.Vector2;
+            // Materialien
+const M=(c,m,r,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:Math.min(m,.5),roughness:r},o));
+const gold=M(0xffc233,1,.2),gold2=M(0xffe08a,1,.12),steel=M(0xe3e9f0,1,.14),dark=M(0x17141f,.5,.5),rub=M(0x1c1b25,0,.9);
+const sand=cgCT(128,128,(g,w,h)=>{for(let i=0;i<4000;i++){g.fillStyle='rgba(255,255,255,'+Math.random()+')';g.fillRect(Math.random()*w,Math.random()*h,1.5,1.5)}},false);sand.wrapS=sand.wrapT=THREE.RepeatWrapping;sand.repeat.set(10,10);
+const chrome=M(0xd5dbe3,1,.26,{bumpMap:sand,bumpScale:.05}),shaftM=M(0xc4cad3,1,.3);
+// ===== Schläger =====
+const holder=new THREE.Group(),club=new THREE.Group();club.add(holder);holder.position.set(-.12,-2.1,-.08);
+const parts=[];function P(v,...o){const g=new THREE.Group();o.forEach(x=>g.add(x));g.userData.v=new V3(...v);holder.add(g);parts.push(g);return g}
+function mesh(geo,mt,x=0,y=0,z=0,sh=true){const m=new THREE.Mesh(geo,mt);m.position.set(x,y,z);m.castShadow=sh;return m}
+// Kopfform (Eisen)
+const S=new THREE.Shape();S.moveTo(.05,.1);S.lineTo(.13,.015);S.lineTo(.95,0);S.bezierCurveTo(1.15,0,1.21,.2,1.18,.42);S.bezierCurveTo(1.16,.58,1.05,.65,.9,.66);S.lineTo(.24,.65);S.lineTo(.13,.72);S.lineTo(.05,.1);
+const D=.16,B=.035;
+const hg=new THREE.ExtrudeGeometry(S,{depth:D,bevelEnabled:true,bevelThickness:B,bevelSize:B,bevelSegments:5,curveSegments:32});
+const shp=(sc)=>{const g=new THREE.ShapeGeometry(S,32),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,(p.getX(i)+.05)/1.3,p.getY(i)/.75);return g};
+// Frontplatte mit Rillen
+const faceT=cgCT(1024,600,(g,w,h)=>{const q=g.createLinearGradient(0,0,w,h);q.addColorStop(0,'#f4f6f9');q.addColorStop(.5,'#c9d0d8');q.addColorStop(1,'#8e97a2');g.fillStyle=q;g.fillRect(0,0,w,h);
+ for(let y=150;y<500;y+=11){g.fillStyle='#1c2127';g.fillRect(120,y,760,4);g.fillStyle='#ffffff';g.fillRect(120,y+4,760,2)}
+ for(let x=0;x<w;x+=16)for(let y=0;y<h;y+=16)if((x+y)%32===0){g.fillStyle='rgba(0,0,0,.07)';g.fillRect(x,y,16,16)}
+ g.strokeStyle='#2a3036';g.lineWidth=5;g.beginPath();g.arc(510,320,92,0,7);g.stroke();cgSun(g,510,320,9,'#c8901a')});
+const face=new THREE.Mesh(shp(),M(0xffffff,.95,.28,{map:faceT,bumpMap:faceT,bumpScale:2}));face.position.z=D+B+.002;
+// Rückplatte (Luxemburg + HUGO)
+const backT=cgCT(1024,600,(g,w,h)=>{g.translate(w,0);g.scale(-1,1);
+ const q=g.createLinearGradient(0,0,w,h);q.addColorStop(0,'#3d424b');q.addColorStop(1,'#13161b');g.fillStyle=q;g.fillRect(0,0,w,h);
+ for(let y=0;y<h;y+=4){g.fillStyle='rgba(255,255,255,'+Math.random()*.05+')';g.fillRect(0,y,w,2)}
+ ['#ed2939','#fff','#00a1de'].forEach((c,i)=>{g.fillStyle=c;g.fillRect(0,468+i*22,w,22)});
+ cgSun(g,512,150,13);g.textAlign='center';g.font='bold 150px monospace';g.fillStyle='#000';g.fillText('HUGO',516,344);g.fillStyle='#ffc233';g.fillText('HUGO',512,340);
+ g.font='bold 30px monospace';g.fillStyle='#cfd5dc';g.fillText('LETSHUGOTV · SEIT 2016',512,400);g.fillStyle='#8f98a3';g.fillText('DÜDELINGEN · LUXEMBURG',512,440);
+ g.font='bold 54px monospace';g.fillStyle='#ffc233';g.fillText('7',200,120);g.fillText('7',824,120)});
+const bk=new THREE.Mesh(shp(),M(0xffffff,.8,.35,{map:backT,side:2}));const sc=.81;bk.scale.set(sc,sc,1);bk.position.set(.62*(1-sc),.33*(1-sc),-B-.03);
+const ctr=new V2(.62,.33),sp=k=>S.getPoints(48).map(p=>new V2(ctr.x+(p.x-ctr.x)*k,ctr.y+(p.y-ctr.y)*k));
+const rs=new THREE.Shape(sp(.94));rs.holes.push(new THREE.Path(sp(.8)));
+const rim=mesh(new THREE.ExtrudeGeometry(rs,{depth:.05,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:3}),gold2,0,0,-B-.065);
+// Rillen in 3D, Pixel-Zähne, Schrauben, Gewicht, Sohle, Edelsteine
+const gr=new THREE.InstancedMesh(new THREE.BoxGeometry(.8,.012,.01),dark,22),m4=new THREE.Matrix4();
+for(let i=0;i<22;i++){m4.setPosition(.62,.15+i*.022,D+B+.006);gr.setMatrixAt(i,m4)}
+const st=new THREE.InstancedMesh(new THREE.BoxGeometry(.05,.05,.05),gold2,22);
+for(let i=0;i<22;i++){m4.setPosition(.28+i*.04,.66+B*.6,D/2);st.setMatrixAt(i,m4)}
+const sole=mesh(new THREE.BoxGeometry(.88,.045,.26),dark,.55,.01,D/2);
+const weight=mesh(new THREE.CylinderGeometry(.065,.065,.05,24),steel,1.03,.15,-B-.08);weight.rotation.x=Math.PI/2;
+const gems=[0xff2a3a,0xffffff,0x1ab4ff].map((c,i)=>{const m=mesh(new THREE.OctahedronGeometry(.055),M(c,.2,.1,{emissive:c,emissiveIntensity:.8}),.38+i*.2,.1,-B-.09);return m});
+const scr=[[.2,.5],[1.05,.55],[.2,.12],[.9,.1]].map(([x,y])=>{const m=mesh(new THREE.CylinderGeometry(.03,.03,.03,12),steel,x,y,-B-.075);m.rotation.x=Math.PI/2;return m});
+const hs=new THREE.Group();hs.add(mesh(hg,chrome),face,bk,rim,gr,st,sole,weight,...scr,...gems);hs.scale.setScalar(.8);P([0,-.7,.6],hs);
+// Hosel + Ferrule
+const hz=.08,hx=.12;
+const hosel=mesh(new THREE.CylinderGeometry(.062,.078,.45,32),chrome,hx,.82,hz);
+const rings=[1.03,1.08,1.13].map((y,i)=>mesh(new THREE.TorusGeometry(.066,.012,12,32),i==1?dark:gold2,hx,y,hz));rings.forEach(r=>r.rotation.x=Math.PI/2);
+P([.9,-.3,0],hosel,...rings);
+// Schaft (gestuft, 8 Segmente + Ringe)
+const pts=[],n=8;for(let i=0;i<n;i++){const y0=1.22+i*(1.95/n),y1=y0+1.95/n-.012,r=.03+.0025*i;pts.push(new V2(r,y0),new V2(r,y1))}
+const shaft=mesh(new THREE.LatheGeometry(pts,32),shaftM,hx,0,hz);
+const sr=[];for(let i=1;i<n;i++)sr.push(mesh(new THREE.TorusGeometry(.03+.0025*i+.002,.004,8,24),dark,hx,1.22+i*(1.95/n)-.006,hz)),sr[i-1].rotation.x=Math.PI/2;
+P([1.4,.2,0],shaft,...sr);
+// Griff: Rillen, Spirale, Ringe, Kappe
+const gp=t=>.056+.017*Math.sin(Math.min(1,t*1.15)*Math.PI*.9),g0=3.17,gl=1.0;
+const gpts=[];for(let j=0;j<=60;j++){const t=j/60;gpts.push(new V2(gp(t)+.0025*(j%2),g0+t*gl))}
+const grip=mesh(new THREE.LatheGeometry(gpts,48),rub,hx,0,hz);
+const hel=[];for(let i=0;i<=260;i++){const t=i/260,a=i*.33;hel.push(new V3(hx+Math.cos(a)*(gp(t)+.006),g0+t*gl,hz+Math.sin(a)*(gp(t)+.006)))}
+const wrap=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hel),420,.0075,6),M(0x3b3b48,0,.8),0,0,0);
+const gr2=[];for(let i=0;i<14;i++){const t=(i+1)/15,r=mesh(new THREE.TorusGeometry(gp(t)+.004,.005,6,24),i%4?dark:M([0xed2939,0xf5f5f5,0x00a1de][(i/4)%3|0],.2,.5),hx,g0+t*gl,hz);r.rotation.x=Math.PI/2;gr2.push(r)}
+P([1.9,.5,0],grip,wrap,...gr2);
+const capT=cgCT(128,128,(g,w,h)=>{g.fillStyle='#17141f';g.fillRect(0,0,w,h);cgSun(g,64,64,10)});
+const cap=mesh(new THREE.CylinderGeometry(.062,.075,.05,32),gold,hx,g0+gl+.02,hz);
+const cd=new THREE.Mesh(new THREE.CircleGeometry(.056,32),new THREE.MeshBasicMaterial({map:capT}));cd.rotation.x=-Math.PI/2;cd.position.set(hx,g0+gl+.047,hz);
+P([2.4,1.1,0],cap,cd);
+club.rotation.z=-.25;
+
+            holder.position.set(0, 0, 0); club.rotation.z = 0;
+            const g = new THREE.Group(); g.add(club); club.position.set(-0.4, 0.1, 0); g.scale.setScalar(0.95);
+            return g;
+        }
+        const cgHugoClub = () => (hugoClubProto || (hugoClubProto = cgBuildHugoClub())).clone(true);
+        function cgHugoBall() {
+            if (hugoBallTex) return hugoBallTex;
+            const bT=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#f7f2e6';g.fillRect(0,0,w,h);[['#ed2939',-48],['#fff',-16],['#00a1de',16]].forEach(([c,o])=>{g.fillStyle=c;g.fillRect(0,h/2+o,w,32)});
+ [w*.25,w*.75].forEach(x=>{cgSun(g,x,h/2-120,12,'#e6a010');g.fillStyle='#17141f';g.font='bold 58px monospace';g.textAlign='center';g.fillText('HUGO',x,h/2+130)})});
+const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#000';for(let r=0;r<h/14;r++)for(let c=0;c<w/14;c++){g.beginPath();g.arc(c*14+(r%2)*7+6,r*14+6,4.2,0,7);g.fill()}},false);
+
+            return hugoBallTex = { map: bT, bump: bB };
+        }
+        // ===== Schweife (Partikelspur hinter dem Ball) =====
+        const TRAILS = [
+            { id: 'flame',   price: 250, cols: [0xffee58, 0xff3d00], size: .5, life: .6, rise: 1.2 },
+            { id: 'ice',     price: 250, cols: [0xffffff, 0x4fc3f7], size: .45, life: .7, rise: .3 },
+            { id: 'rainbow', price: 400, rainbow: true, size: .5, life: .8, rise: 0 },
+            { id: 'stars',   price: 300, cols: [0xfff59d, 0xffc107], size: .6, life: .9, rise: .6, spread: 1.2 },
+            { id: 'hearts',  price: 300, cols: [0xff80ab, 0xd81b60], size: .55, life: .9, rise: .9 },
+            { id: 'bolt',    price: 350, cols: [0xffffff, 0x7c4dff], size: .35, life: .35, rise: 0, spread: 1.6 },
+            { id: 'toxic',   price: 350, cols: [0xb2ff59, 0x1b5e20], size: .55, life: .8, rise: .5 },
+            { id: 'smoke',   price: 200, cols: [0xbdbdbd, 0x424242], size: .7, life: 1, rise: .8 },
+            { id: 'lux',     price: 0, secret: true, lux: true, size: .55, life: .9, rise: .4 }
+        ];
+        const TRAIL_NAMES = {
+            flame:{de:'Flammen',en:'Flames',ru:'Пламя',es:'Llamas',tr:'Alevler',ar:'لهب',fr:'Flammes',ja:'炎',zh:'火焰',ko:'불꽃'},
+            ice:{de:'Eis',en:'Ice',ru:'Лёд',es:'Hielo',tr:'Buz',ar:'جليد',fr:'Glace',ja:'氷',zh:'冰霜',ko:'얼음'},
+            rainbow:{de:'Regenbogen',en:'Rainbow',ru:'Радуга',es:'Arcoíris',tr:'Gökkuşağı',ar:'قوس قزح',fr:'Arc-en-ciel',ja:'虹',zh:'彩虹',ko:'무지개'},
+            stars:{de:'Sterne',en:'Stars',ru:'Звёзды',es:'Estrellas',tr:'Yıldızlar',ar:'نجوم',fr:'Étoiles',ja:'星',zh:'星星',ko:'별'},
+            hearts:{de:'Herzen',en:'Hearts',ru:'Сердца',es:'Corazones',tr:'Kalpler',ar:'قلوب',fr:'Cœurs',ja:'ハート',zh:'爱心',ko:'하트'},
+            bolt:{de:'Blitz',en:'Lightning',ru:'Молния',es:'Rayo',tr:'Şimşek',ar:'برق',fr:'Éclair',ja:'稲妻',zh:'闪电',ko:'번개'},
+            toxic:{de:'Giftgrün',en:'Toxic',ru:'Яд',es:'Tóxico',tr:'Zehir',ar:'سام',fr:'Toxique',ja:'毒',zh:'剧毒',ko:'독'},
+            smoke:{de:'Rauch',en:'Smoke',ru:'Дым',es:'Humo',tr:'Duman',ar:'دخان',fr:'Fumée',ja:'煙',zh:'烟雾',ko:'연기'},
+            lux:{de:'Luxemburg',en:'Luxembourg',ru:'Люксембург',es:'Luxemburgo',tr:'Lüksemburg',ar:'لوكسمبورغ',fr:'Luxembourg',ja:'ルクセンブルク',zh:'卢森堡',ko:'룩셈부르크'}
+        };
+        const trailName = t => TRAIL_NAMES[t.id][savePath.language] || TRAIL_NAMES[t.id].en;
+        let trailPool = null, trailLast = null, trailClock = 0, trailT = 0;
+        function trailSprites() {
+            if (trailPool && trailPool[0].parent === scene) return trailPool;
+            if (!trailPool) {
+                const c = document.createElement('canvas'); c.width = c.height = 64;
+                const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+                q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.4, 'rgba(255,255,255,.6)'); q.addColorStop(1, 'rgba(255,255,255,0)');
+                g.fillStyle = q; g.fillRect(0, 0, 64, 64);
+                const tex = new THREE.CanvasTexture(c);
+                trailPool = Array.from({ length: 70 }, () => {
+                    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+                    s.visible = false; s.userData = { age: 9, life: 1 }; return s;
+                });
+            }
+            trailPool.forEach(s => scene.add(s));
+            return trailPool;
+        }
+        function trailUpdate() {
+            const now = performance.now(), dt = Math.min(.05, (now - (trailClock || now)) / 1000); trailClock = now; trailT += dt;
+            const pool = trailSprites(), def = TRAILS.find(t => t.id === savePath.currentTrail);
+            if (def && ballMesh && ballMesh.visible && trailLast) {
+                const moved = ballMesh.position.distanceTo(trailLast);
+                if (moved > .03 && moved < 5) {
+                    const n = Math.min(3, Math.ceil(moved / .12));
+                    for (let k = 0; k < n; k++) {
+                        const s = pool.find(p => !p.visible); if (!s) break;
+                        const sp = def.spread || .5;
+                        s.position.lerpVectors(trailLast, ballMesh.position, k / n).add(new THREE.Vector3((Math.random() - .5) * .25 * sp, .12 + Math.random() * .12, (Math.random() - .5) * .25 * sp));
+                        Object.assign(s.userData, { age: 0, life: def.life, def, hue: trailT });
+                        s.visible = true;
+                    }
+                }
+            }
+            trailLast = ballMesh ? ballMesh.position.clone() : null;
+            pool.forEach(s => {
+                if (!s.visible) return;
+                const u = s.userData; u.age += dt;
+                if (u.age >= u.life) { s.visible = false; return; }
+                const k = u.age / u.life, d = u.def, col = s.material.color;
+                if (d.rainbow) col.setHSL((u.hue * .6) % 1, 1, .55);
+                else if (d.lux) col.set([0xed2939, 0xffffff, 0x00a1de][Math.floor(u.hue * 6) % 3]);
+                else col.set(d.cols[0]).lerp(new THREE.Color(d.cols[1]), k);
+                s.material.opacity = .9 * (1 - k);
+                s.scale.setScalar(d.size * (1 - k * .5));
+                s.position.y += d.rise * dt;
+            });
+        }
+        function buyTrail(id, price) {
+            const own = savePath.purchasedTrails || (savePath.purchasedTrails = []);
+            if (id === '' || own.includes(id)) savePath.currentTrail = id;
+            else if (savePath.coins >= price) { savePath.coins -= price; cgSupport(price); own.push(id); savePath.currentTrail = id; AudioEngine.notify(); }
+            else { AudioEngine.error(); showToast(T('notEnoughCoins')); }
+            saveProgress(); updateShopUI(); updateUI();
+        }
         function createClub() {
             if(clubGroup) scene.remove(clubGroup);
             clubGroup = new THREE.Group();
@@ -4371,6 +4540,8 @@
                 uGroup.add(headG);
                 uGroup.position.y = 2.3; // Match game offset
                 clubGroup.add(uGroup);
+            } else if (savePath.currentClub === 'hugo_club') {
+                clubGroup.add(cgHugoClub());
             } else if (savePath.currentClub === 'nuclear') {
                 const nGroup = new THREE.Group();
                 const std = (color, emissive) => new THREE.MeshStandardMaterial({ color, emissive: emissive || 0x000000, roughness: 0.35, metalness: 0.7 });
@@ -4512,6 +4683,7 @@
         function showShopTab(tab) {
             document.getElementById('shop-skins').style.display = tab === 'skins' ? 'flex' : 'none';
             document.getElementById('shop-clubs').style.display = tab === 'clubs' ? 'flex' : 'none';
+            document.getElementById('shop-trails').style.display = tab === 'trails' ? 'flex' : 'none';
         }
 
         function populateShop() {
@@ -4538,6 +4710,16 @@
                 skinGrid.appendChild(item);
             });
 
+            const trailGrid = document.getElementById('shop-trails'); trailGrid.innerHTML = '';
+            const ownT = savePath.purchasedTrails || [];
+            [{ id: '', price: 0 }, ...TRAILS.filter(t => !t.secret || ownT.includes(t.id))].forEach(t => {
+                const item = document.createElement('div');
+                item.className = 'shop-item' + ((savePath.currentTrail || '') === t.id ? ' selected' : '');
+                const name = t.id ? trailName(t) : '❌';
+                item.innerHTML = `<p>${name}</p><small>${!t.id ? '' : ownT.includes(t.id) ? boughtLabel : t.price + ' Coins'}</small>`;
+                item.onclick = () => buyTrail(t.id, t.price);
+                trailGrid.appendChild(item);
+            });
             const clubGrid = document.getElementById('shop-clubs');
             clubGrid.innerHTML = '';
             clubSkins.filter(c => (!c.secret || savePath.purchasedClubs.includes(c.id)) && (!window.cgXmasSkinVisible || cgXmasSkinVisible(c))).forEach(club => {
@@ -4583,18 +4765,18 @@
         }
 
         // Texte der neuen Funktionen in allen Sprachen
-        const X_KEYS = 'back cat size small med big moving pub remove ask unlock now sup login none dash close earn spent uses total act gift missed nuke gbtn gname gsend gsent gconf glogin gpoor grecv spec specon'.split(' ');
+        const X_KEYS = 'back cat size small med big moving pub remove ask unlock now sup login none dash close earn spent uses total act gift missed nuke gbtn gname gsend gsent gconf glogin gpoor grecv spec specon trl hugook'.split(' ');
         const X_TEXT = {
-            de: `Zurück zum Editor|Katalog|Größe|Klein|Mittel|Groß|Beweglich|Von dir veröffentlichte Maps|Aus Workshop entfernen|„{n}“ aus dem Workshop entfernen?|Atomschläger + einfxchdavi-Ball freigeschaltet!|Du unterstützt jetzt {n} (7 Tage)|Du unterstützt: {n} (noch {d} Tage)|zählt erst mit Twitch-Login|Du unterstützt gerade niemanden. Trag einen Creator-Code ein.|Creator-Dashboard|Schließen|Einnahmen|Ausgaben deiner Unterstützer|Code-Nutzungen|Unterstützer gesamt|Gerade aktiv|Gutschrift|Verpasste Türchen (❌) sind weg.|Atomschläger|Verschenken|Twitch-Name des Empfängers|Geschenk senden|Geschenk an {n} gesendet!|{d} an {n} verschenken?|Dafür musst du mit Twitch angemeldet sein.|Nicht genug Münzen.|Geschenk von {n}: {d}|Nur zuschauen|Du schaust jetzt zu`,
-            en: `Back to editor|Catalog|Size|Small|Medium|Large|Moving|Maps you published|Remove from Workshop|Remove “{n}” from the Workshop?|Nuclear Club + einfxchdavi ball unlocked!|You now support {n} (7 days)|You support: {n} ({d} days left)|only counts with Twitch login|You are not supporting anyone. Enter a creator code.|Creator Dashboard|Close|Earnings|Spent by your supporters|Code uses|Total supporters|Active now|Credit|Missed doors (❌) are gone.|Nuclear Club|Send a gift|Recipient’s Twitch name|Send gift|Gift sent to {n}!|Send {d} to {n}?|You need to log in with Twitch first.|Not enough coins.|Gift from {n}: {d}|Spectate only|You are now spectating`,
-            ru: `Назад в редактор|Каталог|Размер|Маленький|Средний|Большой|Движется|Ваши опубликованные карты|Удалить из Мастерской|Удалить «{n}» из Мастерской?|Ядерная клюшка и мяч einfxchdavi открыты!|Теперь вы поддерживаете {n} (7 дней)|Вы поддерживаете: {n} (осталось дней: {d})|учитывается только со входом через Twitch|Вы никого не поддерживаете. Введите код автора.|Панель автора|Закрыть|Доход|Траты ваших сторонников|Использования кода|Всего сторонников|Активны сейчас|Зачисление|Пропущенные окошки (❌) пропали.|Ядерная клюшка|Подарить|Ник получателя в Twitch|Отправить подарок|Подарок отправлен: {n}!|Подарить {d} игроку {n}?|Сначала войдите через Twitch.|Недостаточно монет.|Подарок от {n}: {d}|Только смотреть|Вы теперь зритель`,
-            es: `Volver al editor|Catálogo|Tamaño|Pequeño|Mediano|Grande|Móvil|Tus mapas publicados|Quitar del Workshop|¿Quitar «{n}» del Workshop?|¡Palo nuclear y bola de einfxchdavi desbloqueados!|Ahora apoyas a {n} (7 días)|Apoyas a: {n} (quedan {d} días)|solo cuenta con inicio de sesión de Twitch|No apoyas a nadie. Introduce un código de creador.|Panel de creador|Cerrar|Ingresos|Gasto de tus seguidores|Usos del código|Seguidores en total|Activos ahora|Abono|Las casillas perdidas (❌) ya no están.|Palo nuclear|Regalar|Nombre de Twitch del destinatario|Enviar regalo|¡Regalo enviado a {n}!|¿Regalar {d} a {n}?|Primero inicia sesión con Twitch.|No tienes suficientes monedas.|Regalo de {n}: {d}|Solo mirar|Ahora eres espectador`,
-            tr: `Editöre dön|Katalog|Boyut|Küçük|Orta|Büyük|Hareketli|Yayınladığın haritalar|Atölyeden kaldır|“{n}” atölyeden kaldırılsın mı?|Nükleer sopa ve einfxchdavi topu açıldı!|Artık {n} destekliyorsun (7 gün)|Desteklediğin: {n} ({d} gün kaldı)|yalnızca Twitch girişiyle sayılır|Kimseyi desteklemiyorsun. Bir içerik üretici kodu gir.|Üretici paneli|Kapat|Kazanç|Destekçilerinin harcaması|Kod kullanımı|Toplam destekçi|Şu an aktif|Yatırılan|Kaçırılan kapılar (❌) gitti.|Nükleer sopa|Hediye et|Alıcının Twitch adı|Hediyeyi gönder|Hediye {n} adlı kişiye gönderildi!|{d}, {n} adlı kişiye hediye edilsin mi?|Önce Twitch ile giriş yap.|Yeterli paran yok.|{n} adlı kişiden hediye: {d}|Sadece izle|Artık izleyicisin`,
-            ar: `العودة إلى المحرر|الفهرس|الحجم|صغير|متوسط|كبير|متحرك|خرائطك المنشورة|إزالة من الورشة|إزالة «{n}» من الورشة؟|تم فتح المضرب النووي وكرة einfxchdavi!|أنت الآن تدعم {n} (7 أيام)|أنت تدعم: {n} (بقي {d} أيام)|يُحتسب فقط بعد تسجيل الدخول عبر Twitch|أنت لا تدعم أحدًا. أدخل رمز صانع محتوى.|لوحة صانع المحتوى|إغلاق|الأرباح|إنفاق داعميك|مرات استخدام الرمز|إجمالي الداعمين|النشطون الآن|رصيد مضاف|الأبواب الفائتة (❌) انتهت.|المضرب النووي|إرسال هدية|اسم المستلم على Twitch|أرسل الهدية|أُرسلت الهدية إلى {n}!|إهداء {d} إلى {n}؟|سجّل الدخول عبر Twitch أولاً.|لا تملك عملات كافية.|هدية من {n}: {d}|المشاهدة فقط|أنت الآن تشاهد`,
-            fr: `Retour à l’éditeur|Catalogue|Taille|Petit|Moyen|Grand|Mobile|Tes cartes publiées|Retirer du Workshop|Retirer « {n} » du Workshop ?|Club nucléaire et balle einfxchdavi débloqués !|Tu soutiens maintenant {n} (7 jours)|Tu soutiens : {n} (encore {d} jours)|compte seulement avec la connexion Twitch|Tu ne soutiens personne. Entre un code créateur.|Tableau de bord créateur|Fermer|Revenus|Dépenses de tes soutiens|Utilisations du code|Soutiens au total|Actifs maintenant|Crédit|Les cases manquées (❌) sont perdues.|Club nucléaire|Offrir|Pseudo Twitch du destinataire|Envoyer le cadeau|Cadeau envoyé à {n} !|Offrir {d} à {n} ?|Connecte-toi d’abord avec Twitch.|Pas assez de pièces.|Cadeau de {n} : {d}|Regarder seulement|Tu es maintenant spectateur`,
-            ja: `エディターに戻る|カタログ|サイズ|小|中|大|動く|公開したマップ|ワークショップから削除|「{n}」をワークショップから削除しますか？|核クラブと einfxchdavi ボールを解除！|{n} をサポート中（7日間）|サポート中：{n}（残り{d}日）|Twitchログイン時のみ反映|誰もサポートしていません。クリエイターコードを入力してください。|クリエイターダッシュボード|閉じる|収益|サポーターの消費額|コード使用回数|サポーター総数|現在有効|入金|逃した扉（❌）は開けられません。|核クラブ|プレゼントする|相手のTwitch名|プレゼントを送る|{n} にプレゼントを送りました！|{d} を {n} に贈りますか？|先にTwitchでログインしてください。|コインが足りません。|{n} からのプレゼント：{d}|観戦のみ|観戦中です`,
-            zh: `返回编辑器|目录|大小|小|中|大|可移动|你发布的地图|从创意工坊移除|要从创意工坊移除“{n}”吗？|已解锁核弹球杆和 einfxchdavi 球！|你现在支持 {n}（7天）|你支持：{n}（还剩{d}天）|需登录 Twitch 才计入|你还没有支持任何人。请输入创作者代码。|创作者面板|关闭|收入|支持者消费|代码使用次数|支持者总数|当前活跃|入账|错过的格子（❌）无法再领取。|核弹球杆|赠送礼物|收礼人的 Twitch 名称|发送礼物|礼物已发送给 {n}！|要把 {d} 送给 {n} 吗？|请先用 Twitch 登录。|金币不足。|来自 {n} 的礼物：{d}|仅观战|你现在正在观战`,
-            ko: `에디터로 돌아가기|카탈로그|크기|작게|보통|크게|움직임|내가 게시한 맵|창작마당에서 삭제|“{n}”을(를) 창작마당에서 삭제할까요?|핵 클럽과 einfxchdavi 공 잠금 해제!|이제 {n}을(를) 후원합니다 (7일)|후원 중: {n} ({d}일 남음)|Twitch 로그인 시에만 반영|아직 후원하는 사람이 없습니다. 크리에이터 코드를 입력하세요.|크리에이터 대시보드|닫기|수익|후원자의 지출|코드 사용 횟수|총 후원자|현재 활성|입금|놓친 칸(❌)은 사라집니다.|핵 클럽|선물하기|받는 사람의 Twitch 이름|선물 보내기|{n}에게 선물을 보냈습니다!|{d}을(를) {n}에게 선물할까요?|먼저 Twitch로 로그인하세요.|코인이 부족합니다.|{n}의 선물: {d}|관전만 하기|이제 관전 중입니다`,
+            de: `Zurück zum Editor|Katalog|Größe|Klein|Mittel|Groß|Beweglich|Von dir veröffentlichte Maps|Aus Workshop entfernen|„{n}“ aus dem Workshop entfernen?|Atomschläger + einfxchdavi-Ball freigeschaltet!|Du unterstützt jetzt {n} (7 Tage)|Du unterstützt: {n} (noch {d} Tage)|zählt erst mit Twitch-Login|Du unterstützt gerade niemanden. Trag einen Creator-Code ein.|Creator-Dashboard|Schließen|Einnahmen|Ausgaben deiner Unterstützer|Code-Nutzungen|Unterstützer gesamt|Gerade aktiv|Gutschrift|Verpasste Türchen (❌) sind weg.|Atomschläger|Verschenken|Twitch-Name des Empfängers|Geschenk senden|Geschenk an {n} gesendet!|{d} an {n} verschenken?|Dafür musst du mit Twitch angemeldet sein.|Nicht genug Münzen.|Geschenk von {n}: {d}|Nur zuschauen|Du schaust jetzt zu|Schweife|Hugo-Set freigeschaltet: Ball, Schläger und Luxemburg-Schweif!`,
+            en: `Back to editor|Catalog|Size|Small|Medium|Large|Moving|Maps you published|Remove from Workshop|Remove “{n}” from the Workshop?|Nuclear Club + einfxchdavi ball unlocked!|You now support {n} (7 days)|You support: {n} ({d} days left)|only counts with Twitch login|You are not supporting anyone. Enter a creator code.|Creator Dashboard|Close|Earnings|Spent by your supporters|Code uses|Total supporters|Active now|Credit|Missed doors (❌) are gone.|Nuclear Club|Send a gift|Recipient’s Twitch name|Send gift|Gift sent to {n}!|Send {d} to {n}?|You need to log in with Twitch first.|Not enough coins.|Gift from {n}: {d}|Spectate only|You are now spectating|Trails|Hugo set unlocked: ball, club and Luxembourg trail!`,
+            ru: `Назад в редактор|Каталог|Размер|Маленький|Средний|Большой|Движется|Ваши опубликованные карты|Удалить из Мастерской|Удалить «{n}» из Мастерской?|Ядерная клюшка и мяч einfxchdavi открыты!|Теперь вы поддерживаете {n} (7 дней)|Вы поддерживаете: {n} (осталось дней: {d})|учитывается только со входом через Twitch|Вы никого не поддерживаете. Введите код автора.|Панель автора|Закрыть|Доход|Траты ваших сторонников|Использования кода|Всего сторонников|Активны сейчас|Зачисление|Пропущенные окошки (❌) пропали.|Ядерная клюшка|Подарить|Ник получателя в Twitch|Отправить подарок|Подарок отправлен: {n}!|Подарить {d} игроку {n}?|Сначала войдите через Twitch.|Недостаточно монет.|Подарок от {n}: {d}|Только смотреть|Вы теперь зритель|Шлейфы|Набор Hugo открыт: мяч, клюшка и шлейф Люксембурга!`,
+            es: `Volver al editor|Catálogo|Tamaño|Pequeño|Mediano|Grande|Móvil|Tus mapas publicados|Quitar del Workshop|¿Quitar «{n}» del Workshop?|¡Palo nuclear y bola de einfxchdavi desbloqueados!|Ahora apoyas a {n} (7 días)|Apoyas a: {n} (quedan {d} días)|solo cuenta con inicio de sesión de Twitch|No apoyas a nadie. Introduce un código de creador.|Panel de creador|Cerrar|Ingresos|Gasto de tus seguidores|Usos del código|Seguidores en total|Activos ahora|Abono|Las casillas perdidas (❌) ya no están.|Palo nuclear|Regalar|Nombre de Twitch del destinatario|Enviar regalo|¡Regalo enviado a {n}!|¿Regalar {d} a {n}?|Primero inicia sesión con Twitch.|No tienes suficientes monedas.|Regalo de {n}: {d}|Solo mirar|Ahora eres espectador|Estelas|¡Set de Hugo desbloqueado: bola, palo y estela de Luxemburgo!`,
+            tr: `Editöre dön|Katalog|Boyut|Küçük|Orta|Büyük|Hareketli|Yayınladığın haritalar|Atölyeden kaldır|“{n}” atölyeden kaldırılsın mı?|Nükleer sopa ve einfxchdavi topu açıldı!|Artık {n} destekliyorsun (7 gün)|Desteklediğin: {n} ({d} gün kaldı)|yalnızca Twitch girişiyle sayılır|Kimseyi desteklemiyorsun. Bir içerik üretici kodu gir.|Üretici paneli|Kapat|Kazanç|Destekçilerinin harcaması|Kod kullanımı|Toplam destekçi|Şu an aktif|Yatırılan|Kaçırılan kapılar (❌) gitti.|Nükleer sopa|Hediye et|Alıcının Twitch adı|Hediyeyi gönder|Hediye {n} adlı kişiye gönderildi!|{d}, {n} adlı kişiye hediye edilsin mi?|Önce Twitch ile giriş yap.|Yeterli paran yok.|{n} adlı kişiden hediye: {d}|Sadece izle|Artık izleyicisin|İzler|Hugo seti açıldı: top, sopa ve Lüksemburg izi!`,
+            ar: `العودة إلى المحرر|الفهرس|الحجم|صغير|متوسط|كبير|متحرك|خرائطك المنشورة|إزالة من الورشة|إزالة «{n}» من الورشة؟|تم فتح المضرب النووي وكرة einfxchdavi!|أنت الآن تدعم {n} (7 أيام)|أنت تدعم: {n} (بقي {d} أيام)|يُحتسب فقط بعد تسجيل الدخول عبر Twitch|أنت لا تدعم أحدًا. أدخل رمز صانع محتوى.|لوحة صانع المحتوى|إغلاق|الأرباح|إنفاق داعميك|مرات استخدام الرمز|إجمالي الداعمين|النشطون الآن|رصيد مضاف|الأبواب الفائتة (❌) انتهت.|المضرب النووي|إرسال هدية|اسم المستلم على Twitch|أرسل الهدية|أُرسلت الهدية إلى {n}!|إهداء {d} إلى {n}؟|سجّل الدخول عبر Twitch أولاً.|لا تملك عملات كافية.|هدية من {n}: {d}|المشاهدة فقط|أنت الآن تشاهد|الأثر|تم فتح طقم هوغو: الكرة والمضرب وأثر لوكسمبورغ!`,
+            fr: `Retour à l’éditeur|Catalogue|Taille|Petit|Moyen|Grand|Mobile|Tes cartes publiées|Retirer du Workshop|Retirer « {n} » du Workshop ?|Club nucléaire et balle einfxchdavi débloqués !|Tu soutiens maintenant {n} (7 jours)|Tu soutiens : {n} (encore {d} jours)|compte seulement avec la connexion Twitch|Tu ne soutiens personne. Entre un code créateur.|Tableau de bord créateur|Fermer|Revenus|Dépenses de tes soutiens|Utilisations du code|Soutiens au total|Actifs maintenant|Crédit|Les cases manquées (❌) sont perdues.|Club nucléaire|Offrir|Pseudo Twitch du destinataire|Envoyer le cadeau|Cadeau envoyé à {n} !|Offrir {d} à {n} ?|Connecte-toi d’abord avec Twitch.|Pas assez de pièces.|Cadeau de {n} : {d}|Regarder seulement|Tu es maintenant spectateur|Traînées|Set Hugo débloqué : balle, club et traînée du Luxembourg !`,
+            ja: `エディターに戻る|カタログ|サイズ|小|中|大|動く|公開したマップ|ワークショップから削除|「{n}」をワークショップから削除しますか？|核クラブと einfxchdavi ボールを解除！|{n} をサポート中（7日間）|サポート中：{n}（残り{d}日）|Twitchログイン時のみ反映|誰もサポートしていません。クリエイターコードを入力してください。|クリエイターダッシュボード|閉じる|収益|サポーターの消費額|コード使用回数|サポーター総数|現在有効|入金|逃した扉（❌）は開けられません。|核クラブ|プレゼントする|相手のTwitch名|プレゼントを送る|{n} にプレゼントを送りました！|{d} を {n} に贈りますか？|先にTwitchでログインしてください。|コインが足りません。|{n} からのプレゼント：{d}|観戦のみ|観戦中です|軌跡|Hugoセット解除：ボール、クラブ、ルクセンブルクの軌跡！`,
+            zh: `返回编辑器|目录|大小|小|中|大|可移动|你发布的地图|从创意工坊移除|要从创意工坊移除“{n}”吗？|已解锁核弹球杆和 einfxchdavi 球！|你现在支持 {n}（7天）|你支持：{n}（还剩{d}天）|需登录 Twitch 才计入|你还没有支持任何人。请输入创作者代码。|创作者面板|关闭|收入|支持者消费|代码使用次数|支持者总数|当前活跃|入账|错过的格子（❌）无法再领取。|核弹球杆|赠送礼物|收礼人的 Twitch 名称|发送礼物|礼物已发送给 {n}！|要把 {d} 送给 {n} 吗？|请先用 Twitch 登录。|金币不足。|来自 {n} 的礼物：{d}|仅观战|你现在正在观战|拖尾|已解锁 Hugo 套装：球、球杆和卢森堡拖尾！`,
+            ko: `에디터로 돌아가기|카탈로그|크기|작게|보통|크게|움직임|내가 게시한 맵|창작마당에서 삭제|“{n}”을(를) 창작마당에서 삭제할까요?|핵 클럽과 einfxchdavi 공 잠금 해제!|이제 {n}을(를) 후원합니다 (7일)|후원 중: {n} ({d}일 남음)|Twitch 로그인 시에만 반영|아직 후원하는 사람이 없습니다. 크리에이터 코드를 입력하세요.|크리에이터 대시보드|닫기|수익|후원자의 지출|코드 사용 횟수|총 후원자|현재 활성|입금|놓친 칸(❌)은 사라집니다.|핵 클럽|선물하기|받는 사람의 Twitch 이름|선물 보내기|{n}에게 선물을 보냈습니다!|{d}을(를) {n}에게 선물할까요?|먼저 Twitch로 로그인하세요.|코인이 부족합니다.|{n}의 선물: {d}|관전만 하기|이제 관전 중입니다|궤적|Hugo 세트 해제: 공, 클럽, 룩셈부르크 궤적!`,
         };
         function X(k, n, d) { const t = (X_TEXT[savePath.language] || X_TEXT.en).split('|')[X_KEYS.indexOf(k)]; return t.replace('{n}', n).replace('{d}', d); }
         function cgApplyX() { document.querySelectorAll('[data-x]').forEach(e => e.textContent = (e.dataset.icon || '') + X(e.dataset.x)); cgShowCreator(); }
@@ -4654,9 +4836,19 @@
         function redeemCode() {
             const input = document.getElementById('promo-code');
             const code = input.value.trim();
-            const creator = { einfxchdavi: 'einfxchdavi', itachi: 'nicominecith_ttv' }[code.toLowerCase()];
+            const creator = { einfxchdavi: 'einfxchdavi', itachi: 'nicominecith_ttv', hugo: 'letshugotv' }[code.toLowerCase()];
             if (creator) cgUseCreator(creator);
-            if (code.toLowerCase() === 'einfxchdavi') {
+            if (code.toLowerCase() === 'hugo') {
+                const fresh = !savePath.purchasedSkins.includes('hugo') || !savePath.purchasedClubs.includes('hugo_club') || !(savePath.purchasedTrails || []).includes('lux');
+                if (fresh) {
+                    if (!savePath.purchasedSkins.includes('hugo')) savePath.purchasedSkins.push('hugo');
+                    if (!savePath.purchasedClubs.includes('hugo_club')) savePath.purchasedClubs.push('hugo_club');
+                    (savePath.purchasedTrails || (savePath.purchasedTrails = [])).push('lux');
+                    savePath.currentSkin = 'hugo'; savePath.currentClub = 'hugo_club'; savePath.currentTrail = 'lux';
+                    saveProgress(); createClub(); updateShopUI();
+                    showToast('🇱🇺 ' + X('hugook')); AudioEngine.notify();
+                } else showToast('💜 ' + X('now', 'letshugotv'));
+            } else if (code.toLowerCase() === 'einfxchdavi') {
                 if (!savePath.purchasedSkins.includes('davi') || !savePath.purchasedClubs.includes('nuclear')) {
                     if (!savePath.purchasedSkins.includes('davi')) savePath.purchasedSkins.push('davi');
                     if (!savePath.purchasedClubs.includes('nuclear')) savePath.purchasedClubs.push('nuclear');
@@ -6440,6 +6632,7 @@
         function animate() {
             if (mpState.spectator && ballMesh) { ballMesh.visible = false; if (clubGroup) clubGroup.visible = false; }
             updateCutout();
+            trailUpdate();
             renderer.render(scene, camera);
             requestAnimationFrame(() => {
                 const now = performance.now();
