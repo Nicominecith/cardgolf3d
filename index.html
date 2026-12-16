@@ -10390,10 +10390,10 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
             animation: cgDrift 26s ease-in-out infinite alternate;
         }
         @keyframes cgDrift { from { transform: translate3d(-3%, -2%, 0) rotate(0deg); } to { transform: translate3d(3%, 2%, 0) rotate(6deg); } }
-        @keyframes cgRise { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+        @keyframes cgRise { from { opacity: 0; transform: translateY(16px) scale(.97); } }
         @keyframes cgShine { to { background-position: -300% 0; } }
         @keyframes cgGlow { 0%,100% { box-shadow: 0 6px 22px rgba(0,0,0,.4), 0 0 0 rgba(255,193,7,0); } 50% { box-shadow: 0 6px 22px rgba(0,0,0,.4), 0 0 22px rgba(255,193,7,.45); } }
-        .menu-screen.active > * { animation: cgRise .55s cubic-bezier(.2,.8,.2,1) both; }
+        .menu-screen.active > *:not([id^="play-panel"]) { animation: cgRise .55s cubic-bezier(.2,.8,.2,1) backwards; }
         .menu-screen.active > *:nth-child(2) { animation-delay: .05s; } .menu-screen.active > *:nth-child(3) { animation-delay: .1s; }
         .menu-screen.active > *:nth-child(4) { animation-delay: .15s; } .menu-screen.active > *:nth-child(5) { animation-delay: .2s; }
         .menu-screen.active > *:nth-child(n+6) { animation-delay: .25s; }
