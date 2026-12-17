@@ -4401,59 +4401,128 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
 
             return hugoBallTex = { map: bT, bump: bB };
         }
-        // ===== Schweife (Partikelspur hinter dem Ball) =====
-        const TRAILS = [
-            { id: 'flame',   price: 250, cols: [0xffee58, 0xff3d00], size: .5, life: .6, rise: 1.2 },
-            { id: 'ice',     price: 250, cols: [0xffffff, 0x4fc3f7], size: .45, life: .7, rise: .3 },
-            { id: 'rainbow', price: 400, rainbow: true, size: .5, life: .8, rise: 0 },
-            { id: 'stars',   price: 300, cols: [0xfff59d, 0xffc107], size: .6, life: .9, rise: .6, spread: 1.2 },
-            { id: 'hearts',  price: 300, cols: [0xff80ab, 0xd81b60], size: .55, life: .9, rise: .9 },
-            { id: 'bolt',    price: 350, cols: [0xffffff, 0x7c4dff], size: .35, life: .35, rise: 0, spread: 1.6 },
-            { id: 'toxic',   price: 350, cols: [0xb2ff59, 0x1b5e20], size: .55, life: .8, rise: .5 },
-            { id: 'smoke',   price: 200, cols: [0xbdbdbd, 0x424242], size: .7, life: 1, rise: .8 },
-            { id: 'lux',     price: 0, secret: true, lux: true, size: .55, life: .9, rise: .4 }
-        ];
-        const TRAIL_NAMES = {
-            flame:{de:'Flammen',en:'Flames',ru:'Пламя',es:'Llamas',tr:'Alevler',ar:'لهب',fr:'Flammes',ja:'炎',zh:'火焰',ko:'불꽃'},
-            ice:{de:'Eis',en:'Ice',ru:'Лёд',es:'Hielo',tr:'Buz',ar:'جليد',fr:'Glace',ja:'氷',zh:'冰霜',ko:'얼음'},
-            rainbow:{de:'Regenbogen',en:'Rainbow',ru:'Радуга',es:'Arcoíris',tr:'Gökkuşağı',ar:'قوس قزح',fr:'Arc-en-ciel',ja:'虹',zh:'彩虹',ko:'무지개'},
-            stars:{de:'Sterne',en:'Stars',ru:'Звёзды',es:'Estrellas',tr:'Yıldızlar',ar:'نجوم',fr:'Étoiles',ja:'星',zh:'星星',ko:'별'},
-            hearts:{de:'Herzen',en:'Hearts',ru:'Сердца',es:'Corazones',tr:'Kalpler',ar:'قلوب',fr:'Cœurs',ja:'ハート',zh:'爱心',ko:'하트'},
-            bolt:{de:'Blitz',en:'Lightning',ru:'Молния',es:'Rayo',tr:'Şimşek',ar:'برق',fr:'Éclair',ja:'稲妻',zh:'闪电',ko:'번개'},
-            toxic:{de:'Giftgrün',en:'Toxic',ru:'Яд',es:'Tóxico',tr:'Zehir',ar:'سام',fr:'Toxique',ja:'毒',zh:'剧毒',ko:'독'},
-            smoke:{de:'Rauch',en:'Smoke',ru:'Дым',es:'Humo',tr:'Duman',ar:'دخان',fr:'Fumée',ja:'煙',zh:'烟雾',ko:'연기'},
-            lux:{de:'Luxemburg',en:'Luxembourg',ru:'Люксембург',es:'Luxemburgo',tr:'Lüksemburg',ar:'لوكسمبورغ',fr:'Luxembourg',ja:'ルクセンブルク',zh:'卢森堡',ko:'룩셈부르크'}
+        // ===== Schweife (Partikelspur hinter dem Ball): 50 Stück =====
+        const TRAILS = [];
+        const addTrail = (id, icon, price, shape, cols, o) => TRAILS.push(Object.assign({ id, icon, price, shape, cols: cols ? cols.split(',').map(h => new THREE.Color(parseInt(h, 16))) : [], size: .6, life: 1, rise: 0, spread: 1, rate: 1, spin: 0, mode: 'grad' }, o));
+        addTrail('flame', '🔥', 250, 'puff', 'ffee58,ff6d00,b71c1c', {size: 0.8, life: 0.6, rise: 1.4, rate: 2});
+        addTrail('ice', '🧊', 250, 'flake', 'ffffff,81d4fa', {size: 0.55, life: 0.8, rise: 0.2, spin: 2});
+        addTrail('rainbow', '🌈', 400, 'dot', '', {mode: 'rainbow', size: 0.6, life: 0.9, rate: 2});
+        addTrail('stars', '⭐', 300, 'star', 'fff59d,ffc107', {size: 0.6, life: 0.9, rise: 0.6, spread: 1.2, spin: 3});
+        addTrail('hearts', '💖', 300, 'heart', 'ff80ab,d81b60', {size: 0.6, life: 1, rise: 0.9, spin: 1});
+        addTrail('bolt', '⚡', 350, 'bolt', 'ffffff,7c4dff', {size: 0.55, life: 0.4, spread: 1.8, spin: 6});
+        addTrail('toxic', '☣️', 350, 'puff', 'b2ff59,1b5e20', {size: 0.8, life: 0.9, rise: 0.5});
+        addTrail('smoke', '💨', 200, 'puff', 'e0e0e0,424242', {size: 0.7, life: 1.2, rise: 0.8, grow: 1});
+        addTrail('lux', '🇱🇺', 0, 'dot', '', {mode: 'lux', size: 0.7, life: 1, rise: 0.4, rate: 2, secret: true});
+        addTrail('snow', '❄️', 200, 'em:❄️', 'ffffff', {size: 0.5, life: 1.2, rise: -0.5, spread: 1.5, spin: 2});
+        addTrail('sakura', '🌸', 300, 'em:🌸', 'ffffff', {size: 0.5, life: 1.3, rise: -0.4, spread: 1.5, spin: 3});
+        addTrail('leaves', '🍂', 250, 'em:🍂', 'ffffff', {size: 0.5, life: 1.3, rise: -0.5, spread: 1.5, spin: 4});
+        addTrail('gold', '🥇', 500, 'star', 'fff8e1,ffc107,ff8f00', {size: 0.55, life: 1, rise: 0.5, spread: 1.2, spin: 2, rate: 2});
+        addTrail('silver', '🥈', 400, 'star', 'ffffff,b0bec5,78909c', {size: 0.5, life: 1, rise: 0.5, spread: 1.2, spin: 2, rate: 2});
+        addTrail('diamond', '💎', 700, 'diamond', 'e1f5fe,29b6f6,01579b', {size: 0.6, life: 0.9, rise: 0.4, spin: 2});
+        addTrail('music', '🎵', 300, 'em:🎵', 'ffffff', {size: 0.6, life: 1.1, rise: 1, spread: 1.2, spin: 1});
+        addTrail('bubbles', '🫧', 250, 'ring', 'e1f5fe,4fc3f7', {size: 0.55, life: 1.2, rise: 1.1, spread: 1.4, grow: 1});
+        addTrail('fireflies', '✨', 300, 'dot', 'f9ff7a,76ff03', {size: 0.35, life: 1.6, rise: 0.3, spread: 3, rate: 1});
+        addTrail('ember', '🧨', 300, 'dot', 'ffab40,ff3d00,b71c1c', {size: 0.3, life: 0.9, rise: 2, spread: 2, rate: 3});
+        addTrail('lava', '🌋', 500, 'puff', 'ffeb3b,e65100,3e2723', {size: 0.9, life: 0.8, rise: 0.6, rate: 2});
+        addTrail('plasma', '🔮', 600, 'ring', 'e040fb,00e5ff', {size: 0.6, life: 0.7, spin: 5, grow: 1, rate: 2});
+        addTrail('galaxy', '🌌', 700, 'star', '3949ab,e040fb,ffffff', {size: 0.5, life: 1.1, spread: 1.6, spin: 2, rate: 3});
+        addTrail('neonpink', '💗', 350, 'dot', 'ff4081,ff80ab', {size: 0.65, life: 0.8, rate: 2});
+        addTrail('neonblue', '💙', 350, 'dot', '00e5ff,2979ff', {size: 0.65, life: 0.8, rate: 2});
+        addTrail('neongreen', '💚', 350, 'dot', '69f0ae,00c853', {size: 0.65, life: 0.8, rate: 2});
+        addTrail('sunset', '🌅', 500, 'dot', 'ffd54f,ff7043,6a1b9a', {size: 0.7, life: 1, rate: 2});
+        addTrail('ocean', '🌊', 400, 'ring', 'b3e5fc,0277bd', {size: 0.6, life: 1, rise: 0.2, grow: 1});
+        addTrail('cotton', '🍭', 350, 'puff', 'f8bbd0,b3e5fc', {size: 0.8, life: 1, rise: 0.6, grow: 1});
+        addTrail('candy', '🍬', 350, 'dot', '', {mode: 'rand', size: 0.6, life: 0.9, rate: 2});
+        addTrail('skull', '💀', 600, 'em:💀', 'ffffff', {size: 0.6, life: 1, rise: 0.7, spin: 1});
+        addTrail('pixel', '🟩', 300, 'square', '76ff03,1b5e20', {size: 0.4, life: 0.8, spread: 1.5, rate: 2});
+        addTrail('confetti', '🎊', 400, 'square', '', {mode: 'rand', size: 0.3, life: 1.2, rise: -0.3, spread: 2.5, spin: 8, rate: 3});
+        addTrail('stardust', '🌟', 450, 'star', 'ffffff,ffd54f,ff80ab', {size: 0.3, life: 1.2, spread: 2.5, spin: 3, rate: 4});
+        addTrail('xmas', '🎄', 400, 'dot', 'c62828,2e7d32', {mode: 'alt', size: 0.65, life: 0.9, rate: 2});
+        addTrail('tree', '🌲', 350, 'em:🎄', 'ffffff', {size: 0.6, life: 1, rise: 0.5, spread: 1.2});
+        addTrail('cane', '🍬', 350, 'dot', 'ffffff,c62828', {mode: 'alt', size: 0.6, life: 0.9, rate: 2});
+        addTrail('gift', '🎁', 450, 'square', 'c62828,ffc107,1565c0', {mode: 'alt', size: 0.45, life: 1, rise: 0.4, spin: 4});
+        addTrail('cloud', '☁️', 300, 'puff', 'ffffff,cfd8dc', {size: 1, life: 1.3, rise: 0.3, grow: 1});
+        addTrail('rain', '🌧️', 250, 'drop', '4fc3f7,0277bd', {size: 0.4, life: 0.8, rise: -1.6, spread: 1.5, rate: 2});
+        addTrail('moon', '🌙', 500, 'em:🌙', 'ffffff', {size: 0.65, life: 1.1, rise: 0.5, spin: 1});
+        addTrail('sun', '☀️', 500, 'ring', 'fff59d,ff9800', {size: 0.7, life: 0.8, spin: 2, grow: 1});
+        addTrail('clover', '🍀', 400, 'em:🍀', 'ffffff', {size: 0.55, life: 1.2, rise: 0.4, spread: 1.3, spin: 3});
+        addTrail('paw', '🐾', 350, 'em:🐾', 'ffffff', {size: 0.55, life: 1.6, rise: 0, spread: 0.3, rate: 1});
+        addTrail('coin', '🪙', 600, 'em:🪙', 'ffffff', {size: 0.5, life: 1, rise: 0.6, spread: 1.4, spin: 6, rate: 2});
+        addTrail('ghost', '👻', 500, 'puff', 'ffffff,b39ddb', {size: 0.9, life: 1.3, rise: 0.7, grow: 1});
+        addTrail('firering', '⭕', 600, 'ring', 'ff6d00,ffeb3b', {size: 0.7, life: 0.7, spin: 3, grow: 1, rate: 2});
+        addTrail('aurora', '🌠', 700, 'dot', '', {mode: 'aurora', size: 0.8, life: 1.2, rise: 0.5, rate: 3});
+        addTrail('glitch', '👾', 600, 'square', '00ff9c,ff0057', {mode: 'alt', size: 0.45, life: 0.5, spread: 2.5, rate: 3});
+        addTrail('void', '🕳️', 800, 'puff', '7c4dff,311b92,000000', {size: 0.9, life: 1, rise: 0.3, rate: 2});
+        addTrail('phoenix', '🦅', 1200, 'puff', 'fff59d,ff6f00,d50000,4e342e', {size: 1.1, life: 0.9, rise: 1.6, spread: 1.4, rate: 4});
+        const TRAIL_IDS = TRAILS.map(t => t.id);
+        const TRAIL_TXT = {
+            de: `Flammen|Eis|Regenbogen|Sterne|Herzen|Blitz|Giftgrün|Rauch|Luxemburg|Schnee|Kirschblüten|Herbstlaub|Gold|Silber|Diamant|Musik|Blasen|Glühwürmchen|Funken|Lava|Plasma|Galaxie|Neon-Pink|Neon-Blau|Neon-Grün|Sonnenuntergang|Ozean|Zuckerwatte|Bonbon|Totenkopf|Pixel|Konfetti|Sternenstaub|Weihnacht|Tannen|Zuckerstange|Geschenke|Wolke|Regen|Mond|Sonne|Kleeblatt|Pfoten|Münzen|Geist|Feuerring|Polarlicht|Glitch|Leere|Phönix`,
+            en: `Flames|Ice|Rainbow|Stars|Hearts|Lightning|Toxic|Smoke|Luxembourg|Snow|Cherry Blossoms|Autumn Leaves|Gold|Silver|Diamond|Music|Bubbles|Fireflies|Embers|Lava|Plasma|Galaxy|Neon Pink|Neon Blue|Neon Green|Sunset|Ocean|Cotton Candy|Candy|Skull|Pixel|Confetti|Stardust|Christmas|Pine Trees|Candy Cane|Gifts|Cloud|Rain|Moon|Sun|Clover|Paws|Coins|Ghost|Fire Ring|Aurora|Glitch|Void|Phoenix`,
+            ru: `Пламя|Лёд|Радуга|Звёзды|Сердца|Молния|Яд|Дым|Люксембург|Снег|Сакура|Осенние листья|Золото|Серебро|Алмаз|Музыка|Пузыри|Светлячки|Искры|Лава|Плазма|Галактика|Неон розовый|Неон синий|Неон зелёный|Закат|Океан|Сахарная вата|Конфеты|Череп|Пиксели|Конфетти|Звёздная пыль|Рождество|Ёлки|Леденец|Подарки|Облако|Дождь|Луна|Солнце|Клевер|Лапки|Монеты|Призрак|Огненное кольцо|Северное сияние|Глитч|Бездна|Феникс`,
+            es: `Llamas|Hielo|Arcoíris|Estrellas|Corazones|Rayo|Tóxico|Humo|Luxemburgo|Nieve|Flor de cerezo|Hojas de otoño|Oro|Plata|Diamante|Música|Burbujas|Luciérnagas|Brasas|Lava|Plasma|Galaxia|Neón rosa|Neón azul|Neón verde|Atardecer|Océano|Algodón de azúcar|Caramelo|Calavera|Píxeles|Confeti|Polvo estelar|Navidad|Pinos|Bastón de caramelo|Regalos|Nube|Lluvia|Luna|Sol|Trébol|Huellas|Monedas|Fantasma|Anillo de fuego|Aurora|Glitch|Vacío|Fénix`,
+            tr: `Alevler|Buz|Gökkuşağı|Yıldızlar|Kalpler|Şimşek|Zehir|Duman|Lüksemburg|Kar|Kiraz çiçeği|Sonbahar yaprakları|Altın|Gümüş|Elmas|Müzik|Baloncuklar|Ateş böcekleri|Közler|Lav|Plazma|Galaksi|Neon pembe|Neon mavi|Neon yeşil|Gün batımı|Okyanus|Pamuk şeker|Şeker|Kuru kafa|Piksel|Konfeti|Yıldız tozu|Noel|Çam ağaçları|Bastonlu şeker|Hediyeler|Bulut|Yağmur|Ay|Güneş|Yonca|Patiler|Madeni paralar|Hayalet|Ateş halkası|Kutup ışığı|Glitch|Boşluk|Anka kuşu`,
+            ar: `ألسنة اللهب|جليد|قوس قزح|نجوم|قلوب|برق|سام|دخان|لوكسمبورغ|ثلج|أزهار الكرز|أوراق الخريف|ذهب|فضة|ماس|موسيقى|فقاعات|اليراعات|جمر|حمم|بلازما|مجرة|نيون وردي|نيون أزرق|نيون أخضر|غروب|محيط|غزل البنات|حلوى|جمجمة|بكسل|قصاصات ملونة|غبار النجوم|عيد الميلاد|أشجار الصنوبر|عصا الحلوى|هدايا|سحابة|مطر|قمر|شمس|برسيم|مخالب|عملات|شبح|حلقة نار|شفق قطبي|خلل|فراغ|طائر الفينيق`,
+            fr: `Flammes|Glace|Arc-en-ciel|Étoiles|Cœurs|Éclair|Toxique|Fumée|Luxembourg|Neige|Fleurs de cerisier|Feuilles d’automne|Or|Argent|Diamant|Musique|Bulles|Lucioles|Braises|Lave|Plasma|Galaxie|Néon rose|Néon bleu|Néon vert|Coucher de soleil|Océan|Barbe à papa|Bonbon|Crâne|Pixels|Confettis|Poussière d’étoiles|Noël|Sapins|Sucre d’orge|Cadeaux|Nuage|Pluie|Lune|Soleil|Trèfle|Pattes|Pièces|Fantôme|Anneau de feu|Aurore|Glitch|Vide|Phénix`,
+            ja: `炎|氷|虹|星|ハート|稲妻|毒|煙|ルクセンブルク|雪|桜|紅葉|金|銀|ダイヤ|音楽|シャボン玉|ホタル|火の粉|溶岩|プラズマ|銀河|ネオンピンク|ネオンブルー|ネオングリーン|夕焼け|海|綿あめ|キャンディ|ドクロ|ピクセル|紙吹雪|星屑|クリスマス|もみの木|キャンディケイン|プレゼント|雲|雨|月|太陽|クローバー|足跡|コイン|おばけ|炎の輪|オーロラ|グリッチ|虚無|フェニックス`,
+            zh: `火焰|冰|彩虹|星星|爱心|闪电|剧毒|烟雾|卢森堡|雪|樱花|秋叶|黄金|白银|钻石|音乐|气泡|萤火虫|火星|熔岩|等离子|银河|霓虹粉|霓虹蓝|霓虹绿|日落|海洋|棉花糖|糖果|骷髅|像素|彩纸|星尘|圣诞|松树|拐杖糖|礼物|云朵|雨|月亮|太阳|幸运草|爪印|金币|幽灵|火环|极光|故障|虚空|凤凰`,
+            ko: `불꽃|얼음|무지개|별|하트|번개|독|연기|룩셈부르크|눈|벚꽃|단풍|금|은|다이아몬드|음악|비눗방울|반딧불이|불씨|용암|플라즈마|은하|네온 핑크|네온 블루|네온 그린|노을|바다|솜사탕|사탕|해골|픽셀|색종이|별가루|크리스마스|전나무|지팡이 사탕|선물|구름|비|달|태양|클로버|발자국|동전|유령|불의 고리|오로라|글리치|공허|불사조`,
         };
-        const trailName = t => TRAIL_NAMES[t.id][savePath.language] || TRAIL_NAMES[t.id].en;
-        let trailPool = null, trailLast = null, trailClock = 0, trailT = 0;
+        const trailName = t => (TRAIL_TXT[savePath.language] || TRAIL_TXT.en).split('|')[TRAIL_IDS.indexOf(t.id)];
+        const trailTex = {};
+        function trailTexture(shape) {
+            if (trailTex[shape]) return trailTex[shape];
+            const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+            const glow = (r0, a) => { const q = g.createRadialGradient(32, 32, r0, 32, 32, 30); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(a, 'rgba(255,255,255,.65)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); };
+            g.fillStyle = g.strokeStyle = '#fff'; g.lineJoin = 'round';
+            const poly = pts => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };
+            if (shape.startsWith('em:')) { g.font = '46px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(shape.slice(3), 32, 36); }
+            else if (shape === 'dot') glow(0, .45);
+            else if (shape === 'puff') glow(0, .15);
+            else if (shape === 'ring') { g.lineWidth = 5; g.beginPath(); g.arc(32, 32, 22, 0, 7); g.stroke(); g.globalAlpha = .25; g.fill(); }
+            else if (shape === 'square') g.fillRect(14, 14, 36, 36);
+            else if (shape === 'star') poly(Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 11 : 28; return [32 + Math.cos(a) * r, 33 + Math.sin(a) * r]; }));
+            else if (shape === 'diamond') poly([[32, 4], [54, 30], [32, 60], [10, 30]]);
+            else if (shape === 'bolt') poly([[38, 2], [14, 36], [29, 36], [24, 62], [50, 26], [34, 26]]);
+            else if (shape === 'drop') { g.beginPath(); g.moveTo(32, 4); g.quadraticCurveTo(52, 36, 32, 58); g.quadraticCurveTo(12, 36, 32, 4); g.fill(); }
+            else if (shape === 'flake') { g.lineWidth = 5; g.lineCap = 'round'; for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3; g.beginPath(); g.moveTo(32 + Math.cos(a) * 26, 32 + Math.sin(a) * 26); g.lineTo(32 - Math.cos(a) * 26, 32 - Math.sin(a) * 26); g.stroke(); } }
+            else if (shape === 'heart') { g.beginPath(); g.moveTo(32, 56); g.bezierCurveTo(-6, 30, 12, 2, 32, 20); g.bezierCurveTo(52, 2, 70, 30, 32, 56); g.fill(); }
+            return trailTex[shape] = new THREE.CanvasTexture(c);
+        }
+        let trailPool = null, trailLast = null, trailClock = 0, trailT = 0, trailN = 0;
+        const trailTmp = new THREE.Color();
         function trailSprites() {
             if (trailPool && trailPool[0].parent === scene) return trailPool;
-            if (!trailPool) {
-                const c = document.createElement('canvas'); c.width = c.height = 64;
-                const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-                q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.4, 'rgba(255,255,255,.6)'); q.addColorStop(1, 'rgba(255,255,255,0)');
-                g.fillStyle = q; g.fillRect(0, 0, 64, 64);
-                const tex = new THREE.CanvasTexture(c);
-                trailPool = Array.from({ length: 70 }, () => {
-                    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-                    s.visible = false; s.userData = { age: 9, life: 1 }; return s;
-                });
-            }
+            if (!trailPool) trailPool = Array.from({ length: 240 }, () => {
+                const s = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false }));
+                s.visible = false; s.userData = { age: 9, life: 1 }; return s;
+            });
             trailPool.forEach(s => scene.add(s));
             return trailPool;
+        }
+        function trailColor(u, k, out) {
+            const d = u.def, c = d.cols;
+            if (d.shape.startsWith('em:')) return out.set(0xffffff);
+            if (d.mode === 'rainbow') return out.setHSL((u.hue * .6 + k * .2) % 1, 1, .58);
+            if (d.mode === 'lux') return out.set([0xed2939, 0xffffff, 0x00a1de][u.n % 3]);
+            if (d.mode === 'rand') return out.setHSL(u.rnd, .9, .62);
+            if (d.mode === 'aurora') return out.setHSL(.33 + .4 * (.5 + .5 * Math.sin(u.hue * 1.5 + k * 2)), .9, .6);
+            if (d.mode === 'alt') return out.copy(c[u.n % c.length]);
+            const f = k * (c.length - 1), i = Math.min(c.length - 2, Math.floor(f));
+            return out.copy(c[i]).lerp(c[i + 1], f - i);
         }
         function trailUpdate() {
             const now = performance.now(), dt = Math.min(.05, (now - (trailClock || now)) / 1000); trailClock = now; trailT += dt;
             const pool = trailSprites(), def = TRAILS.find(t => t.id === savePath.currentTrail);
             if (def && ballMesh && ballMesh.visible && trailLast) {
                 const moved = ballMesh.position.distanceTo(trailLast);
-                if (moved > .03 && moved < 5) {
-                    const n = Math.min(3, Math.ceil(moved / .12));
+                if (moved > .03 && moved < 6) {
+                    const n = Math.min(6, Math.max(1, Math.round(def.rate * Math.max(1, moved / .15))));
                     for (let k = 0; k < n; k++) {
                         const s = pool.find(p => !p.visible); if (!s) break;
-                        const sp = def.spread || .5;
-                        s.position.lerpVectors(trailLast, ballMesh.position, k / n).add(new THREE.Vector3((Math.random() - .5) * .25 * sp, .12 + Math.random() * .12, (Math.random() - .5) * .25 * sp));
-                        Object.assign(s.userData, { age: 0, life: def.life, def, hue: trailT });
+                        const sp = .22 * def.spread;
+                        s.position.lerpVectors(trailLast, ballMesh.position, k / n).add(new THREE.Vector3((Math.random() - .5) * sp, .15 + Math.random() * .15, (Math.random() - .5) * sp));
+                        s.material.map = trailTexture(def.shape);
+                        Object.assign(s.userData, { age: 0, life: def.life * (.8 + Math.random() * .4), def, hue: trailT, n: trailN++, rnd: Math.random(), vx: (Math.random() - .5) * def.spread * .8, vz: (Math.random() - .5) * def.spread * .8, rot: Math.random() * 6 });
                         s.visible = true;
                     }
                 }
@@ -4461,15 +4530,15 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
             trailLast = ballMesh ? ballMesh.position.clone() : null;
             pool.forEach(s => {
                 if (!s.visible) return;
-                const u = s.userData; u.age += dt;
+                const u = s.userData, d = u.def; u.age += dt;
                 if (u.age >= u.life) { s.visible = false; return; }
-                const k = u.age / u.life, d = u.def, col = s.material.color;
-                if (d.rainbow) col.setHSL((u.hue * .6) % 1, 1, .55);
-                else if (d.lux) col.set([0xed2939, 0xffffff, 0x00a1de][Math.floor(u.hue * 6) % 3]);
-                else col.set(d.cols[0]).lerp(new THREE.Color(d.cols[1]), k);
-                s.material.opacity = .9 * (1 - k);
-                s.scale.setScalar(d.size * (1 - k * .5));
-                s.position.y += d.rise * dt;
+                const k = u.age / u.life;
+                trailColor(u, k, s.material.color);
+                s.material.opacity = Math.min(1, (1 - k) * 1.6) * .95;
+                s.material.rotation = u.rot + d.spin * u.age;
+                s.scale.setScalar(d.size * (d.grow ? .4 + k * 1.1 : 1 - k * .45));
+                s.position.x += u.vx * dt * .5; s.position.z += u.vz * dt * .5;
+                s.position.y = Math.max(.05, s.position.y + d.rise * dt);
             });
         }
         function buyTrail(id, price) {
@@ -4712,11 +4781,11 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
 
             const trailGrid = document.getElementById('shop-trails'); trailGrid.innerHTML = '';
             const ownT = savePath.purchasedTrails || [];
-            [{ id: '', price: 0 }, ...TRAILS.filter(t => !t.secret || ownT.includes(t.id))].forEach(t => {
+            [{ id: '', price: 0, icon: '🚫' }, ...TRAILS.filter(t => !t.secret || ownT.includes(t.id))].forEach(t => {
                 const item = document.createElement('div');
                 item.className = 'shop-item' + ((savePath.currentTrail || '') === t.id ? ' selected' : '');
-                const name = t.id ? trailName(t) : '❌';
-                item.innerHTML = `<p>${name}</p><small>${!t.id ? '' : ownT.includes(t.id) ? boughtLabel : t.price + ' Coins'}</small>`;
+                const name = t.id ? trailName(t) : '–';
+                item.innerHTML = `<div style="font-size:2rem">${t.icon || '🚫'}</div><p>${name}</p><small>${!t.id ? '' : ownT.includes(t.id) ? boughtLabel : t.price + ' Coins'}</small>`;
                 item.onclick = () => buyTrail(t.id, t.price);
                 trailGrid.appendChild(item);
             });
