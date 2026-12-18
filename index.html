@@ -10487,6 +10487,15 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
         .shop-item.selected { border-color: #ffd54f !important; box-shadow: 0 0 0 2px #ffd54f, 0 0 26px rgba(255,193,7,.5); }
         .menu-screen { scrollbar-width: thin; scrollbar-color: #ffb300 transparent; }
         .menu-screen ::-webkit-scrollbar { width: 8px; } .menu-screen ::-webkit-scrollbar-thumb { background: linear-gradient(#ffd54f, #ff8f00); border-radius: 8px; }
+        /* ===== Handy: HUD-Elemente nicht mehr übereinander ===== */
+        @media (max-width: 760px) {
+            #mp-live-scoreboard { top: calc(94px + var(--safe-t)) !important; left: calc(8px + var(--safe-l)) !important; min-width: 0 !important; max-width: 46vw; padding: 5px 9px !important; }
+            #mp-live-scoreboard-list { font-size: .66rem !important; }
+            #cg-timer { top: calc(94px + env(safe-area-inset-top)) !important; left: auto !important; right: calc(8px + env(safe-area-inset-right)) !important; transform: none !important; padding: 4px 10px !important; font-size: .85rem !important; }
+            #chaos-banner { top: 40% !important; }
+            #cg-hud { bottom: calc(68px + env(safe-area-inset-bottom)) !important; max-width: 64vw; transform: scale(.82); transform-origin: left bottom; }
+            #spectator-hud-overlay { top: auto !important; bottom: calc(64px + env(safe-area-inset-bottom)) !important; left: 8px !important; right: 8px !important; max-height: 36vh; overflow-y: auto; }
+        }
         @media (prefers-reduced-motion: reduce) { .menu-screen::before, .menu-screen.active > *, #t-title, .btn-gold { animation: none !important; } }
     </style>
     <script>
