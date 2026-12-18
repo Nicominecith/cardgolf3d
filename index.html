@@ -1349,6 +1349,7 @@
             <div class="cg-col">
                 <button class="btn btn-green cg-opt" onclick="showMenu('levels')"><span class="cg-ico">🏆</span><span class="cg-txt"><b data-lb="spLevels">Level</b><small data-lb="spLevelsSub">Feste Kampagnen-Level</small></span></button>
                 <button class="btn btn-gold cg-opt cg-random" onclick="startRandomSingleplayer()"><span class="cg-ico">🎲</span><span class="cg-txt"><b data-lb="spRandom">Zufälliges Level</b><small data-lb="spRandomSub">Jedes Mal ein neu erzeugtes Level – endlos, +20 🪙 pro Loch</small></span><em class="cg-rnd-badge" data-lb="spRandomTag">ZUFALL</em></button>
+                <button class="btn btn-green cg-opt" id="btn-local-mp" onclick="startLocalMP()"><span class="cg-ico">🎮</span><span class="cg-txt"><b data-x="lmbtn">Lokal zu zweit</b><small id="lm-sub" data-x="lmsub">Controller gegen Tastatur</small></span></button>
                 <button class="btn btn-gold" onclick="startAllWorkshopMaps()">▶ <span data-lb="spAllMaps">Alle Workshop-Maps nacheinander</span></button>
                 <button class="btn btn-ghost" onclick="showMenu('workshop')">🛠️ <span data-lb="spWorkshop">Workshop &amp; Map-Editor</span></button>
             </div>
@@ -4834,18 +4835,18 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
         }
 
         // Texte der neuen Funktionen in allen Sprachen
-        const X_KEYS = 'back cat size small med big moving pub remove ask unlock now sup login none dash close earn spent uses total act gift missed nuke gbtn gname gsend gsent gconf glogin gpoor grecv spec specon trl hugook'.split(' ');
+        const X_KEYS = 'back cat size small med big moving pub remove ask unlock now sup login none dash close earn spent uses total act gift missed nuke gbtn gname gsend gsent gconf glogin gpoor grecv spec specon trl hugook lmbtn lmsub lmneed lmround lmp1 lmp2 lmwin lmdraw lmagain lmmenu lmkeys'.split(' ');
         const X_TEXT = {
-            de: `Zurück zum Editor|Katalog|Größe|Klein|Mittel|Groß|Beweglich|Von dir veröffentlichte Maps|Aus Workshop entfernen|„{n}“ aus dem Workshop entfernen?|Atomschläger + einfxchdavi-Ball freigeschaltet!|Du unterstützt jetzt {n} (7 Tage)|Du unterstützt: {n} (noch {d} Tage)|zählt erst mit Twitch-Login|Du unterstützt gerade niemanden. Trag einen Creator-Code ein.|Creator-Dashboard|Schließen|Einnahmen|Ausgaben deiner Unterstützer|Code-Nutzungen|Unterstützer gesamt|Gerade aktiv|Gutschrift|Verpasste Türchen (❌) sind weg.|Atomschläger|Verschenken|Twitch-Name des Empfängers|Geschenk senden|Geschenk an {n} gesendet!|{d} an {n} verschenken?|Dafür musst du mit Twitch angemeldet sein.|Nicht genug Münzen.|Geschenk von {n}: {d}|Nur zuschauen|Du schaust jetzt zu|Schweife|Hugo-Set freigeschaltet: Ball, Schläger und Luxemburg-Schweif!`,
-            en: `Back to editor|Catalog|Size|Small|Medium|Large|Moving|Maps you published|Remove from Workshop|Remove “{n}” from the Workshop?|Nuclear Club + einfxchdavi ball unlocked!|You now support {n} (7 days)|You support: {n} ({d} days left)|only counts with Twitch login|You are not supporting anyone. Enter a creator code.|Creator Dashboard|Close|Earnings|Spent by your supporters|Code uses|Total supporters|Active now|Credit|Missed doors (❌) are gone.|Nuclear Club|Send a gift|Recipient’s Twitch name|Send gift|Gift sent to {n}!|Send {d} to {n}?|You need to log in with Twitch first.|Not enough coins.|Gift from {n}: {d}|Spectate only|You are now spectating|Trails|Hugo set unlocked: ball, club and Luxembourg trail!`,
-            ru: `Назад в редактор|Каталог|Размер|Маленький|Средний|Большой|Движется|Ваши опубликованные карты|Удалить из Мастерской|Удалить «{n}» из Мастерской?|Ядерная клюшка и мяч einfxchdavi открыты!|Теперь вы поддерживаете {n} (7 дней)|Вы поддерживаете: {n} (осталось дней: {d})|учитывается только со входом через Twitch|Вы никого не поддерживаете. Введите код автора.|Панель автора|Закрыть|Доход|Траты ваших сторонников|Использования кода|Всего сторонников|Активны сейчас|Зачисление|Пропущенные окошки (❌) пропали.|Ядерная клюшка|Подарить|Ник получателя в Twitch|Отправить подарок|Подарок отправлен: {n}!|Подарить {d} игроку {n}?|Сначала войдите через Twitch.|Недостаточно монет.|Подарок от {n}: {d}|Только смотреть|Вы теперь зритель|Шлейфы|Набор Hugo открыт: мяч, клюшка и шлейф Люксембурга!`,
-            es: `Volver al editor|Catálogo|Tamaño|Pequeño|Mediano|Grande|Móvil|Tus mapas publicados|Quitar del Workshop|¿Quitar «{n}» del Workshop?|¡Palo nuclear y bola de einfxchdavi desbloqueados!|Ahora apoyas a {n} (7 días)|Apoyas a: {n} (quedan {d} días)|solo cuenta con inicio de sesión de Twitch|No apoyas a nadie. Introduce un código de creador.|Panel de creador|Cerrar|Ingresos|Gasto de tus seguidores|Usos del código|Seguidores en total|Activos ahora|Abono|Las casillas perdidas (❌) ya no están.|Palo nuclear|Regalar|Nombre de Twitch del destinatario|Enviar regalo|¡Regalo enviado a {n}!|¿Regalar {d} a {n}?|Primero inicia sesión con Twitch.|No tienes suficientes monedas.|Regalo de {n}: {d}|Solo mirar|Ahora eres espectador|Estelas|¡Set de Hugo desbloqueado: bola, palo y estela de Luxemburgo!`,
-            tr: `Editöre dön|Katalog|Boyut|Küçük|Orta|Büyük|Hareketli|Yayınladığın haritalar|Atölyeden kaldır|“{n}” atölyeden kaldırılsın mı?|Nükleer sopa ve einfxchdavi topu açıldı!|Artık {n} destekliyorsun (7 gün)|Desteklediğin: {n} ({d} gün kaldı)|yalnızca Twitch girişiyle sayılır|Kimseyi desteklemiyorsun. Bir içerik üretici kodu gir.|Üretici paneli|Kapat|Kazanç|Destekçilerinin harcaması|Kod kullanımı|Toplam destekçi|Şu an aktif|Yatırılan|Kaçırılan kapılar (❌) gitti.|Nükleer sopa|Hediye et|Alıcının Twitch adı|Hediyeyi gönder|Hediye {n} adlı kişiye gönderildi!|{d}, {n} adlı kişiye hediye edilsin mi?|Önce Twitch ile giriş yap.|Yeterli paran yok.|{n} adlı kişiden hediye: {d}|Sadece izle|Artık izleyicisin|İzler|Hugo seti açıldı: top, sopa ve Lüksemburg izi!`,
-            ar: `العودة إلى المحرر|الفهرس|الحجم|صغير|متوسط|كبير|متحرك|خرائطك المنشورة|إزالة من الورشة|إزالة «{n}» من الورشة؟|تم فتح المضرب النووي وكرة einfxchdavi!|أنت الآن تدعم {n} (7 أيام)|أنت تدعم: {n} (بقي {d} أيام)|يُحتسب فقط بعد تسجيل الدخول عبر Twitch|أنت لا تدعم أحدًا. أدخل رمز صانع محتوى.|لوحة صانع المحتوى|إغلاق|الأرباح|إنفاق داعميك|مرات استخدام الرمز|إجمالي الداعمين|النشطون الآن|رصيد مضاف|الأبواب الفائتة (❌) انتهت.|المضرب النووي|إرسال هدية|اسم المستلم على Twitch|أرسل الهدية|أُرسلت الهدية إلى {n}!|إهداء {d} إلى {n}؟|سجّل الدخول عبر Twitch أولاً.|لا تملك عملات كافية.|هدية من {n}: {d}|المشاهدة فقط|أنت الآن تشاهد|الأثر|تم فتح طقم هوغو: الكرة والمضرب وأثر لوكسمبورغ!`,
-            fr: `Retour à l’éditeur|Catalogue|Taille|Petit|Moyen|Grand|Mobile|Tes cartes publiées|Retirer du Workshop|Retirer « {n} » du Workshop ?|Club nucléaire et balle einfxchdavi débloqués !|Tu soutiens maintenant {n} (7 jours)|Tu soutiens : {n} (encore {d} jours)|compte seulement avec la connexion Twitch|Tu ne soutiens personne. Entre un code créateur.|Tableau de bord créateur|Fermer|Revenus|Dépenses de tes soutiens|Utilisations du code|Soutiens au total|Actifs maintenant|Crédit|Les cases manquées (❌) sont perdues.|Club nucléaire|Offrir|Pseudo Twitch du destinataire|Envoyer le cadeau|Cadeau envoyé à {n} !|Offrir {d} à {n} ?|Connecte-toi d’abord avec Twitch.|Pas assez de pièces.|Cadeau de {n} : {d}|Regarder seulement|Tu es maintenant spectateur|Traînées|Set Hugo débloqué : balle, club et traînée du Luxembourg !`,
-            ja: `エディターに戻る|カタログ|サイズ|小|中|大|動く|公開したマップ|ワークショップから削除|「{n}」をワークショップから削除しますか？|核クラブと einfxchdavi ボールを解除！|{n} をサポート中（7日間）|サポート中：{n}（残り{d}日）|Twitchログイン時のみ反映|誰もサポートしていません。クリエイターコードを入力してください。|クリエイターダッシュボード|閉じる|収益|サポーターの消費額|コード使用回数|サポーター総数|現在有効|入金|逃した扉（❌）は開けられません。|核クラブ|プレゼントする|相手のTwitch名|プレゼントを送る|{n} にプレゼントを送りました！|{d} を {n} に贈りますか？|先にTwitchでログインしてください。|コインが足りません。|{n} からのプレゼント：{d}|観戦のみ|観戦中です|軌跡|Hugoセット解除：ボール、クラブ、ルクセンブルクの軌跡！`,
-            zh: `返回编辑器|目录|大小|小|中|大|可移动|你发布的地图|从创意工坊移除|要从创意工坊移除“{n}”吗？|已解锁核弹球杆和 einfxchdavi 球！|你现在支持 {n}（7天）|你支持：{n}（还剩{d}天）|需登录 Twitch 才计入|你还没有支持任何人。请输入创作者代码。|创作者面板|关闭|收入|支持者消费|代码使用次数|支持者总数|当前活跃|入账|错过的格子（❌）无法再领取。|核弹球杆|赠送礼物|收礼人的 Twitch 名称|发送礼物|礼物已发送给 {n}！|要把 {d} 送给 {n} 吗？|请先用 Twitch 登录。|金币不足。|来自 {n} 的礼物：{d}|仅观战|你现在正在观战|拖尾|已解锁 Hugo 套装：球、球杆和卢森堡拖尾！`,
-            ko: `에디터로 돌아가기|카탈로그|크기|작게|보통|크게|움직임|내가 게시한 맵|창작마당에서 삭제|“{n}”을(를) 창작마당에서 삭제할까요?|핵 클럽과 einfxchdavi 공 잠금 해제!|이제 {n}을(를) 후원합니다 (7일)|후원 중: {n} ({d}일 남음)|Twitch 로그인 시에만 반영|아직 후원하는 사람이 없습니다. 크리에이터 코드를 입력하세요.|크리에이터 대시보드|닫기|수익|후원자의 지출|코드 사용 횟수|총 후원자|현재 활성|입금|놓친 칸(❌)은 사라집니다.|핵 클럽|선물하기|받는 사람의 Twitch 이름|선물 보내기|{n}에게 선물을 보냈습니다!|{d}을(를) {n}에게 선물할까요?|먼저 Twitch로 로그인하세요.|코인이 부족합니다.|{n}의 선물: {d}|관전만 하기|이제 관전 중입니다|궤적|Hugo 세트 해제: 공, 클럽, 룩셈부르크 궤적!`,
+            de: `Zurück zum Editor|Katalog|Größe|Klein|Mittel|Groß|Beweglich|Von dir veröffentlichte Maps|Aus Workshop entfernen|„{n}“ aus dem Workshop entfernen?|Atomschläger + einfxchdavi-Ball freigeschaltet!|Du unterstützt jetzt {n} (7 Tage)|Du unterstützt: {n} (noch {d} Tage)|zählt erst mit Twitch-Login|Du unterstützt gerade niemanden. Trag einen Creator-Code ein.|Creator-Dashboard|Schließen|Einnahmen|Ausgaben deiner Unterstützer|Code-Nutzungen|Unterstützer gesamt|Gerade aktiv|Gutschrift|Verpasste Türchen (❌) sind weg.|Atomschläger|Verschenken|Twitch-Name des Empfängers|Geschenk senden|Geschenk an {n} gesendet!|{d} an {n} verschenken?|Dafür musst du mit Twitch angemeldet sein.|Nicht genug Münzen.|Geschenk von {n}: {d}|Nur zuschauen|Du schaust jetzt zu|Schweife|Hugo-Set freigeschaltet: Ball, Schläger und Luxemburg-Schweif!|Lokal zu zweit|Controller gegen Tastatur|Braucht Controller und Tastatur (nicht am Handy)|Runde {n}/{d}|🎮 Spieler 1|⌨️ Spieler 2|{n} gewinnt!|Unentschieden!|Nochmal|Hauptmenü|A/D zielen · Leertaste halten = Kraft · Q/E Kamera · Z/X Zoom`,
+            en: `Back to editor|Catalog|Size|Small|Medium|Large|Moving|Maps you published|Remove from Workshop|Remove “{n}” from the Workshop?|Nuclear Club + einfxchdavi ball unlocked!|You now support {n} (7 days)|You support: {n} ({d} days left)|only counts with Twitch login|You are not supporting anyone. Enter a creator code.|Creator Dashboard|Close|Earnings|Spent by your supporters|Code uses|Total supporters|Active now|Credit|Missed doors (❌) are gone.|Nuclear Club|Send a gift|Recipient’s Twitch name|Send gift|Gift sent to {n}!|Send {d} to {n}?|You need to log in with Twitch first.|Not enough coins.|Gift from {n}: {d}|Spectate only|You are now spectating|Trails|Hugo set unlocked: ball, club and Luxembourg trail!|Local 2 players|Controller vs keyboard|Needs a controller and a keyboard (not on phones)|Round {n}/{d}|🎮 Player 1|⌨️ Player 2|{n} wins!|Draw!|Again|Main menu|A/D aim · hold Space = power · Q/E camera · Z/X zoom`,
+            ru: `Назад в редактор|Каталог|Размер|Маленький|Средний|Большой|Движется|Ваши опубликованные карты|Удалить из Мастерской|Удалить «{n}» из Мастерской?|Ядерная клюшка и мяч einfxchdavi открыты!|Теперь вы поддерживаете {n} (7 дней)|Вы поддерживаете: {n} (осталось дней: {d})|учитывается только со входом через Twitch|Вы никого не поддерживаете. Введите код автора.|Панель автора|Закрыть|Доход|Траты ваших сторонников|Использования кода|Всего сторонников|Активны сейчас|Зачисление|Пропущенные окошки (❌) пропали.|Ядерная клюшка|Подарить|Ник получателя в Twitch|Отправить подарок|Подарок отправлен: {n}!|Подарить {d} игроку {n}?|Сначала войдите через Twitch.|Недостаточно монет.|Подарок от {n}: {d}|Только смотреть|Вы теперь зритель|Шлейфы|Набор Hugo открыт: мяч, клюшка и шлейф Люксембурга!|Локально на двоих|Геймпад против клавиатуры|Нужны геймпад и клавиатура (не на телефоне)|Раунд {n}/{d}|🎮 Игрок 1|⌨️ Игрок 2|Победа: {n}!|Ничья!|Ещё раз|Главное меню|A/D прицел · держать пробел = сила · Q/E камера · Z/X масштаб`,
+            es: `Volver al editor|Catálogo|Tamaño|Pequeño|Mediano|Grande|Móvil|Tus mapas publicados|Quitar del Workshop|¿Quitar «{n}» del Workshop?|¡Palo nuclear y bola de einfxchdavi desbloqueados!|Ahora apoyas a {n} (7 días)|Apoyas a: {n} (quedan {d} días)|solo cuenta con inicio de sesión de Twitch|No apoyas a nadie. Introduce un código de creador.|Panel de creador|Cerrar|Ingresos|Gasto de tus seguidores|Usos del código|Seguidores en total|Activos ahora|Abono|Las casillas perdidas (❌) ya no están.|Palo nuclear|Regalar|Nombre de Twitch del destinatario|Enviar regalo|¡Regalo enviado a {n}!|¿Regalar {d} a {n}?|Primero inicia sesión con Twitch.|No tienes suficientes monedas.|Regalo de {n}: {d}|Solo mirar|Ahora eres espectador|Estelas|¡Set de Hugo desbloqueado: bola, palo y estela de Luxemburgo!|Local para 2|Mando contra teclado|Necesita mando y teclado (no en móvil)|Ronda {n}/{d}|🎮 Jugador 1|⌨️ Jugador 2|¡Gana {n}!|¡Empate!|Otra vez|Menú principal|A/D apuntar · mantener Espacio = fuerza · Q/E cámara · Z/X zoom`,
+            tr: `Editöre dön|Katalog|Boyut|Küçük|Orta|Büyük|Hareketli|Yayınladığın haritalar|Atölyeden kaldır|“{n}” atölyeden kaldırılsın mı?|Nükleer sopa ve einfxchdavi topu açıldı!|Artık {n} destekliyorsun (7 gün)|Desteklediğin: {n} ({d} gün kaldı)|yalnızca Twitch girişiyle sayılır|Kimseyi desteklemiyorsun. Bir içerik üretici kodu gir.|Üretici paneli|Kapat|Kazanç|Destekçilerinin harcaması|Kod kullanımı|Toplam destekçi|Şu an aktif|Yatırılan|Kaçırılan kapılar (❌) gitti.|Nükleer sopa|Hediye et|Alıcının Twitch adı|Hediyeyi gönder|Hediye {n} adlı kişiye gönderildi!|{d}, {n} adlı kişiye hediye edilsin mi?|Önce Twitch ile giriş yap.|Yeterli paran yok.|{n} adlı kişiden hediye: {d}|Sadece izle|Artık izleyicisin|İzler|Hugo seti açıldı: top, sopa ve Lüksemburg izi!|Yerel 2 kişilik|Kumanda ve klavye|Kumanda ve klavye gerekir (telefonda olmaz)|Tur {n}/{d}|🎮 Oyuncu 1|⌨️ Oyuncu 2|{n} kazandı!|Berabere!|Tekrar|Ana menü|A/D nişan · Boşluk basılı = güç · Q/E kamera · Z/X yakınlaştır`,
+            ar: `العودة إلى المحرر|الفهرس|الحجم|صغير|متوسط|كبير|متحرك|خرائطك المنشورة|إزالة من الورشة|إزالة «{n}» من الورشة؟|تم فتح المضرب النووي وكرة einfxchdavi!|أنت الآن تدعم {n} (7 أيام)|أنت تدعم: {n} (بقي {d} أيام)|يُحتسب فقط بعد تسجيل الدخول عبر Twitch|أنت لا تدعم أحدًا. أدخل رمز صانع محتوى.|لوحة صانع المحتوى|إغلاق|الأرباح|إنفاق داعميك|مرات استخدام الرمز|إجمالي الداعمين|النشطون الآن|رصيد مضاف|الأبواب الفائتة (❌) انتهت.|المضرب النووي|إرسال هدية|اسم المستلم على Twitch|أرسل الهدية|أُرسلت الهدية إلى {n}!|إهداء {d} إلى {n}؟|سجّل الدخول عبر Twitch أولاً.|لا تملك عملات كافية.|هدية من {n}: {d}|المشاهدة فقط|أنت الآن تشاهد|الأثر|تم فتح طقم هوغو: الكرة والمضرب وأثر لوكسمبورغ!|محلي للاعبين|يد تحكم ضد لوحة مفاتيح|يتطلب يد تحكم ولوحة مفاتيح (ليس على الهاتف)|الجولة {n}/{d}|🎮 اللاعب 1|⌨️ اللاعب 2|فاز {n}!|تعادل!|مرة أخرى|القائمة الرئيسية|A/D تصويب · اضغط المسافة = قوة · Q/E الكاميرا · Z/X تكبير`,
+            fr: `Retour à l’éditeur|Catalogue|Taille|Petit|Moyen|Grand|Mobile|Tes cartes publiées|Retirer du Workshop|Retirer « {n} » du Workshop ?|Club nucléaire et balle einfxchdavi débloqués !|Tu soutiens maintenant {n} (7 jours)|Tu soutiens : {n} (encore {d} jours)|compte seulement avec la connexion Twitch|Tu ne soutiens personne. Entre un code créateur.|Tableau de bord créateur|Fermer|Revenus|Dépenses de tes soutiens|Utilisations du code|Soutiens au total|Actifs maintenant|Crédit|Les cases manquées (❌) sont perdues.|Club nucléaire|Offrir|Pseudo Twitch du destinataire|Envoyer le cadeau|Cadeau envoyé à {n} !|Offrir {d} à {n} ?|Connecte-toi d’abord avec Twitch.|Pas assez de pièces.|Cadeau de {n} : {d}|Regarder seulement|Tu es maintenant spectateur|Traînées|Set Hugo débloqué : balle, club et traînée du Luxembourg !|Local à deux|Manette contre clavier|Nécessite une manette et un clavier (pas sur mobile)|Manche {n}/{d}|🎮 Joueur 1|⌨️ Joueur 2|{n} gagne !|Égalité !|Rejouer|Menu principal|A/D viser · maintenir Espace = puissance · Q/E caméra · Z/X zoom`,
+            ja: `エディターに戻る|カタログ|サイズ|小|中|大|動く|公開したマップ|ワークショップから削除|「{n}」をワークショップから削除しますか？|核クラブと einfxchdavi ボールを解除！|{n} をサポート中（7日間）|サポート中：{n}（残り{d}日）|Twitchログイン時のみ反映|誰もサポートしていません。クリエイターコードを入力してください。|クリエイターダッシュボード|閉じる|収益|サポーターの消費額|コード使用回数|サポーター総数|現在有効|入金|逃した扉（❌）は開けられません。|核クラブ|プレゼントする|相手のTwitch名|プレゼントを送る|{n} にプレゼントを送りました！|{d} を {n} に贈りますか？|先にTwitchでログインしてください。|コインが足りません。|{n} からのプレゼント：{d}|観戦のみ|観戦中です|軌跡|Hugoセット解除：ボール、クラブ、ルクセンブルクの軌跡！|ローカル2人|コントローラー対キーボード|コントローラーとキーボードが必要です（スマホ不可）|ラウンド {n}/{d}|🎮 プレイヤー1|⌨️ プレイヤー2|{n} の勝ち！|引き分け！|もう一度|メインメニュー|A/D 狙う・スペース長押し＝パワー・Q/E カメラ・Z/X ズーム`,
+            zh: `返回编辑器|目录|大小|小|中|大|可移动|你发布的地图|从创意工坊移除|要从创意工坊移除“{n}”吗？|已解锁核弹球杆和 einfxchdavi 球！|你现在支持 {n}（7天）|你支持：{n}（还剩{d}天）|需登录 Twitch 才计入|你还没有支持任何人。请输入创作者代码。|创作者面板|关闭|收入|支持者消费|代码使用次数|支持者总数|当前活跃|入账|错过的格子（❌）无法再领取。|核弹球杆|赠送礼物|收礼人的 Twitch 名称|发送礼物|礼物已发送给 {n}！|要把 {d} 送给 {n} 吗？|请先用 Twitch 登录。|金币不足。|来自 {n} 的礼物：{d}|仅观战|你现在正在观战|拖尾|已解锁 Hugo 套装：球、球杆和卢森堡拖尾！|本地双人|手柄对键盘|需要手柄和键盘（手机不可用）|第 {n}/{d} 轮|🎮 玩家 1|⌨️ 玩家 2|{n} 获胜！|平局！|再来一次|主菜单|A/D 瞄准 · 按住空格 = 力度 · Q/E 镜头 · Z/X 缩放`,
+            ko: `에디터로 돌아가기|카탈로그|크기|작게|보통|크게|움직임|내가 게시한 맵|창작마당에서 삭제|“{n}”을(를) 창작마당에서 삭제할까요?|핵 클럽과 einfxchdavi 공 잠금 해제!|이제 {n}을(를) 후원합니다 (7일)|후원 중: {n} ({d}일 남음)|Twitch 로그인 시에만 반영|아직 후원하는 사람이 없습니다. 크리에이터 코드를 입력하세요.|크리에이터 대시보드|닫기|수익|후원자의 지출|코드 사용 횟수|총 후원자|현재 활성|입금|놓친 칸(❌)은 사라집니다.|핵 클럽|선물하기|받는 사람의 Twitch 이름|선물 보내기|{n}에게 선물을 보냈습니다!|{d}을(를) {n}에게 선물할까요?|먼저 Twitch로 로그인하세요.|코인이 부족합니다.|{n}의 선물: {d}|관전만 하기|이제 관전 중입니다|궤적|Hugo 세트 해제: 공, 클럽, 룩셈부르크 궤적!|로컬 2인|컨트롤러 vs 키보드|컨트롤러와 키보드가 필요합니다 (휴대폰 불가)|{n}/{d} 라운드|🎮 플레이어 1|⌨️ 플레이어 2|{n} 승리!|무승부!|다시|메인 메뉴|A/D 조준 · 스페이스 길게 = 파워 · Q/E 카메라 · Z/X 줌`,
         };
         function X(k, n, d) { const t = (X_TEXT[savePath.language] || X_TEXT.en).split('|')[X_KEYS.indexOf(k)]; return t.replace('{n}', n).replace('{d}', d); }
         function cgApplyX() { document.querySelectorAll('[data-x]').forEach(e => e.textContent = (e.dataset.icon || '') + X(e.dataset.x)); cgShowCreator(); }
@@ -9993,7 +9994,9 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
                 const active = Math.hypot(lx, ly) > 0.35 || Math.hypot(rx, ry) > 0.35 || rt > 0.3 || Object.keys(BI).some(k => down[k]);
                 if (active) setLast('pad');
                 if (lastInput !== 'pad') { if (!inGame()) return; }
-                if (inGame()) { setFocus(null); held = { dir: null, t: 0, rep: 0 }; if (lastInput === 'pad') gameInput(down, pressed, lx, ly, rx, ry, rt, dt); else hidePreview(); }
+                window.cgGameInput = gameInput;
+                const lmp = window.cgLocalTurn ? window.cgLocalTurn() : null;
+                if (inGame()) { setFocus(null); held = { dir: null, t: 0, rep: 0 }; if (lmp ? lmp === 'pad' : lastInput === 'pad') gameInput(down, pressed, lx, ly, rx, ry, rt, dt); else if (!lmp) hidePreview(); }
                 else { hidePreview(); if (lastInput === 'pad') menuInput(down, pressed, lx, ly, dt); }
             }
             requestAnimationFrame(frame);
@@ -10528,6 +10531,77 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
             wrap('achievement', () => cgHaptic([20, 40, 20, 40, 70], 360, .5, .5));
             // Tippen auf Buttons und Shop-Karten
             document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.btn, .shop-item, .level-btn')) cgHaptic(6, 20, .15, 0); }, { passive: true });
+        })();
+    </script>
+    <script>
+        // ===== Lokaler Mehrspieler: Controller (Spieler 1) gegen Tastatur (Spieler 2), abwechselnd am selben Gerät =====
+        (function () {
+            const ROUNDS = 3;
+            let lm = null, kbSeen = false; const keys = new Set(), edge = {};
+            const active = () => !!(lm && spSession && spSession.mode === 'local');
+            window.cgLocalTurn = () => active() ? (lm.turn === 0 ? 'pad' : 'kb') : null;
+            window.addEventListener('keydown', e => { if (e.isTrusted && e.code && e.key && e.key !== 'Unidentified') kbSeen = true; });
+            const padOn = () => [...(navigator.getGamepads ? navigator.getGamepads() : [])].some(g => g && g.connected);
+            const fine = () => matchMedia('(any-pointer: fine)').matches;
+            const ready = () => padOn() && kbSeen && fine();
+            setInterval(() => {
+                const b = document.getElementById('btn-local-mp'); if (!b) return;
+                const ok = ready(); b.disabled = !ok; b.style.opacity = ok ? '' : '.55';
+                const sub = document.getElementById('lm-sub'); if (sub) sub.textContent = X(ok ? 'lmsub' : 'lmneed');
+            }, 800);
+            const pill = document.createElement('div');
+            pill.style.cssText = 'position:fixed;top:calc(94px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:700;display:none;padding:6px 14px;border-radius:12px;background:rgba(20,14,10,.85);border:1px solid rgba(255,204,128,.4);color:#ffe0b2;font:700 .8rem Poppins,sans-serif;text-align:center;pointer-events:none';
+            document.body.appendChild(pill);
+            const box = document.createElement('div');
+            box.style.cssText = 'position:fixed;inset:0;z-index:960;display:none;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:rgba(20,12,8,.92);color:#fbe9e7;text-align:center;padding:20px;font-family:Poppins,sans-serif';
+            document.body.appendChild(box);
+            const name = i => X(i ? 'lmp2' : 'lmp1');
+            function refresh() {
+                if (!active()) { pill.style.display = 'none'; return; }
+                pill.style.display = 'block';
+                pill.textContent = X('lmround', lm.round + 1, ROUNDS) + ' · ' + name(lm.turn) + ' · ' + lm.scores.map((t, i) => (i ? '⌨️ ' : '🎮 ') + t).join(' : ');
+            }
+            function load() { spSession.current = lm.levels[lm.round]; initLevel(lm.levels[lm.round]); refresh(); showToast(name(lm.turn) + (lm.turn ? ' – ' + X('lmkeys') : '')); }
+            window.startLocalMP = function () {
+                if (!ready()) return showToast(X('lmneed'));
+                AudioEngine.init(); MusicEngine.init();
+                lm = { round: 0, turn: 0, scores: [0, 0], levels: Array.from({ length: ROUNDS }, () => cgRandomLevel()) };
+                spSession = { mode: 'local', queue: [], pos: 0, current: null };
+                box.style.display = 'none'; load();
+            };
+            const origDone = window.cgSessionLevelDone;
+            window.cgSessionLevelDone = function () {
+                if (!active()) return origDone.apply(this, arguments);
+                AudioEngine.success(); lm.scores[lm.turn] += strokes;
+                if (lm.turn === 0) { lm.turn = 1; load(); return; }
+                lm.turn = 0; lm.round++;
+                if (lm.round < ROUNDS) { load(); return; }
+                const [a, b] = lm.scores, win = a === b ? X('lmdraw') : X('lmwin', a < b ? name(0) : name(1));
+                const el = (t, x, c) => { const e = document.createElement(t); e.textContent = x; if (c) e.className = c; return e; };
+                const again = el('button', '🔁 ' + X('lmagain'), 'btn btn-green'), home = el('button', '🏠 ' + X('lmmenu'), 'btn btn-red');
+                again.onclick = () => startLocalMP();
+                home.onclick = () => { box.style.display = 'none'; spSession = null; lm = null; refresh(); endGameAndReturnToMain(); showMenu('main'); };
+                box.replaceChildren(el('h1', '🏆 ' + win), el('h2', '🎮 ' + a + '  :  ' + b + ' ⌨️'), again, home);
+                box.style.display = 'flex'; AudioEngine.achievement && AudioEngine.achievement();
+            };
+            // Tastatur für Spieler 2: füttert dieselbe Steuerung wie ein Controller
+            const MAP = { left: ['a', 'arrowleft'], right: ['d', 'arrowright'], a: [' '], lb: ['x'], rb: ['z'] };
+            addEventListener('keydown', e => { const k = e.key.toLowerCase(); keys.add(k); if (active() && lm.turn === 1 && (k === ' ' || k.startsWith('arrow'))) e.preventDefault(); });
+            addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+            addEventListener('blur', () => keys.clear());
+            let t0 = performance.now();
+            (function loop(now) {
+                requestAnimationFrame(loop);
+                const dt = Math.min(.1, (now - t0) / 1000); t0 = now;
+                if (!active() || lm.turn !== 1 || !window.cgGameInput || gameState !== 'playing') return;
+                const h = k => MAP[k].some(x => keys.has(x)), down = { up: false, down: false };
+                for (const k in MAP) down[k] = h(k);
+                const pressed = { y: keys.has('v') && !edge.v, x: keys.has('c') && !edge.c };
+                edge.v = keys.has('v'); edge.c = keys.has('c');
+                const rx = (keys.has('e') ? 1 : 0) - (keys.has('q') ? 1 : 0), ry = (keys.has('f') ? 1 : 0) - (keys.has('r') ? 1 : 0);
+                try { cgGameInput(down, pressed, 0, 0, rx, ry, 0, dt * 2); } catch (e) {}
+            })(t0);
+            setInterval(refresh, 1000);
         })();
     </script>
 </body>
