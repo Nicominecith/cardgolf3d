@@ -10765,8 +10765,8 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
         const st = document.createElement('style');
         st.textContent = `
         #cg-pv-live{display:flex;flex-direction:column;align-items:center;margin:2px 0 6px}
-        #cg-pv-cv{width:min(190px,44vw);height:min(190px,44vw);border-radius:50%;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.16),rgba(255,255,255,.03) 70%);box-shadow:0 0 0 1px rgba(255,255,255,.15) inset,0 8px 30px rgba(0,0,0,.35)}
-        #cg-pv-name{margin-top:6px;font-weight:700;color:#ffe0b2;min-height:1.3em;text-align:center}
+        #cg-pv-cv{width:min(128px,32vw);height:min(128px,32vw);border-radius:50%;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.16),rgba(255,255,255,.03) 70%);box-shadow:0 0 0 1px rgba(255,255,255,.15) inset,0 8px 30px rgba(0,0,0,.35)}
+        #menu-shop{overflow-y:auto}#menu-shop>*{flex-shrink:0}#menu-shop .shop-grid{max-height:44vh!important;min-height:150px}#cg-pv-live{margin:0 0 2px}#cg-pv-name{margin-top:4px;font-size:.95rem;font-weight:700;color:#ffe0b2;min-height:1.3em;text-align:center}
         .shop-item .pv-img{display:block;width:64px;height:64px;margin:0 auto 4px;object-fit:contain;pointer-events:none}
         .shop-item.locked-item .pv-img{filter:grayscale(.7) brightness(.6)}
         .cg-av{width:34px;height:34px;border-radius:50%;object-fit:cover;background:rgba(255,255,255,.12);box-shadow:0 0 0 2px rgba(255,255,255,.35);flex:none}
@@ -10854,7 +10854,7 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
             else if (type === 'club') { const c = buildClub(id), w = new THREE.Group(); c.rotation.z = .75; w.add(c); g.add(w); }
             else { L.ball = ballModel(descOf(savePath.currentSkin || 'white')); g.add(L.ball); }
             L.sc.add(g); L.pivot = g;
-            if (type === 'trail') { L.cam.position.set(0, 1.2, 7.5); L.cam.lookAt(0, 0, 0); }
+            if (type === 'trail') { L.cam.position.set(0, .8, 9.5); L.cam.lookAt(0, 0, 0); }
             else { g.updateMatrixWorld(true); const hold = new THREE.Group(); const m = g.children[0]; cgFrame(m, L.cam); }
             let nm = '';
             if (type === 'ball') { const s = ballSkins.find(x => x.id === id); nm = s ? ((s.names && (s.names[lang()] || s.names.en)) || id) : id; }
@@ -10868,7 +10868,7 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
             const dt = Math.min(.05, (now - (lastT || now)) / 1000); lastT = now; tt += dt;
             if (live.type === 'trail') {
                 const def = trailDef(live.id), a = tt * 1.6;
-                L.ball.position.set(Math.cos(a) * 2.2, Math.sin(a * 2) * .5, Math.sin(a) * .8); L.ball.rotation.y += dt * 3;
+                L.ball.position.set(Math.cos(a) * 1.4, Math.sin(a * 2) * .4, Math.sin(a) * .5); L.ball.rotation.y += dt * 3;
                 if (def && Math.random() < .9) for (let q = 0; q < Math.max(1, Math.round(def.rate)); q++) {
                     const sp = trailSprite(def, 0, tt * 10 + q, L.ball.position.clone().add(new THREE.Vector3((Math.random() - .5) * .3, (Math.random() - .5) * .3, (Math.random() - .5) * .3)));
                     sp.userData = { age: 0, life: def.life * (.8 + Math.random() * .4), def, n: Math.floor(tt * 100) + q, hue: tt, rnd: Math.random() }; L.pivot.add(sp); parts.push(sp);
