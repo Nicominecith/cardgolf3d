@@ -1327,6 +1327,7 @@
             <button class="btn" id="btn-play" style="width: 250px; position: relative; z-index: 220; transition: all 0.5s cubic-bezier(0.77,0,0.175,1);" onclick="togglePlaySubMenu()">▶ Spielen</button>
 
             <div id="main-menu-rest" style="display: flex; flex-direction: column; align-items: center; position:relative; z-index:215; transition: opacity 0.4s ease;">
+                <button class="btn" id="btn-friends-nav" style="width: 250px;" onclick="showMenu('friends')"><img id="cg-chip-av" class="cg-av" alt=""><span class="cg-chip-t"><b id="cg-chip-name">Spieler</b><small id="cg-chip-sub">👥 Freunde</small></span><i id="cg-chip-badge" class="cg-badge" style="display:none"></i></button>
                 <button class="btn" id="btn-shop-nav" style="width: 250px;" onclick="showMenu('shop')">Shop (Skins)</button>
                 <button class="btn" id="btn-workshop-nav" style="width: 250px; background: linear-gradient(145deg,#ffcc80,#ffa726); color: #3e2723;" onclick="showMenu('workshop')">🛠️ <span data-lb="wsTitle">Workshop</span></button>
                 <button class="btn" id="btn-achievements-nav" style="width: 250px; background: linear-gradient(145deg,#ffe082,#ffd54f); color: #3e2723;" onclick="showMenu('achievements')">🏅 <span id="t-achievements-nav">Achievements</span></button>
@@ -1513,6 +1514,7 @@
                 <button class="btn" id="btn-shop-clubs" onclick="showShopTab('clubs')">Schläger</button>
                 <button class="btn" id="btn-shop-trails" onclick="showShopTab('trails')" data-x="trl" data-icon="✨ ">✨ Schweife</button>
             </div>
+            <div id="cg-pv-live"><canvas id="cg-pv-cv" width="300" height="300"></canvas><div id="cg-pv-name"></div></div>
             <p style="margin-bottom: 30px;"><span id="t-balance-label">Guthaben: </span><span id="shopCoins" style="color: #f1c40f;">0</span> Coins</p>
             <div id="shop-message" class="shop-msg"></div>
             <div class="shop-grid" id="shop-skins" style="flex-wrap: wrap; justify-content: center; max-height: 50vh; overflow-y: auto;"></div>
@@ -1525,6 +1527,8 @@
             </div>
             <button class="btn btn-red" id="btn-shop-back" onclick="showMenu('main')">Zurück</button>
         </div>
+
+        <div id="menu-friends" class="menu-screen" style="justify-content:flex-start;padding-top:calc(24px + var(--safe-t));padding-bottom:calc(24px + var(--safe-b));overflow-y:auto;"></div>
 
         <div id="menu-settings" class="menu-screen" style="pointer-events: auto;">
             <h2 id="t-settings-title" style="margin-bottom: 20px; color: #fbe9e7; letter-spacing: 3px;">⚙️ Einstellungen</h2>
@@ -4549,11 +4553,10 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
             else { AudioEngine.error(); showToast(T('notEnoughCoins')); }
             saveProgress(); updateShopUI(); updateUI();
         }
-        function createClub() {
-            if(clubGroup) scene.remove(clubGroup);
-            clubGroup = new THREE.Group();
+        function buildClub(cid) {
+            const clubGroup = new THREE.Group();
             
-            if (savePath.currentClub === 'uchiha') {
+            if (cid === 'uchiha') {
                 const uGroup = new THREE.Group();
                 const metalMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.15, metalness: 0.95, map: carbonTexture() });
                 const redMat = new THREE.MeshStandardMaterial({ color: 0xcc0000, roughness: 0.3, metalness: 0.7, emissive: 0x330000 });
@@ -4610,9 +4613,9 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
                 uGroup.add(headG);
                 uGroup.position.y = 2.3; // Match game offset
                 clubGroup.add(uGroup);
-            } else if (savePath.currentClub === 'hugo_club') {
+            } else if (cid === 'hugo_club') {
                 clubGroup.add(cgHugoClub());
-            } else if (savePath.currentClub === 'nuclear') {
+            } else if (cid === 'nuclear') {
                 const nGroup = new THREE.Group();
                 const std = (color, emissive) => new THREE.MeshStandardMaterial({ color, emissive: emissive || 0x000000, roughness: 0.35, metalness: 0.7 });
                 const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; nGroup.add(m); return m; };
@@ -4627,7 +4630,7 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
                 [0.02, 0.34].forEach(x => add(new THREE.TorusGeometry(0.23, 0.03, 8, 24), std(0x76ff03, 0x55cc00), x, -2.2, 0).rotation.y = Math.PI / 2);
                 nGroup.position.y = 2.3;
                 clubGroup.add(nGroup);
-            } else if (savePath.currentClub === 'pixel_iron') {
+            } else if (cid === 'pixel_iron') {
                 const pGroup = new THREE.Group();
                 const C = {
                     shaft:    0xc8a850,
@@ -4727,8 +4730,8 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
                 pGroup.position.y = 0.84;
                 clubGroup.add(pGroup);
             } else {
-                const _wsClub = clubSkins.find(c => c.id === savePath.currentClub && c.workshop);
-                let clubColor = _wsClub ? _wsClub.color : (savePath.currentClub === 'iron' ? 0x95a5a6 : (savePath.currentClub === 'golden' ? 0xf1c40f : 0x7e5c42));
+                const _wsClub = clubSkins.find(c => c.id === cid && c.workshop);
+                let clubColor = _wsClub ? _wsClub.color : (cid === 'iron' ? 0x95a5a6 : (cid === 'golden' ? 0xf1c40f : 0x7e5c42));
                 
                 const shaftGeo = new THREE.CylinderGeometry(0.1, 0.1, 6);
                 const shaftMat = new THREE.MeshStandardMaterial({ color: (_wsClub && _wsClub.shaft !== undefined) ? _wsClub.shaft : 0xcccccc });
@@ -4743,10 +4746,13 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
                 clubGroup.add(head);
             }
 
+            return clubGroup;
+        }
+        function createClub() {
+            if(clubGroup) scene.remove(clubGroup);
+            clubGroup = buildClub(savePath.currentClub);
             clubGroup.visible = false;
-            clubGroup.traverse(child => {
-                child.frustumCulled = false;
-            });
+            clubGroup.traverse(child => { child.frustumCulled = false; });
             scene.add(clubGroup);
         }
 
@@ -4764,7 +4770,7 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
             ballSkins.filter(sk => !sk.ephemeral && (!sk.secret || savePath.purchasedSkins.includes(sk.id)) && (!window.cgXmasSkinVisible || cgXmasSkinVisible(sk))).forEach(skin => {
                 const item = document.createElement('div');
                 const owned = savePath.purchasedSkins.includes(skin.id);
-                const locked = skin.storyLocked && !owned;
+                item.dataset.pv = 'ball:' + skin.id; const locked = skin.storyLocked && !owned;
                 item.className = 'shop-item' + (savePath.currentSkin === skin.id ? ' selected' : '') + (locked ? ' locked-item' : '');
                 const displayName = (skin.names && skin.names[lang]) ? skin.names[lang] : (skin.names ? skin.names['en'] : skin.id);
                 let priceLine;
@@ -4784,7 +4790,7 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
             const ownT = savePath.purchasedTrails || [];
             [{ id: '', price: 0, icon: '🚫' }, ...TRAILS.filter(t => !t.secret || ownT.includes(t.id))].forEach(t => {
                 const item = document.createElement('div');
-                item.className = 'shop-item' + ((savePath.currentTrail || '') === t.id ? ' selected' : '');
+                item.className = 'shop-item' + ((savePath.currentTrail || '') === t.id ? ' selected' : ''); item.dataset.pv = 'trail:' + t.id;
                 const name = t.id ? trailName(t) : '–';
                 item.innerHTML = `<div style="font-size:2rem">${t.icon || '🚫'}</div><p>${name}</p><small>${!t.id ? '' : ownT.includes(t.id) ? boughtLabel : t.price + ' Coins'}</small>`;
                 item.onclick = () => buyTrail(t.id, t.price);
@@ -4794,7 +4800,7 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
             clubGrid.innerHTML = '';
             clubSkins.filter(c => (!c.secret || savePath.purchasedClubs.includes(c.id)) && (!window.cgXmasSkinVisible || cgXmasSkinVisible(c))).forEach(club => {
                 const item = document.createElement('div');
-                item.className = 'shop-item' + (savePath.currentClub === club.id ? ' selected' : '');
+                item.className = 'shop-item' + (savePath.currentClub === club.id ? ' selected' : ''); item.dataset.pv = 'club:' + club.id;
                 const displayName = (club.names && club.names[lang]) ? club.names[lang] : (club.names ? club.names['en'] : club.id);
                 item.innerHTML = `
                     <p>${displayName}</p>
@@ -4803,6 +4809,7 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
                 item.onclick = () => buyClub(club.id, club.price);
                 clubGrid.appendChild(item);
             });
+            if (window.cgShopPV) cgShopPV();
         }
 
         function buyClub(id, price) {
@@ -10739,6 +10746,243 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
                 strokes++; updateUI(); try { hidePauseOverlay(); } catch (e) {} AudioEngine.notify();
             };
         })();
+    </script>
+    <script>
+    // ===== Freunde + Profil + 3D-Shop-Vorschau (v23) =====
+    (function () {
+        'use strict';
+        const $ = id => document.getElementById(id);
+        const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const API = /^https?:/.test(location.protocol) ? '/.netlify/functions/friends' : 'https://cardgolf.netlify.app/.netlify/functions/friends';
+        const TX = {
+            de: { title: '👥 Freunde', friends: 'Freunde', reqs: 'Anfragen', add: 'Hinzufügen', ph: 'Twitch-Name des Freundes', none: 'Noch keine Freunde. Füge oben jemanden per Twitch-Namen hinzu.', noreq: 'Keine offenen Anfragen.', online: 'Online', inRoom: 'Im Raum', join: 'Beitreten', last: 'Zuletzt online', ago: 'vor', m: 'Min.', h: 'Std.', d: 'Tg.', never: 'Offline', sent: 'Anfrage gesendet', sentTo: 'Anfrage gesendet an', nowFr: 'Ihr seid jetzt Freunde!', notfound: 'Spieler nicht gefunden – er muss einmal mit Twitch im Spiel eingeloggt gewesen sein.', self: 'Das bist du selbst 😄', already: 'Ihr seid schon Freunde.', limit: 'Limit erreicht.', net: 'Keine Verbindung zum Server.', login: 'Für Freunde brauchst du den Twitch-Login.', connect: '📺 Twitch verbinden', showRoom: 'Meinen Raum für Freunde sichtbar machen', back: 'Zurück', newReq: '👥 Neue Freundschaftsanfrage!', incoming: 'Eingehend', outgoing: 'Gesendet', remove: 'Freund entfernen?', busy: 'Du bist schon in einem Raum.', you: 'Du', refresh: '↻' },
+            en: { title: '👥 Friends', friends: 'Friends', reqs: 'Requests', add: 'Add', ph: "Friend's Twitch name", none: 'No friends yet. Add someone by Twitch name above.', noreq: 'No open requests.', online: 'Online', inRoom: 'In room', join: 'Join', last: 'Last online', ago: '', m: 'min ago', h: 'h ago', d: 'd ago', never: 'Offline', sent: 'Request sent', sentTo: 'Request sent to', nowFr: 'You are now friends!', notfound: 'Player not found – they must have logged in with Twitch in the game once.', self: "That's you 😄", already: 'Already friends.', limit: 'Limit reached.', net: 'No connection to server.', login: 'You need the Twitch login for friends.', connect: '📺 Connect Twitch', showRoom: 'Show my room to friends', back: 'Back', newReq: '👥 New friend request!', incoming: 'Incoming', outgoing: 'Sent', remove: 'Remove friend?', busy: "You're already in a room.", you: 'You', refresh: '↻' }
+        };
+        const tx = k => { const l = (typeof savePath !== 'undefined' && savePath.language === 'de') ? 'de' : 'en'; return TX[l][k] || TX.en[k] || k; };
+        const lang = () => (typeof savePath !== 'undefined' && savePath.language) || 'en';
+
+        // ---------- CSS ----------
+        const st = document.createElement('style');
+        st.textContent = `
+        #cg-pv-live{display:flex;flex-direction:column;align-items:center;margin:2px 0 6px}
+        #cg-pv-cv{width:min(190px,44vw);height:min(190px,44vw);border-radius:50%;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.16),rgba(255,255,255,.03) 70%);box-shadow:0 0 0 1px rgba(255,255,255,.15) inset,0 8px 30px rgba(0,0,0,.35)}
+        #cg-pv-name{margin-top:6px;font-weight:700;color:#ffe0b2;min-height:1.3em;text-align:center}
+        .shop-item .pv-img{display:block;width:64px;height:64px;margin:0 auto 4px;object-fit:contain;pointer-events:none}
+        .shop-item.locked-item .pv-img{filter:grayscale(.7) brightness(.6)}
+        .cg-av{width:34px;height:34px;border-radius:50%;object-fit:cover;background:rgba(255,255,255,.12);box-shadow:0 0 0 2px rgba(255,255,255,.35);flex:none}
+        #btn-friends-nav{display:flex!important;align-items:center;justify-content:center;gap:10px;position:relative;text-align:left}
+        .cg-chip-t{display:flex;flex-direction:column;line-height:1.15;min-width:0}.cg-chip-t b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}.cg-chip-t small{opacity:.75;font-size:.72rem;letter-spacing:.5px}
+        .cg-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#e53935;color:#fff;font-style:normal;font-size:.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px}
+        .fr-wrap{width:min(520px,94vw);display:flex;flex-direction:column;gap:10px}
+        .fr-card,.fr-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px)}
+        .fr-card .cg-av,.fr-row .cg-av{width:52px;height:52px}
+        .fr-info{flex:1;min-width:0;display:flex;flex-direction:column}.fr-info b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fr-info small{opacity:.75}
+        .fr-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#78909c;margin-right:6px}.fr-dot.on{background:#66bb6a;box-shadow:0 0 8px #66bb6a}
+        .fr-act{display:flex;gap:6px;flex:none}.fr-act .btn{margin:0;padding:8px 12px;font-size:.85rem;min-height:38px;width:auto}
+        .fr-add{display:flex;gap:8px}.fr-add input{flex:1;min-width:0;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.2);color:#fff;padding:10px 14px;border-radius:14px;outline:none;font-size:1rem}.fr-add .btn{margin:0;width:auto}
+        .fr-tabs{display:flex;gap:8px}.fr-tabs .btn{flex:1;margin:0;position:relative}.fr-tabs .btn.on{filter:brightness(1.25);box-shadow:0 0 0 2px #ffb300 inset}
+        .fr-opt{display:flex;align-items:center;gap:8px;font-size:.85rem;opacity:.85}.fr-h{font-size:.8rem;opacity:.6;letter-spacing:1px;text-transform:uppercase;margin-top:4px}.fr-empty{text-align:center;opacity:.7;padding:14px}`;
+        document.head.appendChild(st);
+
+        // ---------- 3D-Vorschau ----------
+        const BR = 0.6, cache = new Map();
+        const disp = o => o.traverse(n => { if (n.geometry) n.geometry.dispose(); if (n.material) (Array.isArray(n.material) ? n.material : [n.material]).forEach(m => m.dispose()); });
+        let R = null;
+        function rend() { if (R !== null) return R; try { const cv = document.createElement('canvas'); R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(160, 160, false); } catch (e) { R = false; } return R; }
+        const descOf = id => { const s = id === 'white' ? { id: 'white', color: 0xeae0d5 } : (ballSkins.find(x => x.id === id) || { id: 'white', color: 0xeae0d5 }); return { id: s.id, color: s.color, glow: !!s.glow, metal: !!s.metal }; };
+        function ballModel(d) {
+            const col = d.color != null ? d.color : 0xffffff;
+            const m = new THREE.MeshStandardMaterial({ color: col, emissive: d.glow ? col : 0, emissiveIntensity: d.glow ? .8 : .2, roughness: d.metal ? .2 : .9, metalness: d.metal ? .8 : .3 });
+            if (d.id === 'hugo') { const t = cgHugoBall(); m.color.set(0xffffff); m.map = t.map; m.bumpMap = t.bump; m.bumpScale = .12; }
+            if (d.id === 'davi') { m.color.set(0xffffff); m.map = daviTexture(); }
+            return new THREE.Mesh(new THREE.SphereGeometry(BR, 40, 28), m);
+        }
+        const trailDef = id => TRAILS.find(t => t.id === id);
+        function trailSprite(def, k, i, pos) {
+            const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: trailTexture(def.shape), transparent: true, depthWrite: false }));
+            trailColor({ def, hue: i * .15, n: i, rnd: (i * .37) % 1 }, k, sp.material.color);
+            sp.material.opacity = Math.min(1, (1 - k) * 1.6) * .95;
+            sp.scale.setScalar(def.size * (def.grow ? .4 + k * 1.1 : 1 - k * .45) * 1.5);
+            sp.position.copy(pos); return sp;
+        }
+        function modelFor(type, desc, sc) { // liefert {root, frame}
+            if (type === 'ball') return { root: ballModel(desc) };
+            if (type === 'club') { const g = new THREE.Group(), c = buildClub(desc || 'wood'); c.rotation.z = .75; g.add(c); return { root: g }; }
+            const g = new THREE.Group(), def = trailDef(desc);
+            const b = ballModel(descOf(savePath.currentSkin || 'white')); b.position.set(1.7, -.35, 0); g.add(b);
+            if (def) for (let i = 0; i < 16; i++) { const k = i / 16, x = 1.7 - k * 3.6; g.add(trailSprite(def, k * .95, i, new THREE.Vector3(x, -.35 + Math.sin(k * 5) * .35 + def.rise * k * .5, 0))); }
+            return { root: g };
+        }
+        const keyOf = (t, d) => t + ':' + (t === 'ball' ? JSON.stringify(d) : d) + (t === 'trail' ? ':' + (savePath.currentSkin || '') : '');
+        function thumb(type, desc, key) {
+            if (cache.has(key)) return cache.get(key);
+            const r = rend(); if (!r) return null;
+            const sc = cgSetupScene(r), cam = new THREE.PerspectiveCamera(32, 1, .1, 60), m = modelFor(type, desc);
+            sc.add(m.root); cgFrame(m.root, cam); r.render(sc, cam);
+            const u = r.domElement.toDataURL('image/png'); disp(m.root); cache.set(key, u); return u;
+        }
+        const queue = []; let pumping = false;
+        function pvSet(img, type, desc) {
+            const k = keyOf(type, desc);
+            if (cache.has(k)) { img.src = cache.get(k); return; }
+            queue.push({ img, type, desc, k });
+            if (pumping) return; pumping = true;
+            const step = () => { let n = 0; while (queue.length && n < 4) { const j = queue.shift(); try { const u = thumb(j.type, j.desc, j.k); if (u) j.img.src = u; } catch (e) { } n++; } if (queue.length) setTimeout(step, 16); else pumping = false; };
+            setTimeout(step, 0);
+        }
+        window.cgShopPV = function () {
+            document.querySelectorAll('.shop-item[data-pv]').forEach(it => {
+                const i = it.dataset.pv.indexOf(':'), t = it.dataset.pv.slice(0, i), id = it.dataset.pv.slice(i + 1);
+                if (t === 'trail' && !id) return;
+                const img = new Image(); img.className = 'pv-img'; img.alt = ''; img.draggable = false;
+                const first = it.firstElementChild; img.onload = () => { if (first) first.style.display = 'none'; };
+                it.insertBefore(img, first); pvSet(img, t, t === 'ball' ? descOf(id) : id);
+            });
+        };
+        // Live-Ansicht (dreht sich; Schweif animiert)
+        let L = null, live = { type: 'ball', id: 'white' }, tab = 'skins', parts = [], tt = 0, lastT = 0;
+        function liveInit() {
+            if (L !== null) return L; const cv = $('cg-pv-cv'); if (!cv) return (L = false);
+            try { const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.setSize(300, 300, false); L = { r, sc: null, cam: new THREE.PerspectiveCamera(32, 1, .1, 60), pivot: null, ball: null }; } catch (e) { L = false; } return L;
+        }
+        function setLive(type, id) {
+            if (!liveInit()) return; live = { type, id };
+            if (L.pivot) { L.sc.remove(L.pivot); disp(L.pivot); parts.forEach(p => disp(p)); parts = []; }
+            L.sc = L.sc || cgSetupScene(L.r);
+            const g = new THREE.Group(); L.ball = null;
+            if (type === 'ball') g.add(ballModel(descOf(id)));
+            else if (type === 'club') { const c = buildClub(id), w = new THREE.Group(); c.rotation.z = .75; w.add(c); g.add(w); }
+            else { L.ball = ballModel(descOf(savePath.currentSkin || 'white')); g.add(L.ball); }
+            L.sc.add(g); L.pivot = g;
+            if (type === 'trail') { L.cam.position.set(0, 1.2, 7.5); L.cam.lookAt(0, 0, 0); }
+            else { g.updateMatrixWorld(true); const hold = new THREE.Group(); const m = g.children[0]; cgFrame(m, L.cam); }
+            let nm = '';
+            if (type === 'ball') { const s = ballSkins.find(x => x.id === id); nm = s ? ((s.names && (s.names[lang()] || s.names.en)) || id) : id; }
+            else if (type === 'club') { const s = clubSkins.find(x => x.id === id); nm = s ? ((s.names && (s.names[lang()] || s.names.en)) || id) : id; }
+            else { const d = trailDef(id); nm = d ? (d.icon + ' ' + trailName(d)) : '🚫'; }
+            $('cg-pv-name').textContent = nm;
+        }
+        function liveFrame(now) {
+            requestAnimationFrame(liveFrame);
+            const sh = $('menu-shop'); if (!sh || !sh.classList.contains('active') || !liveInit() || !L.pivot) return;
+            const dt = Math.min(.05, (now - (lastT || now)) / 1000); lastT = now; tt += dt;
+            if (live.type === 'trail') {
+                const def = trailDef(live.id), a = tt * 1.6;
+                L.ball.position.set(Math.cos(a) * 2.2, Math.sin(a * 2) * .5, Math.sin(a) * .8); L.ball.rotation.y += dt * 3;
+                if (def && Math.random() < .9) for (let q = 0; q < Math.max(1, Math.round(def.rate)); q++) {
+                    const sp = trailSprite(def, 0, tt * 10 + q, L.ball.position.clone().add(new THREE.Vector3((Math.random() - .5) * .3, (Math.random() - .5) * .3, (Math.random() - .5) * .3)));
+                    sp.userData = { age: 0, life: def.life * (.8 + Math.random() * .4), def, n: Math.floor(tt * 100) + q, hue: tt, rnd: Math.random() }; L.pivot.add(sp); parts.push(sp);
+                }
+                parts = parts.filter(sp => { const u = sp.userData; u.age += dt; if (u.age >= u.life) { L.pivot.remove(sp); sp.material.dispose(); return false; } const k = u.age / u.life; trailColor(u, k, sp.material.color); sp.material.opacity = Math.min(1, (1 - k) * 1.6) * .95; sp.scale.setScalar(u.def.size * (u.def.grow ? .4 + k * 1.1 : 1 - k * .45) * 1.5); sp.position.y += u.def.rise * dt * .6; return true; });
+            } else L.pivot.rotation.y += dt * 1.1;
+            L.r.render(L.sc, L.cam);
+        }
+        requestAnimationFrame(liveFrame);
+        const equipped = t => t === 'skins' ? ['ball', savePath.currentSkin || 'white'] : t === 'clubs' ? ['club', savePath.currentClub || 'wood'] : ['trail', savePath.currentTrail || ''];
+        function liveTab(t) { tab = t; const e = equipped(t); setLive(e[0], e[1]); }
+        document.addEventListener('pointerover', e => { const it = e.target.closest && e.target.closest('.shop-item[data-pv]'); if (!it) return; const i = it.dataset.pv.indexOf(':'); const t = it.dataset.pv.slice(0, i), id = it.dataset.pv.slice(i + 1); if (live.type !== t || live.id !== id) setLive(t, id); });
+        document.addEventListener('click', e => { const it = e.target.closest && e.target.closest('.shop-item[data-pv]'); if (!it) return; const i = it.dataset.pv.indexOf(':'); setLive(it.dataset.pv.slice(0, i), it.dataset.pv.slice(i + 1)); });
+
+        // ---------- Profil / Avatar ----------
+        const myProfile = () => ({ name: savePath.playerName || savePath.twitchName || 'Player', ball: descOf(savePath.currentSkin || 'white'), club: savePath.currentClub || '', trail: savePath.currentTrail || '' });
+        function avatar(ball, cls) { const img = new Image(); img.className = cls || 'cg-av'; img.alt = ''; img.draggable = false; pvSet(img, 'ball', ball); return img; }
+        function chipRefresh() {
+            const av = $('cg-chip-av'); if (av) pvSet(av, 'ball', descOf(savePath.currentSkin || 'white'));
+            const n = $('cg-chip-name'); if (n) n.textContent = savePath.playerName || savePath.twitchName || 'Player';
+            const s = $('cg-chip-sub'); if (s) s.textContent = tx('title');
+            const b = $('cg-chip-badge'), c = FR.st ? FR.st.inc.length : 0; if (b) { b.style.display = c ? 'flex' : 'none'; b.textContent = c; }
+        }
+
+        // ---------- Freunde ----------
+        const FR = { st: null, tab: 'friends', last: 0, sig: '', open: false, inc: 0, busy: false };
+        const tok = () => { try { return localStorage.getItem('cgTwTok') || ''; } catch (e) { return ''; } };
+        const roomNow = () => (mpState.hasJoinedMultiplayer && mpState.hostId) ? String(mpState.hostId).replace('cardgolf-', '') : '';
+        const showRoom = () => savePath.friendsShowRoom !== false;
+        async function call(action, body) {
+            if (!tok() || !savePath.twitchId) return { ok: false, error: 'login' };
+            try { const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok() }, body: JSON.stringify(Object.assign({ action }, body || {})) }); const d = await r.json(); if (r.status === 401) d.error = 'login'; return d; } catch (e) { return { ok: false, error: 'net' }; }
+        }
+        function apply(d) {
+            if (!d || !d.ok) return false;
+            if (d.inc.length > FR.inc && FR.st) showToast(tx('newReq'));
+            FR.inc = d.inc.length; FR.st = d; chipRefresh(); if (FR.open) render(); return true;
+        }
+        async function sync() { if (FR.busy) return; FR.busy = true; FR.last = Date.now(); const p = myProfile(); FR.sig = JSON.stringify(p) + roomNow() + showRoom(); const d = await call('sync', { profile: p, room: roomNow(), showRoom: showRoom() }); FR.busy = false; if (!apply(d) && d.error === 'login') { FR.st = null; if (FR.open) render(); } return d; }
+        async function act(action, body) { const d = await call(action, body); if (d.ok) { apply(d); if (d.result === 'friends') showToast(tx('nowFr')); else if (d.result === 'sent') showToast(tx('sent')); } else showToast(tx(d.error) !== d.error ? tx(d.error) : String(d.error)); return d; }
+        function ago(ms) { if (!ms) return tx('never'); const s = (Date.now() - ms) / 1000; if (s < 100) return tx('online'); const m = Math.round(s / 60), l = lang() === 'de'; const f = (n, u) => l ? `${tx('last')} ${tx('ago')} ${n} ${u}` : `${tx('last')} ${n} ${u}`; return m < 60 ? f(m, tx('m')) : m < 1440 ? f(Math.round(m / 60), tx('h')) : f(Math.round(m / 1440), tx('d')); }
+        const isOn = u => u.seen && Date.now() - u.seen < 100000;
+        function row(u, btns) {
+            const d = document.createElement('div'); d.className = 'fr-row';
+            d.appendChild(avatar(u.ball));
+            const info = document.createElement('div'); info.className = 'fr-info';
+            const on = isOn(u), status = u.room && on ? `${tx('inRoom')} ${esc(u.room)}` : ago(u.seen);
+            info.innerHTML = `<b>${esc(u.name)}</b><small><span class="fr-dot${on ? ' on' : ''}"></span>${status}</small>`;
+            d.appendChild(info); const a = document.createElement('div'); a.className = 'fr-act';
+            btns.forEach(b => { const x = document.createElement('button'); x.className = 'btn' + (b.cls ? ' ' + b.cls : ''); x.textContent = b.t; x.onclick = b.f; a.appendChild(x); });
+            d.appendChild(a); return d;
+        }
+        function joinFriend(code) { if (mpState.hasJoinedMultiplayer || (typeof peer !== 'undefined' && peer)) return showToast(tx('busy')); showMenu('multiplayer'); const n = $('mp-name'); if (n && !n.value) n.value = savePath.playerName || ''; connectMultiplayer(code); }
+        function render() {
+            const m = $('menu-friends'); if (!m) return;
+            const f = FR.st, logged = !!(tok() && savePath.twitchId);
+            m.innerHTML = '';
+            const w = document.createElement('div'); w.className = 'fr-wrap'; m.appendChild(w);
+            const h = document.createElement('h2'); h.style.cssText = 'text-align:center;color:#fbe9e7;letter-spacing:3px;margin:0'; h.textContent = tx('title'); w.appendChild(h);
+            const me = document.createElement('div'); me.className = 'fr-card'; me.appendChild(avatar(descOf(savePath.currentSkin || 'white')));
+            const mi = document.createElement('div'); mi.className = 'fr-info'; mi.innerHTML = `<b>${esc(savePath.playerName || savePath.twitchName || 'Player')}</b><small>${esc(tx('you'))}${savePath.twitchName ? ' · 📺 ' + esc(savePath.twitchName) : ''}</small>`; me.appendChild(mi); w.appendChild(me);
+            if (!logged) {
+                const p = document.createElement('div'); p.className = 'fr-empty'; p.textContent = tx('login'); w.appendChild(p);
+                const b = document.createElement('button'); b.className = 'btn'; b.textContent = tx('connect'); b.onclick = () => { settingsReturnToPause = false; showMenu('settings'); }; w.appendChild(b);
+            } else {
+                const ad = document.createElement('div'); ad.className = 'fr-add';
+                ad.innerHTML = `<input id="fr-input" maxlength="30" autocomplete="off" autocapitalize="off" placeholder="${esc(tx('ph'))}"><button class="btn" id="fr-add">${esc(tx('add'))}</button>`; w.appendChild(ad);
+                const go = async () => { const i = $('fr-input'), v = i.value.trim(); if (!v) return; i.value = ''; await act('request', { login: v }); };
+                ad.querySelector('#fr-add').onclick = go; ad.querySelector('input').onkeydown = e => { if (e.key === 'Enter') go(); };
+                const nI = f ? f.inc.length : 0, tabs = document.createElement('div'); tabs.className = 'fr-tabs';
+                [['friends', tx('friends') + ' (' + (f ? f.friends.length : 0) + ')'], ['reqs', tx('reqs') + (nI ? ' (' + nI + ')' : '')]].forEach(([k, t]) => { const b = document.createElement('button'); b.className = 'btn' + (FR.tab === k ? ' on' : ''); b.textContent = t; b.onclick = () => { FR.tab = k; render(); }; tabs.appendChild(b); });
+                const rf = document.createElement('button'); rf.className = 'btn'; rf.style.flex = '0 0 54px'; rf.textContent = tx('refresh'); rf.onclick = () => sync(); tabs.appendChild(rf); w.appendChild(tabs);
+                const list = document.createElement('div'); list.className = 'fr-wrap'; list.style.width = '100%'; w.appendChild(list);
+                if (!f) list.innerHTML = '<div class="fr-empty">…</div>';
+                else if (FR.tab === 'friends') {
+                    if (!f.friends.length) list.innerHTML = `<div class="fr-empty">${esc(tx('none'))}</div>`;
+                    [...f.friends].sort((a, b) => (isOn(b) - isOn(a)) || a.name.localeCompare(b.name)).forEach(u => {
+                        const btns = []; if (u.room && isOn(u)) btns.push({ t: '▶ ' + tx('join'), cls: 'btn-gold', f: () => joinFriend(u.room) });
+                        btns.push({ t: '✕', cls: 'btn-red', f: () => { if (confirm(tx('remove') + ' ' + u.name)) act('remove', { id: u.id }); } }); list.appendChild(row(u, btns));
+                    });
+                } else {
+                    if (!f.inc.length && !f.out.length) list.innerHTML = `<div class="fr-empty">${esc(tx('noreq'))}</div>`;
+                    if (f.inc.length) { const t = document.createElement('div'); t.className = 'fr-h'; t.textContent = tx('incoming'); list.appendChild(t); }
+                    f.inc.forEach(u => list.appendChild(row(u, [{ t: '✓', cls: 'btn-gold', f: () => act('accept', { id: u.id }) }, { t: '✕', cls: 'btn-red', f: () => act('decline', { id: u.id }) }])));
+                    if (f.out.length) { const t = document.createElement('div'); t.className = 'fr-h'; t.textContent = tx('outgoing'); list.appendChild(t); }
+                    f.out.forEach(u => list.appendChild(row(u, [{ t: '✕', cls: 'btn-red', f: () => act('cancel', { id: u.id }) }])));
+                }
+                const o = document.createElement('label'); o.className = 'fr-opt'; o.innerHTML = `<input type="checkbox" ${showRoom() ? 'checked' : ''}> <span>${esc(tx('showRoom'))}</span>`;
+                o.querySelector('input').onchange = e => { savePath.friendsShowRoom = e.target.checked; saveProgress(); sync(); }; w.appendChild(o);
+            }
+            const back = document.createElement('button'); back.className = 'btn btn-red'; back.textContent = '✕ ' + tx('back'); back.onclick = () => showMenu('main'); w.appendChild(back);
+        }
+
+        // ---------- Einbindung ----------
+        const _sm = window.showMenu;
+        window.showMenu = function (id) {
+            _sm.apply(this, arguments);
+            FR.open = id === 'friends';
+            if (id === 'shop') setTimeout(() => liveTab(tab), 0);
+            if (id === 'friends') { render(); sync(); }
+            if (id === 'main') chipRefresh();
+        };
+        const _st = window.showShopTab;
+        window.showShopTab = function (t) { _st.apply(this, arguments); liveTab(t); };
+        const _sp = window.saveProgress;
+        let dbt = 0;
+        window.saveProgress = function () {
+            const r = _sp.apply(this, arguments);
+            try { if (tok() && savePath.twitchId && FR.sig !== JSON.stringify(myProfile()) + roomNow() + showRoom()) { clearTimeout(dbt); dbt = setTimeout(sync, 1500); } chipRefresh(); } catch (e) { }
+            return r;
+        };
+        setInterval(() => { if (document.hidden || !tok() || !savePath.twitchId) return; if (Date.now() - FR.last > (FR.open ? 15000 : 45000) || FR.sig !== JSON.stringify(myProfile()) + roomNow() + showRoom()) sync(); }, 5000);
+        setTimeout(() => { chipRefresh(); if (tok() && savePath.twitchId) sync(); }, 1200);
+    })();
     </script>
 </body>
 </html>
