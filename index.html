@@ -10755,8 +10755,8 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
         const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const API = /^https?:/.test(location.protocol) ? '/.netlify/functions/friends' : 'https://cardgolf.netlify.app/.netlify/functions/friends';
         const TX = {
-            de: { title: '👥 Freunde', friends: 'Freunde', reqs: 'Anfragen', add: 'Hinzufügen', ph: 'Twitch-Name des Freundes', none: 'Noch keine Freunde. Füge oben jemanden per Twitch-Namen hinzu.', noreq: 'Keine offenen Anfragen.', online: 'Online', inRoom: 'Im Raum', join: 'Beitreten', last: 'Zuletzt online', ago: 'vor', m: 'Min.', h: 'Std.', d: 'Tg.', never: 'Offline', sent: 'Anfrage gesendet', sentTo: 'Anfrage gesendet an', nowFr: 'Ihr seid jetzt Freunde!', notfound: 'Spieler nicht gefunden – er muss einmal mit Twitch im Spiel eingeloggt gewesen sein.', self: 'Das bist du selbst 😄', already: 'Ihr seid schon Freunde.', limit: 'Limit erreicht.', net: 'Keine Verbindung zum Server.', login: 'Für Freunde brauchst du den Twitch-Login.', connect: '📺 Twitch verbinden', showRoom: 'Meinen Raum für Freunde sichtbar machen', back: 'Zurück', newReq: '👥 Neue Freundschaftsanfrage!', incoming: 'Eingehend', outgoing: 'Gesendet', remove: 'Freund entfernen?', busy: 'Du bist schon in einem Raum.', you: 'Du', refresh: '↻' },
-            en: { title: '👥 Friends', friends: 'Friends', reqs: 'Requests', add: 'Add', ph: "Friend's Twitch name", none: 'No friends yet. Add someone by Twitch name above.', noreq: 'No open requests.', online: 'Online', inRoom: 'In room', join: 'Join', last: 'Last online', ago: '', m: 'min ago', h: 'h ago', d: 'd ago', never: 'Offline', sent: 'Request sent', sentTo: 'Request sent to', nowFr: 'You are now friends!', notfound: 'Player not found – they must have logged in with Twitch in the game once.', self: "That's you 😄", already: 'Already friends.', limit: 'Limit reached.', net: 'No connection to server.', login: 'You need the Twitch login for friends.', connect: '📺 Connect Twitch', showRoom: 'Show my room to friends', back: 'Back', newReq: '👥 New friend request!', incoming: 'Incoming', outgoing: 'Sent', remove: 'Remove friend?', busy: "You're already in a room.", you: 'You', refresh: '↻' }
+            de: { title: '👥 Freunde', friends: 'Freunde', reqs: 'Anfragen', add: 'Hinzufügen', ph: 'Twitch-Name des Freundes', none: 'Noch keine Freunde. Füge oben jemanden per Twitch-Namen hinzu.', noreq: 'Keine offenen Anfragen.', online: 'Online', inRoom: 'Im Raum', join: 'Beitreten', last: 'Zuletzt online', ago: 'vor', m: 'Min.', h: 'Std.', d: 'Tg.', never: 'Offline', sent: 'Anfrage gesendet', sentTo: 'Anfrage gesendet an', nowFr: 'Ihr seid jetzt Freunde!', notfound: 'Spieler nicht gefunden – er muss einmal mit Twitch im Spiel eingeloggt gewesen sein.', self: 'Das bist du selbst 😄', already: 'Ihr seid schon Freunde.', limit: 'Limit erreicht.', net: 'Keine Verbindung zum Server.', login: 'Für Freunde brauchst du den Twitch-Login.', connect: '📺 Twitch verbinden', showRoom: 'Meinen Raum für Freunde sichtbar machen', back: 'Zurück', newReq: '👥 Neue Freundschaftsanfrage!', incoming: 'Eingehend', outgoing: 'Gesendet', remove: 'Freund entfernen?', busy: 'Du bist schon in einem Raum.', you: 'Du', refresh: '↻', buy: '✓ Kaufen', cancel: '✕ Abbrechen', price: 'Preis', bal: 'Guthaben', after: 'Danach' },
+            en: { title: '👥 Friends', friends: 'Friends', reqs: 'Requests', add: 'Add', ph: "Friend's Twitch name", none: 'No friends yet. Add someone by Twitch name above.', noreq: 'No open requests.', online: 'Online', inRoom: 'In room', join: 'Join', last: 'Last online', ago: '', m: 'min ago', h: 'h ago', d: 'd ago', never: 'Offline', sent: 'Request sent', sentTo: 'Request sent to', nowFr: 'You are now friends!', notfound: 'Player not found – they must have logged in with Twitch in the game once.', self: "That's you 😄", already: 'Already friends.', limit: 'Limit reached.', net: 'No connection to server.', login: 'You need the Twitch login for friends.', connect: '📺 Connect Twitch', showRoom: 'Show my room to friends', back: 'Back', newReq: '👥 New friend request!', incoming: 'Incoming', outgoing: 'Sent', remove: 'Remove friend?', busy: "You're already in a room.", you: 'You', refresh: '↻', buy: '✓ Buy', cancel: '✕ Cancel', price: 'Price', bal: 'Balance', after: 'After' }
         };
         const tx = k => { const l = (typeof savePath !== 'undefined' && savePath.language === 'de') ? 'de' : 'en'; return TX[l][k] || TX.en[k] || k; };
         const lang = () => (typeof savePath !== 'undefined' && savePath.language) || 'en';
@@ -10961,6 +10961,30 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
             }
             const back = document.createElement('button'); back.className = 'btn btn-red'; back.textContent = '✕ ' + tx('back'); back.onclick = () => showMenu('main'); w.appendChild(back);
         }
+
+        // ---------- Kaufbestätigung ----------
+        function nameOf(type, id) {
+            if (type === 'trail') { const d = trailDef(id); return d ? d.icon + ' ' + trailName(d) : id; }
+            const s = (type === 'ball' ? ballSkins : clubSkins).find(x => x.id === id);
+            return s ? ((s.names && (s.names[lang()] || s.names.en)) || id) : id;
+        }
+        function confirmBuy(type, id, price, go) {
+            const ov = $('shop-confirm-overlay'); if (!ov) return go();
+            const pv = $('sco-preview'); pv.innerHTML = '';
+            const img = new Image(); img.style.cssText = 'width:110px;height:110px;object-fit:contain;display:block;margin:0 auto'; img.alt = '';
+            pv.appendChild(img); pvSet(img, type, type === 'ball' ? descOf(id) : id);
+            $('sco-name').textContent = nameOf(type, id);
+            $('sco-price').textContent = tx('price') + ': ' + price + ' Coins';
+            $('sco-balance').textContent = tx('bal') + ': ' + savePath.coins + ' → ' + tx('after') + ': ' + (savePath.coins - price);
+            const yes = $('sco-confirm-btn'), no = ov.querySelector('.btn-red');
+            yes.textContent = tx('buy'); if (no) no.textContent = tx('cancel');
+            yes.onclick = () => { ov.classList.remove('active'); go(); };
+            ov.classList.add('active');
+        }
+        const _bS = window.buySkin, _bC = window.buyClub, _bT = window.buyTrail;
+        window.buySkin = function (id, price) { if (savePath.purchasedSkins.includes(id) || !(price > 0) || savePath.coins < price) return _bS.apply(this, arguments); confirmBuy('ball', id, price, () => _bS(id, price)); };
+        window.buyClub = function (id, price) { if (savePath.purchasedClubs.includes(id) || !(price > 0) || savePath.coins < price) return _bC.apply(this, arguments); confirmBuy('club', id, price, () => _bC(id, price)); };
+        window.buyTrail = function (id, price) { if (!id || (savePath.purchasedTrails || []).includes(id) || !(price > 0) || savePath.coins < price) return _bT.apply(this, arguments); confirmBuy('trail', id, price, () => _bT(id, price)); };
 
         // ---------- Einbindung ----------
         const _sm = window.showMenu;
