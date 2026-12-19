@@ -607,6 +607,9 @@
             margin: 0;
         }
         .hud-sep { opacity: 0.5; margin: 0 2px; }
+        #buy-link { position: fixed; left: calc(12px + var(--safe-l, 0px)); bottom: calc(12px + var(--safe-b, 0px)); z-index: 500; max-width: min(72vw, 340px); font-size: 0.72rem; line-height: 1.25; font-weight: 600; text-decoration: none; color: #ffcc80; background: rgba(62,39,35,0.85); border: 1px solid rgba(255,204,128,0.55); padding: 6px 12px; border-radius: 999px; cursor: pointer; opacity: 0.9; transition: opacity .2s, transform .2s; }
+        #menu-main:not(.active) ~ #buy-link { display: none !important; }
+        #buy-link:hover { opacity: 1; transform: translateY(-1px); }
         #itch-badge {
             bottom: 20px;
             right: 20px;
@@ -1337,6 +1340,9 @@
             </div>
         </div>
 
+        <!-- Kleiner Link unten links: Angebot / Vertrag -->
+        <a id="buy-link" href="javascript:void(0)" onclick="openBuyInfo()">💬 Spiel kaufen &amp; mit mir weiterprogrammieren?</a>
+
         <!-- ITCH.IO BUTTON – IMMER SICHTBAR (Desktop). Größe/Position komplett über CSS/#itch-badge gesteuert, damit Media Queries greifen. -->
         <img src="https://static.itch.io/images/badge-color.svg" alt="itch.io"
              id="itch-badge"
@@ -1371,6 +1377,12 @@
             </div>
             <button class="btn" id="btn-rules-tutorial" style="margin-top: 20px;" onclick="showPlayTutorial()">🎓 Tutorial</button>
             <button class="btn btn-red" id="btn-rules-ok" style="margin-top: 30px;" onclick="showMenu('main')">Verstanden</button>
+        </div>
+
+        <!-- ANGEBOT: Spiel kaufen / gemeinsam weiterentwickeln + Vertrag -->
+        <div id="menu-buy" class="menu-screen cg-scroll">
+            <div id="buy-content" style="width:min(780px,94vw);box-sizing:border-box"></div>
+            <button class="btn btn-red" id="btn-buy-back" style="margin-top:14px;margin-bottom:10px" onclick="showMenu('main')">Zurück</button>
         </div>
 
         <!-- ACHIEVEMENTS SCREEN -->
@@ -3533,12 +3545,185 @@
         window.addEventListener('beforeunload', saveProgress);
         window.addEventListener('blur', saveProgress);
 
+        // ===== Angebots-/Infoseite: "Spiel kaufen & mit mir weiterprogrammieren?" + Vertrag =====
+        const BUY_PDF = 'vertrag/CardGolf3D_Lizenz-und-Vertriebsvertrag.pdf';
+        const BUY_ITCH = 'https://nicominecit.itch.io/cardgolf3d';
+        const BUY_CONTACT_EMAIL = ''; // optional: hier deine E-Mail eintragen, dann erscheint ein "E-Mail schreiben"-Button
+        const BUY_I18N = {
+            de: { link: "Spiel kaufen & mit mir weiterprogrammieren?", title: "Spiel übernehmen und gemeinsam weiterentwickeln", back: "Zurück", lang: "Sprache der Infoseite",
+                secs: [
+                    ["Was ist CardGolf 3D?", "CardGolf 3D ist ein 3D-Minigolf-Spiel im handgemachten Pappkarton-Look. Es gibt Einzelspieler-Level, einen Open-World-Modus, Mehrspieler, einen Shop mit Ball- und Schlägerdesigns, einen Workshop für selbst gebaute Inhalte, Erfolge und ein Weihnachts-Update. Das Spiel läuft im Browser und als Desktop-Version und ist in zehn Sprachen verfügbar. Entwickelt wurde es von mir, Nicominecit."],
+                    ["Worum geht es in diesem Angebot?", "Ich suche einen Partner, der das Spiel verkauft und vermarktet und mit dem ich es gemeinsam weiterentwickle. Der Vertrag unten regelt eine Lizenz- und Vertriebspartnerschaft: Du bekommst das Recht, das Spiel zu vertreiben, die Rechte am Spiel bleiben bei mir. Eine vollständige Übernahme aller Rechte ist darin nicht enthalten, kann aber gesondert besprochen werden."],
+                    ["Was du bekommst", "Das Recht, das Spiel im vereinbarten Gebiet auf den vereinbarten Plattformen zu verkaufen und zu bewerben. Fertige Builds, Logo, Screenshots und Store-Texte in zehn Sprachen. Fehlerbehebungen und Updates von mir. Gemeinsame Planung neuer Inhalte wie Level, Events und Designs; über Umfang und Zeitpunkt entscheide ich als Entwickler. Als Partner wirst du auf der Store-Seite und im Spiel genannt."],
+                    ["Was bei mir bleibt", "Das Urheberrecht, der Quellcode, Titel, Logo und Marke, Merchandising, Fortsetzungen, Film- und Medienrechte sowie die Nutzung für KI-Training. Der Quellcode wird nicht herausgegeben, und du darfst am Spiel keine inhaltlichen Änderungen vornehmen."],
+                    ["Geld: So wird geteilt", "Ich erhalte 25 % der Nettoerlöse. Sobald 5.000 Einheiten verkauft sind, sinkt mein Anteil auf 15 % für alle weiteren Erlöse (nicht rückwirkend). Nettoerlöse sind die Einnahmen nach Abzug von Umsatzsteuer, Plattform- und Zahlungsgebühren und tatsächlichen Rückerstattungen. Du behältst den Rest, also 75 % bzw. 85 %. Abgerechnet wird quartalsweise, bezahlt wird 30 Tage nach Quartalsende. Ich habe ein Prüfungsrecht auf die Abrechnung."],
+                    ["Deine Pflichten", "Das Spiel muss innerhalb von zwei Monaten nach Unterschrift veröffentlicht werden und dauerhaft erhältlich bleiben. Du vermarktest es aktiv: Marketingplan, vollständige Store-Seite mit Trailer, Launch-Kampagne und mindestens zwei Marketingmaßnahmen pro Quartal. Pro Vertragsjahr müssen mindestens 500 € Nettoerlöse erzielt werden. Wird das verfehlt, kann ich kündigen; die Rechte fallen dann an mich zurück, und eine vereinbarte Exklusivität endet."],
+                    ["Laufzeit und Ende", "Die Laufzeit trägst du gemeinsam mit mir im Vertrag ein. Danach verlängert er sich um jeweils ein Jahr, wenn niemand drei Monate vorher kündigt. Bei Vertragsende fallen alle Rechte an mich zurück; ich kann eine Abverkaufsfrist von bis zu sechs Monaten gewähren. Bereits verkaufte Spiele bleiben für die Käufer nutzbar."],
+                    ["Wichtige Hinweise", "Das ist keine Rechtsberatung. Lass den Vertrag vor der Unterschrift bitte anwaltlich prüfen. Rechtlich verbindlich ist nur der deutsche Vertragstext, diese Übersetzungen dienen der Information. Im Spiel sind auch Inhalte Dritter enthalten (Anlage C des Vertrags). Einige davon, zum Beispiel Bezüge auf bekannte Marken oder Personen, müssen vor dem Vertrieb freigegeben oder ersetzt werden."],
+                    ["So geht es weiter", "Lies den Vertrag unten in Ruhe durch. Wenn du Interesse hast oder Fragen hast, melde dich bei mir. Dann füllen wir die offenen Felder gemeinsam aus (Namen, Plattformen, Gebiet, Laufzeit) und unterschreiben."]
+                ],
+                contract: "Der Vertrag", contractNote: "Lizenz- und Vertriebsvertrag, 22 Seiten. Rechtlich verbindlich ist die deutsche Fassung.", open: "Vertrag in neuem Tab öffnen", dl: "PDF herunterladen", contact: "Kontakt (itch.io)", mail: "E-Mail schreiben", fallback: "Dein Gerät zeigt PDFs hier nicht an. Bitte öffne den Vertrag mit dem Button." },
+            en: { link: "Buy the game & keep developing it with me?", title: "Take over the game and develop it together", back: "Back", lang: "Language of this page",
+                secs: [
+                    ["What is CardGolf 3D?", "CardGolf 3D is a 3D mini-golf game with a handmade cardboard look. It has single-player levels, an open-world mode, multiplayer, a shop with ball and club designs, a workshop for community-made content, achievements and a Christmas update. It runs in the browser and as a desktop version and is available in ten languages. I, Nicominecit, developed it."],
+                    ["What is this offer about?", "I am looking for a partner who sells and markets the game and who develops it further together with me. The contract below sets up a licence and distribution partnership: you get the right to distribute the game, while the rights to the game stay with me. A full takeover of all rights is not part of it, but it can be discussed separately."],
+                    ["What you get", "The right to sell and promote the game in the agreed territory on the agreed platforms. Ready-made builds, logo, screenshots and store texts in ten languages. Bug fixes and updates from me. Joint planning of new content such as levels, events and designs; as the developer I decide on scope and timing. As the partner you are credited on the store page and in the game."],
+                    ["What stays with me", "The copyright, the source code, title, logo and trademark, merchandising, sequels, film and media rights, and any use for AI training. The source code is not handed over, and you may not change the content of the game."],
+                    ["Money: how it is split", "I receive 25% of net revenue. Once 5,000 units have been sold, my share drops to 15% for all further revenue (not retroactive). Net revenue is income after deducting VAT, platform and payment fees and refunds actually paid. You keep the rest, i.e. 75% or 85%. Accounting is quarterly and payment is due 30 days after the end of the quarter. I have the right to audit the statements."],
+                    ["Your obligations", "The game must be released within two months of signing and must stay available. You market it actively: a marketing plan, a complete store page with trailer, a launch campaign and at least two marketing actions per quarter. At least 500 EUR of net revenue must be reached per contract year. If not, I can terminate; the rights then return to me and any agreed exclusivity ends."],
+                    ["Term and ending", "We enter the term together in the contract. After that it renews for one year at a time unless someone gives three months' notice. When the contract ends, all rights return to me; I can grant a sell-off period of up to six months. Copies already sold stay usable for the buyers."],
+                    ["Important notes", "This is not legal advice. Please have the contract reviewed by a lawyer before signing. Only the German contract text is legally binding; these translations are for information. The game also contains third-party content (Annex C of the contract). Some of it, for example references to well-known brands or people, must be cleared or replaced before distribution."],
+                    ["What happens next", "Read the contract below at your own pace. If you are interested or have questions, contact me. Then we fill in the open fields together (names, platforms, territory, term) and sign."]
+                ],
+                contract: "The contract", contractNote: "Licence and distribution agreement, 22 pages. The German version is legally binding.", open: "Open contract in new tab", dl: "Download PDF", contact: "Contact (itch.io)", mail: "Send e-mail", fallback: "Your device cannot show PDFs here. Please open the contract with the button." },
+            ru: { link: "Купить игру и дальше разрабатывать её вместе со мной?", title: "Принять игру и развивать её вместе", back: "Назад", lang: "Язык страницы",
+                secs: [
+                    ["Что такое CardGolf 3D?", "CardGolf 3D — 3D-мини-гольф в стиле рукотворного картона. В игре есть уровни для одного игрока, режим открытого мира, мультиплеер, магазин с дизайнами мячей и клюшек, мастерская для пользовательского контента, достижения и новогоднее обновление. Игра работает в браузере и как настольная версия и доступна на десяти языках. Её разработал я, Nicominecit."],
+                    ["О чём это предложение?", "Я ищу партнёра, который будет продавать и продвигать игру и вместе со мной развивать её дальше. Договор ниже оформляет лицензионное и дистрибуционное партнёрство: вы получаете право распространять игру, а права на игру остаются у меня. Полная передача всех прав сюда не входит, но её можно обсудить отдельно."],
+                    ["Что вы получаете", "Право продавать и рекламировать игру на согласованной территории и согласованных платформах. Готовые сборки, логотип, скриншоты и тексты для магазина на десяти языках. Исправления ошибок и обновления от меня. Совместное планирование нового контента (уровни, события, дизайны); объём и сроки определяю я как разработчик. Как партнёр вы указываетесь на странице магазина и в игре."],
+                    ["Что остаётся у меня", "Авторское право, исходный код, название, логотип и товарный знак, мерчандайзинг, продолжения, права на фильмы и медиа, а также использование для обучения ИИ. Исходный код не передаётся, и вы не вправе менять содержание игры."],
+                    ["Деньги: как делим", "Я получаю 25 % чистой выручки. После продажи 5 000 копий моя доля снижается до 15 % со всей последующей выручки (без пересчёта назад). Чистая выручка — это доход за вычетом НДС, комиссий платформ и платёжных систем и фактически выплаченных возвратов. Остальное остаётся у вас, то есть 75 % или 85 %. Отчёты — ежеквартально, оплата — через 30 дней после окончания квартала. У меня есть право проверки отчётов."],
+                    ["Ваши обязанности", "Игру нужно выпустить в течение двух месяцев после подписания и держать в продаже постоянно. Вы активно продвигаете её: маркетинговый план, полноценная страница в магазине с трейлером, стартовая кампания и не менее двух маркетинговых мероприятий в квартал. За каждый год договора нужно получить не менее 500 € чистой выручки. Если нет — я могу расторгнуть договор, права вернутся ко мне, а согласованная эксклюзивность прекратится."],
+                    ["Срок и окончание", "Срок мы вписываем в договор вместе. Затем договор продлевается на год, если никто не расторгнет его за три месяца. После окончания все права возвращаются ко мне; я могу предоставить период распродажи до шести месяцев. Уже проданные копии остаются доступны покупателям."],
+                    ["Важные замечания", "Это не юридическая консультация. Пожалуйста, покажите договор юристу перед подписанием. Юридическую силу имеет только немецкий текст договора, эти переводы — для информации. В игре есть и материалы третьих лиц (приложение C договора). Часть из них, например отсылки к известным брендам или людям, нужно согласовать или заменить до начала продаж."],
+                    ["Что дальше", "Спокойно прочитайте договор ниже. Если вы заинтересованы или у вас есть вопросы, напишите мне. Затем мы вместе заполним пустые поля (имена, платформы, территория, срок) и подпишем."]
+                ],
+                contract: "Договор", contractNote: "Лицензионный и дистрибуционный договор, 22 страницы. Юридическую силу имеет немецкая версия.", open: "Открыть договор в новой вкладке", dl: "Скачать PDF", contact: "Связаться (itch.io)", mail: "Написать письмо", fallback: "Ваше устройство не показывает PDF здесь. Откройте договор кнопкой." },
+            es: { link: "¿Comprar el juego y seguir programándolo conmigo?", title: "Asumir el juego y desarrollarlo juntos", back: "Atrás", lang: "Idioma de esta página",
+                secs: [
+                    ["¿Qué es CardGolf 3D?", "CardGolf 3D es un minigolf en 3D con aspecto de cartón hecho a mano. Tiene niveles para un jugador, modo de mundo abierto, multijugador, una tienda con diseños de bolas y palos, un taller para contenido creado por la comunidad, logros y una actualización navideña. Funciona en el navegador y como versión de escritorio y está disponible en diez idiomas. Lo desarrollé yo, Nicominecit."],
+                    ["¿De qué trata esta oferta?", "Busco un socio que venda y promocione el juego y que lo desarrolle conmigo. El contrato de abajo regula una alianza de licencia y distribución: recibes el derecho a distribuir el juego, y los derechos del juego siguen siendo míos. No incluye la cesión total de todos los derechos, pero se puede hablar aparte."],
+                    ["Qué recibes", "El derecho a vender y promocionar el juego en el territorio y las plataformas acordados. Versiones listas, logotipo, capturas y textos de tienda en diez idiomas. Correcciones y actualizaciones por mi parte. Planificación conjunta de contenido nuevo como niveles, eventos y diseños; el alcance y el momento los decido yo como desarrollador. Como socio apareces en la tienda y en el juego."],
+                    ["Qué sigue siendo mío", "Los derechos de autor, el código fuente, el título, el logotipo y la marca, el merchandising, las secuelas, los derechos de cine y medios y el uso para entrenar IA. El código fuente no se entrega y no puedes cambiar el contenido del juego."],
+                    ["Dinero: cómo se reparte", "Recibo el 25 % de los ingresos netos. Al alcanzar 5.000 unidades vendidas, mi parte baja al 15 % para todos los ingresos posteriores (sin efecto retroactivo). Los ingresos netos son lo cobrado tras descontar IVA, comisiones de plataforma y de pago y reembolsos efectivamente pagados. Tú te quedas con el resto, es decir, el 75 % o el 85 %. La liquidación es trimestral y el pago vence 30 días después del fin del trimestre. Tengo derecho a auditar las liquidaciones."],
+                    ["Tus obligaciones", "El juego debe publicarse en dos meses desde la firma y seguir disponible. Lo promocionas activamente: plan de marketing, página de tienda completa con tráiler, campaña de lanzamiento y al menos dos acciones de marketing por trimestre. Cada año de contrato deben lograrse al menos 500 € de ingresos netos. Si no, puedo rescindir; los derechos vuelven a mí y la exclusividad acordada termina."],
+                    ["Duración y fin", "La duración la fijamos juntos en el contrato. Después se renueva por un año cada vez, salvo aviso con tres meses de antelación. Al terminar, todos los derechos vuelven a mí; puedo conceder un plazo de liquidación de hasta seis meses. Las copias ya vendidas siguen siendo utilizables por los compradores."],
+                    ["Avisos importantes", "Esto no es asesoramiento jurídico. Haz revisar el contrato por un abogado antes de firmar. Solo el texto alemán del contrato es jurídicamente vinculante; estas traducciones son informativas. El juego también contiene contenido de terceros (anexo C del contrato). Parte de él, por ejemplo referencias a marcas o personas conocidas, debe autorizarse o sustituirse antes de la distribución."],
+                    ["Qué pasa después", "Lee el contrato de abajo con calma. Si te interesa o tienes preguntas, escríbeme. Luego rellenamos juntos los campos abiertos (nombres, plataformas, territorio, duración) y firmamos."]
+                ],
+                contract: "El contrato", contractNote: "Contrato de licencia y distribución, 22 páginas. La versión alemana es la jurídicamente vinculante.", open: "Abrir contrato en una pestaña nueva", dl: "Descargar PDF", contact: "Contacto (itch.io)", mail: "Enviar correo", fallback: "Tu dispositivo no muestra PDF aquí. Abre el contrato con el botón." },
+            tr: { link: "Oyunu satın alıp benimle birlikte geliştirmek ister misin?", title: "Oyunu devral ve birlikte geliştir", back: "Geri", lang: "Sayfa dili",
+                secs: [
+                    ["CardGolf 3D nedir?", "CardGolf 3D, el yapımı karton görünümlü bir 3D mini golf oyunudur. Tek oyunculu seviyeler, açık dünya modu, çok oyunculu mod, top ve sopa tasarımları olan bir mağaza, topluluk içeriği için bir atölye, başarımlar ve bir Noel güncellemesi vardır. Tarayıcıda ve masaüstü sürümü olarak çalışır, on dilde sunulur. Oyunu ben, Nicominecit, geliştirdim."],
+                    ["Bu teklif ne hakkında?", "Oyunu satıp pazarlayacak ve benimle birlikte geliştirecek bir ortak arıyorum. Aşağıdaki sözleşme bir lisans ve dağıtım ortaklığını düzenler: Oyunu dağıtma hakkını alırsın, oyunun hakları bende kalır. Tüm hakların tamamen devri buna dahil değildir, ancak ayrıca görüşülebilir."],
+                    ["Ne elde edersin", "Oyunu kararlaştırılan bölgede ve platformlarda satma ve tanıtma hakkı. On dilde hazır sürümler, logo, ekran görüntüleri ve mağaza metinleri. Benden hata düzeltmeleri ve güncellemeler. Seviyeler, etkinlikler ve tasarımlar gibi yeni içeriklerin birlikte planlanması; kapsam ve zamanlamaya geliştirici olarak ben karar veririm. Ortak olarak mağaza sayfasında ve oyunda anılırsın."],
+                    ["Bende kalanlar", "Telif hakkı, kaynak kodu, başlık, logo ve marka, ürün lisanslama, devam oyunları, film ve medya hakları ile yapay zekâ eğitiminde kullanım. Kaynak kodu verilmez ve oyunun içeriğini değiştiremezsin."],
+                    ["Para: nasıl paylaşılır", "Net gelirin %25'ini alırım. 5.000 adet satıldığında payım sonraki tüm gelirlerde %15'e düşer (geriye dönük değil). Net gelir; KDV, platform ve ödeme ücretleri ile fiilen yapılan iadeler düşüldükten sonraki gelirdir. Geri kalanı sende kalır, yani %75 veya %85. Hesaplama üç ayda bir yapılır, ödeme çeyrek bitiminden 30 gün sonra yapılır. Hesapları denetleme hakkım vardır."],
+                    ["Yükümlülüklerin", "Oyun imzadan sonra iki ay içinde yayımlanmalı ve sürekli satışta kalmalıdır. Aktif pazarlama yaparsın: pazarlama planı, fragmanlı eksiksiz mağaza sayfası, lansman kampanyası ve çeyrek başına en az iki pazarlama faaliyeti. Her sözleşme yılında en az 500 € net gelir elde edilmelidir. Aksi halde sözleşmeyi feshedebilirim; haklar bana geri döner ve kararlaştırılan münhasırlık sona erer."],
+                    ["Süre ve sona erme", "Süreyi birlikte sözleşmeye yazarız. Sonrasında, üç ay önceden kimse fesih bildirmezse her seferinde bir yıl uzar. Sözleşme bitince tüm haklar bana döner; altı aya kadar stok eritme süresi tanıyabilirim. Satılmış kopyalar alıcılar için kullanılabilir kalır."],
+                    ["Önemli notlar", "Bu bir hukuki danışmanlık değildir. Lütfen imzadan önce sözleşmeyi bir avukata inceletin. Hukuken yalnızca Almanca sözleşme metni bağlayıcıdır; bu çeviriler bilgilendirme amaçlıdır. Oyunda üçüncü kişilere ait içerikler de vardır (sözleşmenin C eki). Bunların bir kısmı, örneğin tanınmış markalara veya kişilere göndermeler, satıştan önce izin alınmalı veya değiştirilmelidir."],
+                    ["Sonra ne olur", "Aşağıdaki sözleşmeyi rahatça oku. İlgilenirsen veya sorun varsa bana ulaş. Sonra boş alanları (isimler, platformlar, bölge, süre) birlikte doldurur ve imzalarız."]
+                ],
+                contract: "Sözleşme", contractNote: "Lisans ve dağıtım sözleşmesi, 22 sayfa. Hukuken bağlayıcı olan Almanca sürümdür.", open: "Sözleşmeyi yeni sekmede aç", dl: "PDF indir", contact: "İletişim (itch.io)", mail: "E-posta gönder", fallback: "Cihazın burada PDF gösteremiyor. Sözleşmeyi düğmeyle aç." },
+            ar: { link: "هل تريد شراء اللعبة ومواصلة برمجتها معي؟", title: "تسلَّم اللعبة وطوِّرها معي", back: "رجوع", lang: "لغة هذه الصفحة",
+                secs: [
+                    ["ما هي CardGolf 3D؟", "CardGolf 3D لعبة غولف مصغّر ثلاثية الأبعاد بمظهر الكرتون المصنوع يدويًا. فيها مستويات للاعب واحد ووضع العالم المفتوح واللعب الجماعي ومتجر لتصاميم الكرات والمضارب وورشة للمحتوى الذي يصنعه اللاعبون وإنجازات وتحديث لعيد الميلاد. تعمل في المتصفح وكنسخة لسطح المكتب ومتوفرة بعشر لغات. طوّرتها أنا، Nicominecit."],
+                    ["ما هو هذا العرض؟", "أبحث عن شريك يبيع اللعبة ويسوّق لها ويطوّرها معي. العقد أدناه ينظّم شراكة ترخيص وتوزيع: تحصل على حق توزيع اللعبة، وتبقى حقوق اللعبة لدي. نقل جميع الحقوق بالكامل غير مشمول، لكن يمكن مناقشته بشكل منفصل."],
+                    ["ماذا تحصل عليه", "حق بيع اللعبة والترويج لها في المنطقة المتفق عليها وعلى المنصات المتفق عليها. نسخ جاهزة وشعار ولقطات شاشة ونصوص المتجر بعشر لغات. إصلاحات وتحديثات مني. تخطيط مشترك لمحتوى جديد مثل المستويات والفعاليات والتصاميم؛ وأقرر أنا كمطوّر نطاقه وتوقيته. وكشريك يُذكر اسمك في صفحة المتجر وفي اللعبة."],
+                    ["ما الذي يبقى لدي", "حقوق المؤلف والشيفرة المصدرية والعنوان والشعار والعلامة التجارية والبضائع الدعائية والأجزاء التالية وحقوق الأفلام والإعلام والاستخدام لتدريب الذكاء الاصطناعي. لا تُسلَّم الشيفرة المصدرية، ولا يحق لك تغيير محتوى اللعبة."],
+                    ["المال: كيف يُقسَّم", "أحصل على 25% من صافي الإيرادات. وعند بيع 5000 نسخة تنخفض حصتي إلى 15% من كل الإيرادات اللاحقة (دون أثر رجعي). صافي الإيرادات هو الدخل بعد خصم ضريبة القيمة المضافة ورسوم المنصة والدفع والمبالغ المستردة فعليًا. والباقي لك، أي 75% أو 85%. المحاسبة كل ربع سنة والدفع بعد 30 يومًا من نهاية الربع. ولي حق التدقيق في كشوف الحساب."],
+                    ["التزاماتك", "يجب إطلاق اللعبة خلال شهرين من التوقيع وإبقاؤها متاحة دائمًا. وتسوّق لها بنشاط: خطة تسويق وصفحة متجر كاملة مع إعلان ترويجي وحملة إطلاق وإجراءان تسويقيان على الأقل كل ربع سنة. ويجب تحقيق 500 يورو على الأقل من صافي الإيرادات في كل سنة تعاقدية. وإلا يحق لي إنهاء العقد، فتعود الحقوق إليّ وتنتهي الحصرية المتفق عليها."],
+                    ["المدة والانتهاء", "ندوّن المدة معًا في العقد. بعدها يتجدد لسنة في كل مرة ما لم يُرسل أحد إشعار إنهاء قبل ثلاثة أشهر. عند انتهاء العقد تعود كل الحقوق إليّ؛ ويمكنني منح مهلة لتصريف المخزون حتى ستة أشهر. تبقى النسخ المباعة صالحة للاستخدام لدى المشترين."],
+                    ["ملاحظات مهمة", "هذه ليست استشارة قانونية. يُرجى عرض العقد على محامٍ قبل التوقيع. النص الألماني للعقد وحده ملزم قانونًا، وهذه الترجمات للاطلاع فقط. تحتوي اللعبة أيضًا على محتوى لأطراف ثالثة (الملحق C في العقد). وبعضه، مثل الإشارات إلى علامات أو أشخاص معروفين، يجب الحصول على موافقة بشأنه أو استبداله قبل التوزيع."],
+                    ["ما الخطوة التالية", "اقرأ العقد أدناه على مهل. إذا كنت مهتمًا أو لديك أسئلة فتواصل معي. ثم نملأ الحقول المتبقية معًا (الأسماء والمنصات والمنطقة والمدة) ونوقّع."]
+                ],
+                contract: "العقد", contractNote: "عقد ترخيص وتوزيع، 22 صفحة. النسخة الألمانية هي الملزمة قانونًا.", open: "افتح العقد في تبويب جديد", dl: "تنزيل PDF", contact: "تواصل (itch.io)", mail: "إرسال بريد", fallback: "جهازك لا يعرض ملفات PDF هنا. افتح العقد بالزر." },
+            fr: { link: "Acheter le jeu et continuer à le programmer avec moi ?", title: "Reprendre le jeu et le développer ensemble", back: "Retour", lang: "Langue de cette page",
+                secs: [
+                    ["Qu'est-ce que CardGolf 3D ?", "CardGolf 3D est un mini-golf en 3D à l'aspect carton fait main. Il propose des niveaux solo, un mode monde ouvert, du multijoueur, une boutique de designs de balles et de clubs, un atelier de contenus créés par les joueurs, des succès et une mise à jour de Noël. Il fonctionne dans le navigateur et en version bureau et existe en dix langues. C'est moi, Nicominecit, qui l'ai développé."],
+                    ["De quoi s'agit-il ?", "Je cherche un partenaire qui vende et promeuve le jeu et le fasse évoluer avec moi. Le contrat ci-dessous organise un partenariat de licence et de distribution : tu obtiens le droit de distribuer le jeu, les droits sur le jeu restent chez moi. Une cession complète de tous les droits n'en fait pas partie, mais peut être discutée séparément."],
+                    ["Ce que tu obtiens", "Le droit de vendre et de promouvoir le jeu sur le territoire et les plateformes convenus. Des builds prêts, le logo, des captures d'écran et des textes de boutique en dix langues. Des corrections et des mises à jour de ma part. Une planification commune de nouveaux contenus (niveaux, événements, designs) ; en tant que développeur, je décide de l'ampleur et du calendrier. En tant que partenaire, tu es cité sur la page de la boutique et dans le jeu."],
+                    ["Ce qui reste chez moi", "Le droit d'auteur, le code source, le titre, le logo et la marque, le merchandising, les suites, les droits cinéma et médias ainsi que l'usage pour l'entraînement d'IA. Le code source n'est pas remis et tu ne peux pas modifier le contenu du jeu."],
+                    ["Argent : le partage", "Je reçois 25 % du chiffre d'affaires net. Dès que 5 000 exemplaires sont vendus, ma part passe à 15 % pour tous les revenus suivants (sans effet rétroactif). Le chiffre d'affaires net est le revenu après déduction de la TVA, des frais de plateforme et de paiement et des remboursements effectivement versés. Tu gardes le reste, soit 75 % ou 85 %. Le décompte est trimestriel et le paiement est dû 30 jours après la fin du trimestre. J'ai un droit de contrôle sur les décomptes."],
+                    ["Tes obligations", "Le jeu doit être publié dans les deux mois suivant la signature et rester disponible. Tu le promeus activement : plan marketing, page de boutique complète avec bande-annonce, campagne de lancement et au moins deux actions marketing par trimestre. Au moins 500 € de chiffre d'affaires net doivent être atteints par année de contrat. Sinon, je peux résilier ; les droits me reviennent et l'exclusivité convenue prend fin."],
+                    ["Durée et fin", "Nous fixons la durée ensemble dans le contrat. Ensuite, il se renouvelle d'un an à chaque fois, sauf préavis de trois mois. À la fin du contrat, tous les droits me reviennent ; je peux accorder un délai d'écoulement des stocks de six mois maximum. Les exemplaires déjà vendus restent utilisables par les acheteurs."],
+                    ["Remarques importantes", "Ceci n'est pas un conseil juridique. Fais relire le contrat par un avocat avant de signer. Seul le texte allemand du contrat fait foi ; ces traductions sont données à titre d'information. Le jeu contient aussi des contenus de tiers (annexe C du contrat). Certains, par exemple des références à des marques ou personnes connues, doivent être autorisés ou remplacés avant la distribution."],
+                    ["Et ensuite ?", "Lis tranquillement le contrat ci-dessous. Si tu es intéressé ou as des questions, contacte-moi. Nous remplirons ensuite ensemble les champs ouverts (noms, plateformes, territoire, durée) et signerons."]
+                ],
+                contract: "Le contrat", contractNote: "Contrat de licence et de distribution, 22 pages. La version allemande fait foi.", open: "Ouvrir le contrat dans un nouvel onglet", dl: "Télécharger le PDF", contact: "Contact (itch.io)", mail: "Envoyer un e-mail", fallback: "Ton appareil n'affiche pas les PDF ici. Ouvre le contrat avec le bouton." },
+            ja: { link: "ゲームを買って、私と一緒に開発を続けませんか？", title: "ゲームを引き継いで一緒に育てる", back: "戻る", lang: "このページの言語",
+                secs: [
+                    ["CardGolf 3D とは？", "CardGolf 3D は、手作りの段ボール風の見た目が特徴の3Dミニゴルフゲームです。シングルプレイのレベル、オープンワールドモード、マルチプレイ、ボールとクラブのデザインを扱うショップ、ユーザー制作コンテンツのワークショップ、実績、クリスマスアップデートがあります。ブラウザとデスクトップ版で動作し、10言語に対応しています。開発したのは私、Nicominecit です。"],
+                    ["このご提案について", "ゲームを販売・宣伝し、私と一緒に開発を続けてくれるパートナーを探しています。下の契約書は、ライセンスと販売のパートナーシップを定めるものです。あなたはゲームを販売する権利を得て、ゲームの権利は私に残ります。全権利の完全な譲渡は含まれていませんが、別途ご相談できます。"],
+                    ["あなたが得られるもの", "合意した地域・プラットフォームでゲームを販売・宣伝する権利。10言語のビルド、ロゴ、スクリーンショット、ストア用テキスト。私によるバグ修正とアップデート。レベル、イベント、デザインなど新しい内容の共同計画（範囲と時期は開発者として私が決めます）。パートナーとしてストアページとゲーム内にクレジットされます。"],
+                    ["私に残るもの", "著作権、ソースコード、タイトル、ロゴ、商標、グッズ展開、続編、映画・メディアの権利、AI学習への利用。ソースコードは渡されず、ゲームの内容を変更することもできません。"],
+                    ["お金：分配のしかた", "私は純収益の25％を受け取ります。5,000本が売れた時点から、それ以降の収益については私の取り分が15％に下がります（遡及はしません）。純収益とは、付加価値税、プラットフォーム手数料・決済手数料、実際に返金された額を差し引いた収入です。残りはあなたのもので、75％または85％です。精算は四半期ごとで、四半期終了後30日以内に支払います。私には精算内容を確認する権利があります。"],
+                    ["あなたの義務", "署名から2か月以内にゲームを公開し、継続して購入可能にします。積極的に宣伝します（マーケティング計画、トレーラー付きの完全なストアページ、ローンチキャンペーン、四半期ごとに2回以上の施策）。契約年ごとに純収益で最低500ユーロを達成する必要があります。達成できない場合、私は解約でき、権利は私に戻り、合意した独占権は終了します。"],
+                    ["期間と終了", "期間は一緒に契約書へ記入します。その後は、3か月前までに解約の通知がない限り、1年ずつ自動更新されます。契約終了時にはすべての権利が私に戻ります。最長6か月の在庫販売期間を認めることもあります。すでに販売されたコピーは購入者が引き続き利用できます。"],
+                    ["重要なお知らせ", "これは法的助言ではありません。署名の前に必ず弁護士に契約書を確認してもらってください。法的に有効なのはドイツ語の契約書のみで、この翻訳は情報提供のためのものです。ゲームには第三者のコンテンツも含まれています（契約書の付属書C）。有名な作品や人物への言及など一部は、販売前に許諾を得るか差し替える必要があります。"],
+                    ["今後の流れ", "下の契約書をゆっくりお読みください。ご興味やご質問があれば、ご連絡ください。その後、空欄（氏名、プラットフォーム、地域、期間）を一緒に埋めて署名します。"]
+                ],
+                contract: "契約書", contractNote: "ライセンス・販売契約書（22ページ）。法的に有効なのはドイツ語版です。", open: "契約書を新しいタブで開く", dl: "PDFをダウンロード", contact: "連絡する（itch.io）", mail: "メールを送る", fallback: "お使いの端末ではここにPDFを表示できません。ボタンから契約書を開いてください。" },
+            zh: { link: "购买游戏并和我一起继续开发？", title: "接手游戏，共同开发", back: "返回", lang: "本页语言",
+                secs: [
+                    ["CardGolf 3D 是什么？", "CardGolf 3D 是一款手工纸板风格的3D迷你高尔夫游戏。游戏包含单人关卡、开放世界模式、多人模式、球和球杆设计商店、玩家自制内容工坊、成就以及圣诞更新。它可在浏览器和桌面版中运行，支持十种语言。游戏由我，Nicominecit，开发。"],
+                    ["这个提议是什么？", "我正在寻找一位合作伙伴，负责销售和推广游戏，并与我一起继续开发。下面的合同约定的是授权与发行合作：你获得发行游戏的权利，游戏的权利仍归我所有。合同不包含全部权利的完全转让，但可以另行商谈。"],
+                    ["你将获得什么", "在约定地区和约定平台销售和推广游戏的权利。十种语言的成品版本、徽标、截图和商店文案。我提供的错误修复和更新。共同规划新内容，如关卡、活动和设计；范围和时间由我作为开发者决定。作为合作伙伴，你会在商店页面和游戏中被署名。"],
+                    ["哪些仍归我", "著作权、源代码、名称、徽标和商标、周边商品、续作、影视和媒体权利，以及用于AI训练的使用权。源代码不会交付，你也不得更改游戏内容。"],
+                    ["资金：如何分配", "我获得净收入的25%。累计售出5,000份后，之后的所有收入我的份额降为15%（不追溯）。净收入是扣除增值税、平台和支付手续费以及实际退款后的收入。其余归你，即75%或85%。每季度结算一次，季度结束后30天内付款。我有权审核结算报表。"],
+                    ["你的义务", "游戏须在签约后两个月内上线，并持续可购买。你需要积极推广：营销计划、带预告片的完整商店页面、上线推广活动，以及每季度至少两项营销措施。每个合同年度至少要达到500欧元的净收入。若未达到，我可以解约；权利将归还给我，约定的独家权也随之终止。"],
+                    ["期限与终止", "期限由我们一起写入合同。之后每次自动续期一年，除非任何一方提前三个月通知解约。合同结束时，所有权利归还给我；我可以给予最长六个月的清库期。已售出的副本买家仍可继续使用。"],
+                    ["重要提示", "这不是法律意见。请在签字前请律师审阅合同。只有德语合同文本具有法律效力，这些译文仅供参考。游戏中也包含第三方内容（合同附件C）。其中一部分，例如对知名品牌或人物的引用，必须在发行前获得许可或被替换。"],
+                    ["接下来", "请慢慢阅读下面的合同。如果你有兴趣或有问题，请联系我。然后我们一起填写空白项（姓名、平台、地区、期限）并签字。"]
+                ],
+                contract: "合同", contractNote: "授权与发行合同，共22页。具有法律效力的是德语版本。", open: "在新标签页打开合同", dl: "下载PDF", contact: "联系（itch.io）", mail: "发送邮件", fallback: "你的设备无法在此显示PDF，请用按钮打开合同。" },
+            ko: { link: "게임을 사서 저와 함께 계속 개발하시겠어요?", title: "게임을 인수해 함께 발전시키기", back: "뒤로", lang: "이 페이지의 언어",
+                secs: [
+                    ["CardGolf 3D란?", "CardGolf 3D는 수제 골판지 느낌의 3D 미니 골프 게임입니다. 싱글 플레이 레벨, 오픈 월드 모드, 멀티플레이, 공과 클럽 디자인 상점, 유저 제작 콘텐츠 워크숍, 업적, 크리스마스 업데이트가 있습니다. 브라우저와 데스크톱 버전으로 실행되며 10개 언어를 지원합니다. 개발자는 저, Nicominecit입니다."],
+                    ["이 제안은 무엇인가요?", "게임을 판매·홍보하고 저와 함께 계속 개발할 파트너를 찾고 있습니다. 아래 계약서는 라이선스 및 유통 파트너십을 규정합니다. 귀하는 게임을 유통할 권리를 얻고, 게임에 대한 권리는 제게 남습니다. 모든 권리의 완전한 양도는 포함되지 않지만 별도로 논의할 수 있습니다."],
+                    ["받게 되는 것", "합의한 지역과 플랫폼에서 게임을 판매하고 홍보할 권리. 10개 언어의 완성 빌드, 로고, 스크린샷, 스토어 문구. 제가 제공하는 버그 수정과 업데이트. 레벨, 이벤트, 디자인 같은 새 콘텐츠의 공동 기획(범위와 시기는 개발자인 제가 결정합니다). 파트너로서 스토어 페이지와 게임 안에 이름이 표시됩니다."],
+                    ["제게 남는 것", "저작권, 소스 코드, 제목, 로고와 상표, 굿즈, 후속작, 영화·미디어 권리, AI 학습 목적 이용. 소스 코드는 제공되지 않으며 게임 내용을 변경할 수 없습니다."],
+                    ["수익 분배 방식", "저는 순수익의 25%를 받습니다. 5,000개가 판매되면 이후 모든 수익에 대한 제 몫은 15%로 낮아집니다(소급 적용 없음). 순수익은 부가가치세, 플랫폼·결제 수수료, 실제 환불액을 뺀 수입입니다. 나머지는 귀하의 몫으로 75% 또는 85%입니다. 정산은 분기별이며 분기 종료 후 30일 이내에 지급합니다. 저는 정산 내역을 감사할 권리가 있습니다."],
+                    ["귀하의 의무", "서명 후 2개월 이내에 게임을 출시하고 계속 구매할 수 있게 유지해야 합니다. 적극적으로 마케팅합니다(마케팅 계획, 트레일러가 포함된 완성된 스토어 페이지, 출시 캠페인, 분기당 최소 2회의 마케팅 활동). 계약 연도마다 순수익 최소 500유로를 달성해야 합니다. 달성하지 못하면 제가 해지할 수 있으며, 권리는 제게 돌아오고 합의된 독점권도 종료됩니다."],
+                    ["기간과 종료", "기간은 함께 계약서에 기입합니다. 이후에는 3개월 전에 해지 통보가 없으면 매번 1년씩 연장됩니다. 계약이 끝나면 모든 권리가 제게 돌아오며, 최대 6개월의 재고 소진 기간을 허용할 수 있습니다. 이미 판매된 사본은 구매자가 계속 사용할 수 있습니다."],
+                    ["중요 안내", "이것은 법률 자문이 아닙니다. 서명 전에 반드시 변호사에게 계약서를 검토받으세요. 법적 효력이 있는 것은 독일어 계약서뿐이며, 이 번역은 참고용입니다. 게임에는 제3자의 콘텐츠도 포함되어 있습니다(계약서 부속서 C). 유명 브랜드나 인물에 대한 언급 등 일부는 유통 전에 허가를 받거나 교체해야 합니다."],
+                    ["다음 단계", "아래 계약서를 천천히 읽어 보세요. 관심이 있거나 질문이 있으면 연락 주세요. 그다음 빈칸(이름, 플랫폼, 지역, 기간)을 함께 채우고 서명합니다."]
+                ],
+                contract: "계약서", contractNote: "라이선스 및 유통 계약서, 22쪽. 법적 효력은 독일어 버전에 있습니다.", open: "계약서를 새 탭에서 열기", dl: "PDF 다운로드", contact: "문의 (itch.io)", mail: "이메일 보내기", fallback: "이 기기에서는 PDF를 표시할 수 없습니다. 버튼으로 계약서를 열어 주세요." }
+        };
+        const BUY_DISCORD = 'nicominecith';
+        const BUY_COPY = { de:['Kopieren','Kopiert!'], en:['Copy','Copied!'], ru:['Копировать','Скопировано!'], es:['Copiar','¡Copiado!'], tr:['Kopyala','Kopyalandı!'], ar:['نسخ','تم النسخ!'], fr:['Copier','Copié !'], ja:['コピー','コピーしました！'], zh:['复制','已复制！'], ko:['복사','복사됨!'] };
+        function buyCopyDiscord(btn) {
+            const l = BUY_COPY[buyPageLang] || BUY_COPY.en;
+            const done = () => { btn.textContent = '✔ ' + l[1]; setTimeout(() => { btn.textContent = '📋 ' + l[0]; }, 1800); };
+            try { navigator.clipboard.writeText(BUY_DISCORD).then(done, done); } catch (e) { done(); }
+        }
+        let buyPageLang = 'de';
+        function buyUiLang() { const l = (typeof savePath !== 'undefined' && savePath && savePath.language) || 'de'; return BUY_I18N[l] ? l : 'en'; }
+        function updateBuyLink() {
+            const el = document.getElementById('buy-link');
+            if (el) el.textContent = '💬 ' + BUY_I18N[buyUiLang()].link;
+        }
+        function renderBuyPage() {
+            const T = BUY_I18N[buyPageLang] || BUY_I18N.en, rtl = buyPageLang === 'ar';
+            const root = document.getElementById('buy-content'); if (!root) return;
+            const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+            const canEmbed = navigator.pdfViewerEnabled !== false && !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && window.innerWidth > 760;
+            const opts = Object.keys(BUY_I18N).map(k => `<option value="${k}"${k === buyPageLang ? ' selected' : ''}>${({de:'🇩🇪 Deutsch',en:'🇬🇧 English',ru:'🇷🇺 Русский',es:'🇪🇸 Español',tr:'🇹🇷 Türkçe',ar:'🇸🇦 العربية',fr:'🇫🇷 Français',ja:'🇯🇵 日本語',zh:'🇨🇳 中文',ko:'🇰🇷 한국어'})[k]}</option>`).join('');
+            root.setAttribute('dir', rtl ? 'rtl' : 'ltr');
+            root.style.textAlign = rtl ? 'right' : 'left';
+            root.innerHTML =
+                `<h2 style="margin:0 0 6px;color:#fbe9e7;text-align:center">${esc(T.title)}</h2>` +
+                `<div style="display:flex;justify-content:center;align-items:center;gap:8px;margin:0 0 14px;flex-wrap:wrap;color:#bcaaa4;font-size:.8rem"><label for="buy-lang">${esc(T.lang)}</label><select id="buy-lang" style="background:#5d4037;border:2px solid rgba(255,255,255,.15);color:#fbe9e7;padding:6px 10px;border-radius:6px;font-weight:bold" onchange="buyPageLang=this.value;renderBuyPage()">${opts}</select></div>` +
+                T.secs.map((s, i) => `<section style="background:rgba(0,0,0,.25);border:3px dashed #8d6e63;border-radius:4px;padding:14px 16px;margin:0 0 12px"><h3 style="margin:0 0 6px;color:#ffcc80;font-size:1.02rem">${i + 1}. ${esc(s[0])}</h3><p style="margin:0;color:#efebe9;line-height:1.6;font-size:.94rem">${esc(s[1])}</p></section>`).join('') +
+                `<section style="background:rgba(255,204,128,.1);border:3px solid #ffa726;border-radius:6px;padding:14px 16px;margin:6px 0 14px"><h3 style="margin:0 0 4px;color:#ffcc80">📄 ${esc(T.contract)}</h3><p style="margin:0 0 10px;color:#efebe9;font-size:.88rem;line-height:1.5">${esc(T.contractNote)}</p>` +
+                `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a class="btn" style="text-decoration:none;display:inline-block;width:auto;padding:10px 16px" href="${BUY_PDF}" target="_blank" rel="noopener">📄 ${esc(T.open)}</a><a class="btn" style="text-decoration:none;display:inline-block;width:auto;padding:10px 16px;background:linear-gradient(145deg,#ffcc80,#ffa726);color:#3e2723" href="${BUY_PDF}" download>⬇️ ${esc(T.dl)}</a></div>` +
+                (canEmbed ? `<iframe title="${esc(T.contract)}" src="${BUY_PDF}#view=FitH" style="width:100%;height:68vh;min-height:420px;border:0;border-radius:4px;background:#fff;margin-top:12px"></iframe>` : `<p style="margin:12px 0 0;color:#bcaaa4;font-size:.8rem;text-align:center">${esc(T.fallback)}</p>`) + `</section>` +
+                `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin-bottom:10px;padding:10px 12px;background:rgba(88,101,242,.18);border:2px solid #7289da;border-radius:8px"><span style="font-weight:700;color:#e8eaff">🎮 Discord:</span><b style="color:#fff;font-size:1.05rem;letter-spacing:.3px;user-select:all;direction:ltr">${BUY_DISCORD}</b><button class="btn" style="width:auto;padding:6px 12px;font-size:.8rem;background:#7289da;color:#fff" onclick="buyCopyDiscord(this)">📋 ${(BUY_COPY[buyPageLang]||BUY_COPY.en)[0]}</button></div>` +
+                `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:6px"><a class="btn" style="text-decoration:none;display:inline-block;width:auto;padding:10px 16px;background:#a5d6a7" href="${BUY_ITCH}" target="_blank" rel="noopener">💬 ${esc(T.contact)}</a>` +
+                (BUY_CONTACT_EMAIL ? `<a class="btn" style="text-decoration:none;display:inline-block;width:auto;padding:10px 16px;background:#a5d6a7" href="mailto:${BUY_CONTACT_EMAIL}">✉️ ${esc(T.mail)}</a>` : '') + `</div>`;
+            const bb = document.getElementById('btn-buy-back'); if (bb) bb.textContent = T.back;
+        }
+        function openBuyInfo() { buyPageLang = buyUiLang(); renderBuyPage(); showMenu('buy'); const sc = document.getElementById('menu-buy'); if (sc) sc.scrollTop = 0; }
+
         function showMenu(id) {
             gameState = id;
             document.querySelectorAll('.menu-screen').forEach(m => m.classList.remove('active'));
             // itch.io-Badge auf dem Handy nur im Hauptmenü zeigen
             const itchBadge = document.getElementById('itch-badge');
             if (itchBadge) itchBadge.classList.toggle('itch-hidden-mobile', id !== 'main');
+            const buyLinkEl = document.getElementById('buy-link');
+            if (buyLinkEl) { buyLinkEl.style.display = (id === 'main') ? '' : 'none'; if (id === 'main') updateBuyLink(); }
             // Steuerung zurücksetzen
             isDragging = false;
             isRightDragging = false;
