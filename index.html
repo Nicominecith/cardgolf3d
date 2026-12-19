@@ -4555,6 +4555,7 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
         }
         function buildClub(cid) {
             const clubGroup = new THREE.Group();
+            if (window.cgClubDesign && cgClubDesign[cid]) { cgClubDesign[cid](clubGroup); return clubGroup; }
             
             if (cid === 'uchiha') {
                 const uGroup = new THREE.Group();
@@ -10797,6 +10798,15 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
             if (d.id === 'davi') { m.color.set(0xffffff); m.map = daviTexture(); }
             return new THREE.Mesh(new THREE.SphereGeometry(BR, 40, 28), m);
         }
+        function clubFrame(w, c, cam) {
+            const u = new THREE.Box3(); c.updateMatrixWorld(true);
+            c.traverse(n => { if (n.isMesh) { const b = new THREE.Box3().setFromObject(n); if (b.max.y < 2.0) u.union(b); } });
+            if (u.isEmpty()) u.setFromObject(c);
+            const P = u.getCenter(new THREE.Vector3()), S = u.getSize(new THREE.Vector3());
+            P.applyEuler(new THREE.Euler(0, 0, .75)); w.position.copy(P).negate();
+            const rad = Math.max(S.x, S.y, S.z) * .8, dist = rad / Math.sin(cam.fov * Math.PI / 360) * 1.05;
+            cam.position.set(0, rad * .1, dist); cam.lookAt(0, 0, 0); cam.near = .05; cam.far = dist * 4; cam.updateProjectionMatrix();
+        }
         const trailDef = id => TRAILS.find(t => t.id === id);
         function trailSprite(def, k, i, pos) {
             const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: trailTexture(def.shape), transparent: true, depthWrite: false }));
@@ -10807,7 +10817,7 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
         }
         function modelFor(type, desc, sc) { // liefert {root, frame}
             if (type === 'ball') return { root: ballModel(desc) };
-            if (type === 'club') { const g = new THREE.Group(), c = buildClub(desc || 'wood'); c.rotation.z = .75; g.add(c); return { root: g }; }
+            if (type === 'club') { const g = new THREE.Group(), w = new THREE.Group(), c = buildClub(desc || 'wood'); w.rotation.z = .75; w.add(c); g.add(w); return { root: g, frame: cam => clubFrame(w, c, cam) }; }
             const g = new THREE.Group(), def = trailDef(desc);
             const b = ballModel(descOf(savePath.currentSkin || 'white')); b.position.set(1.7, -.35, 0); g.add(b);
             if (def) for (let i = 0; i < 16; i++) { const k = i / 16, x = 1.7 - k * 3.6; g.add(trailSprite(def, k * .95, i, new THREE.Vector3(x, -.35 + Math.sin(k * 5) * .35 + def.rise * k * .5, 0))); }
@@ -10818,7 +10828,7 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
             if (cache.has(key)) return cache.get(key);
             const r = rend(); if (!r) return null;
             const sc = cgSetupScene(r), cam = new THREE.PerspectiveCamera(32, 1, .1, 60), m = modelFor(type, desc);
-            sc.add(m.root); cgFrame(m.root, cam); r.render(sc, cam);
+            sc.add(m.root); if (m.frame) m.frame(cam); else cgFrame(m.root, cam); r.render(sc, cam);
             const u = r.domElement.toDataURL('image/png'); disp(m.root); cache.set(key, u); return u;
         }
         const queue = []; let pumping = false;
@@ -10851,11 +10861,11 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
             L.sc = L.sc || cgSetupScene(L.r);
             const g = new THREE.Group(); L.ball = null;
             if (type === 'ball') g.add(ballModel(descOf(id)));
-            else if (type === 'club') { const c = buildClub(id), w = new THREE.Group(); c.rotation.z = .75; w.add(c); g.add(w); }
+            else if (type === 'club') { const c = buildClub(id), w = new THREE.Group(); w.rotation.z = .75; w.add(c); g.add(w); L.clubFrame = () => clubFrame(w, c, L.cam); }
             else { L.ball = ballModel(descOf(savePath.currentSkin || 'white')); g.add(L.ball); }
             L.sc.add(g); L.pivot = g;
             if (type === 'trail') { L.cam.position.set(0, .8, 9.5); L.cam.lookAt(0, 0, 0); }
-            else { g.updateMatrixWorld(true); const hold = new THREE.Group(); const m = g.children[0]; cgFrame(m, L.cam); }
+            else if (type === 'club') L.clubFrame(); else cgFrame(g.children[0], L.cam);
             let nm = '';
             if (type === 'ball') { const s = ballSkins.find(x => x.id === id); nm = s ? ((s.names && (s.names[lang()] || s.names.en)) || id) : id; }
             else if (type === 'club') { const s = clubSkins.find(x => x.id === id); nm = s ? ((s.names && (s.names[lang()] || s.names.en)) || id) : id; }
@@ -11019,6 +11029,64 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
         };
         setInterval(() => { if (document.hidden || !tok() || !savePath.twitchId) return; if (Date.now() - FR.last > (FR.open ? 15000 : 45000) || FR.sig !== JSON.stringify(myProfile()) + roomNow() + showRoom()) sync(); }, 5000);
         setTimeout(() => { chipRefresh(); if (tok() && savePath.twitchId) sync(); }, 1200);
+    })();
+    </script>
+    <script>
+    // ===== Einzigartige Schlägerdesigns (v29) =====
+    (function () {
+        'use strict';
+        const G = THREE, H = Math.PI / 2;
+        const M = (c, o) => { const m = new G.MeshStandardMaterial(Object.assign({ color: c, roughness: .5, metalness: .2 }, o || {})); m.metalness = Math.min(m.metalness, .5); m.roughness = Math.max(m.roughness, .22); return m; };
+        const E = (c, i) => M(c, { emissive: c, emissiveIntensity: i == null ? .8 : i, roughness: .4, metalness: .1 });
+        const GL = (c, o) => M(c, Object.assign({ transparent: true, opacity: .78, roughness: .08, metalness: .1, emissive: c, emissiveIntensity: .3 }, o || {}));
+        const A = (g, geo, m, x, y, z, rx, ry, rz) => { const o = new G.Mesh(geo, m); o.position.set(x || 0, y || 0, z || 0); o.rotation.set(rx || 0, ry || 0, rz || 0); g.add(o); return o; };
+        const bx = (w, h, d) => new G.BoxGeometry(w, h, d), cy = (a, b, h, s) => new G.CylinderGeometry(a, b, h, s || 18), sp = r => new G.SphereGeometry(r, 22, 16), to = (r, t, s, arc) => new G.TorusGeometry(r, t, 10, s || 28, arc || Math.PI * 2), co = (r, h, s) => new G.ConeGeometry(r, h, s || 12);
+        // Kopfprofil (a = entlang des Schlägers, b = Höhe) -> Körper, dünn in x
+        function pr(pts, d) { const s = new G.Shape(); pts.forEach((p, i) => i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1])); const geo = new G.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: .025, bevelThickness: .025, bevelSegments: 2 }); geo.translate(0, 0, -d / 2); geo.rotateY(H); return geo; }
+        function sh(g, c, o) {
+            o = o || {}; const r = o.r || .1, y0 = .8;
+            A(g, cy(r, r, 6 - y0), M(c, { metalness: o.m == null ? .6 : o.m, roughness: o.rg || .35 }), 0, (6 + y0) / 2, 0);
+            if (o.grip) A(g, cy(r * 1.4, r * 1.4, 1.5), M(o.grip, { roughness: .9, metalness: 0 }), 0, 5.25, 0);
+            (o.rings || []).forEach((c2, i) => A(g, cy(r * 1.5, r * 1.5, .12), o.glow ? E(c2, .9) : M(c2, { metalness: .8, roughness: .25 }), 0, 1.5 + i * .8, 0));
+        }
+        function stripes(g, cols, r, n, m) { const h = 5.2 / n; for (let i = 0; i < n; i++) A(g, cy(r, r, h + .01), M(cols[i % cols.length], { metalness: m == null ? .1 : m, roughness: .4 }), 0, .8 + h * (i + .5), 0); }
+        let _w = null;
+        function woodTex() { if (_w) return _w; const c = document.createElement('canvas'); c.width = 128; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#8d5a33'; x.fillRect(0, 0, 128, 128); for (let i = 0; i < 40; i++) { x.strokeStyle = i % 2 ? 'rgba(60,30,10,.35)' : 'rgba(200,140,80,.3)'; x.lineWidth = 1 + Math.random() * 2; x.beginPath(); const y = Math.random() * 128; x.moveTo(0, y); x.bezierCurveTo(40, y + 8, 80, y - 8, 128, y + 3); x.stroke(); } return _w = new G.CanvasTexture(c); }
+        const D = {
+            wood(g) { sh(g, 0x8d6e63, { m: .05, grip: 0x3e2723 }); A(g, bx(.4, .8, 1.5), M(0xffffff, { map: woodTex(), roughness: .7, metalness: 0 }), 0, .4, 0); A(g, bx(.44, .1, 1.5), M(0xb08d57, { metalness: .8, roughness: .3 }), 0, .05, 0); A(g, bx(.03, .3, .5), M(0xffffff), .21, .45, 0); },
+            iron(g) { sh(g, 0xb0bec5, { grip: 0x212121 }); A(g, pr([[-.85, 0], [.85, 0], [.65, 1], [-.8, .7]], .25), M(0x95a5a6, { metalness: .9, roughness: .3 })); for (let i = 0; i < 5; i++) A(g, bx(.03, .04, 1.3), M(0x546e7a), .15, .15 + i * .13, 0); A(g, cy(.14, .14, .35), M(0x95a5a6, { metalness: .9 }), 0, .95, 0); },
+            steel(g) { sh(g, 0xcfd8dc, { grip: 0x37474f }); A(g, cy(.42, .42, 1.5, 28), M(0xbdc3c7, { metalness: 1, roughness: .12 }), 0, .45, 0, H); [-.75, .75].forEach(z => A(g, cy(.3, .3, .06, 24), M(0x37474f, { metalness: .9 }), 0, .45, z, H)); A(g, bx(.08, .02, 1.2), M(0xffffff), 0, .88, 0); },
+            carbon(g) { let t = null; try { t = carbonTexture(); } catch (e) { } sh(g, 0x1c1c1c, { m: .3, rings: [0xe53935] }); A(g, bx(.4, .75, 1.5), M(0xffffff, { map: t, color: t ? 0xffffff : 0x2c3e50, roughness: .25, metalness: .6 }), 0, .4, 0); A(g, bx(.42, .08, 1.5), E(0xe53935, .5), 0, .78, 0); A(g, bx(.42, .08, 1.5), E(0xe53935, .5), 0, .02, 0); },
+            plastic(g) { sh(g, 0xffffff, { r: .14, m: 0, grip: 0xff5252 }); A(g, bx(.4, .7, 1.2), M(0xffeb3b, { roughness: .25, metalness: 0 }), 0, .4, 0); [-.6, .6].forEach(z => A(g, sp(.36), M(0x29b6f6, { roughness: .25, metalness: 0 }), 0, .4, z)); },
+            platinum(g) { sh(g, 0xe5e4e2, { m: .9, rings: [0xb0bec5, 0xb0bec5] }); A(g, pr([[-.85, 0], [0, .38], [.85, 0], [.85, .62], [0, 1], [-.85, .62]], .3), M(0xe5e4e2, { metalness: 1, roughness: .1 })); A(g, bx(.34, .06, 1.2), E(0x90caf9, .6), 0, .62, 0); },
+            diamond(g) { sh(g, 0xe0f7fa, { m: .3, rings: [0x80deea, 0x80deea, 0x80deea] }); const d = A(g, new G.OctahedronGeometry(.62), GL(0xb9f2ff), 0, .5, 0); d.scale.set(.5, .9, 1.45); A(g, new G.OctahedronGeometry(.3), E(0xffffff, .8), 0, .5, 0).scale.set(.5, 1, 1.6); },
+            golden(g) { sh(g, 0xf1c40f, { m: 1, rings: [0xffe082, 0xffe082] }); const m = M(0xf1c40f, { metalness: 1, roughness: .18 }); A(g, cy(.62, .62, .28, 36), m, 0, .62, 0, 0, 0, H); A(g, to(.45, .05, 36), M(0xffd54f, { metalness: 1, roughness: .2 }), .16, .62, 0, 0, H); A(g, sp(.13), E(0xd50000, .7), .2, .62, 0); },
+            laser(g) { sh(g, 0x212121, { m: .8, rings: [0xff1744, 0xff1744], glow: 1 }); A(g, bx(.4, .7, 1.5), M(0x0d0d0d, { metalness: .9, roughness: .2 }), 0, .4, 0); A(g, bx(.44, .05, 1.4), E(0xff0000, 1.2), 0, .55, 0); A(g, bx(.44, .05, 1.4), E(0xff0000, 1.2), 0, .25, 0); A(g, cy(.03, .03, .9), E(0xff5252, 1.5), .25, .4, 0, 0, 0, H); },
+            rainbow(g) { const c = [0xff1744, 0xff9100, 0xffea00, 0x00e676, 0x2979ff, 0xd500f9]; stripes(g, c, .1, 12, .4); c.forEach((k, i) => A(g, bx(.4, .75, .25), M(k, { roughness: .3, metalness: .3, emissive: k, emissiveIntensity: .25 }), 0, .4, -.625 + i * .25)); },
+            obsidian(g) { sh(g, 0x111018, { m: .9, rings: [0x7e57c2] , glow: 1}); const m = M(0x15101f, { metalness: .95, roughness: .04, emissive: 0x2a0845, emissiveIntensity: .5 }); A(g, bx(.4, .3, 1.4), m, 0, .15, 0); [[-.55, .8, .1], [-.25, 1, -.12], [.05, .9, .08], [.35, 1.1, -.1], [.6, .75, .1]].forEach(s => A(g, co(.16, s[1], 5), m, 0, .3 + s[1] / 2, s[0], s[2], 0, s[2] * .6)); },
+            pearl(g) { sh(g, 0xcfd8dc, { r: .08, m: .9, rings: [0xffd700] }); const p = A(g, sp(.55), M(0xfff6ee, { metalness: .35, roughness: .08, emissive: 0xffe0f0, emissiveIntensity: .15 }), 0, .55, 0); p.scale.set(.75, 1, 1.35); A(g, to(.45, .04, 28), M(0xffd700, { metalness: 1, roughness: .2 }), 0, .55, 0, 0, H).scale.set(1, 1, 1.2); },
+            bamboo(g) { const c = [0x2ecc71, 0x27ae60]; stripes(g, c, .11, 6, .1); for (let i = 1; i < 6; i++) A(g, cy(.145, .145, .08), M(0x1e8449, { roughness: .6 }), 0, .8 + i * .87, 0); A(g, cy(.32, .32, 1.5, 20), M(0x58b368, { roughness: .6, metalness: 0 }), 0, .4, 0, H); [-.4, 0, .4].forEach(z => A(g, cy(.34, .34, .07, 20), M(0x1e8449), 0, .4, z, H)); [-.75, .75].forEach(z => A(g, cy(.22, .22, .02, 16), M(0x3e2723), 0, .4, z, H)); },
+            bone(g) { sh(g, 0xf5f0e1, { r: .11, m: 0, rg: .8, grip: 0xe8dcc0 }); const m = M(0xf5f0e1, { roughness: .85, metalness: 0 }); A(g, cy(.2, .2, 1.4), m, 0, .4, 0, H); [-.7, .7].forEach(z => [-.17, .17].forEach(x => A(g, sp(.22), m, x, .4, z))); A(g, sp(.2), m, 0, 1.0, 0); },
+            tech(g) { sh(g, 0x14213d, { m: .8, rings: [0x00e5ff, 0x00e5ff], glow: 1 }); A(g, bx(.4, .7, 1.5), M(0x0b132b, { metalness: .9, roughness: .25 }), 0, .4, 0); [.08, .72].forEach(y => A(g, bx(.44, .04, 1.5), E(0x00e5ff, 1), 0, y, 0)); A(g, bx(.44, .6, .04), E(0x00e5ff, 1), 0, .4, 0); A(g, to(.45, .04, 6), E(0x00e5ff, 1), 0, 1.6, 0, H); },
+            retro(g) { sh(g, 0xffffff, { m: .2, rings: [0xff4081, 0x18ffff, 0xff4081, 0x18ffff] }); A(g, pr([[-.85, 0], [.85, 0], [.85, .4], [-.85, .95]], .38), M(0xff9f43, { metalness: .2, roughness: .4 })); A(g, bx(.42, .08, 1.5), M(0x18ffff, { roughness: .3 }), 0, .1, 0); A(g, bx(.42, .05, 1.5), M(0xff4081, { roughness: .3 }), 0, .2, 0); },
+            fire(g) { sh(g, 0x3e0a0a, { m: .6, rings: [0xff6d00, 0xff6d00], glow: 1 }); A(g, bx(.4, .35, 1.5), M(0x4a0d0d, { metalness: .6, roughness: .4, emissive: 0x330000 }), 0, .18, 0); [[-.55, .7, 0xff5722], [-.28, 1, 0xff9800], [0, .85, 0xffc107], [.28, 1.05, 0xff9800], [.55, .65, 0xff5722]].forEach(s => A(g, co(.17, s[1], 8), E(s[2], 1), 0, .3 + s[1] / 2, s[0])); },
+            ice(g) { sh(g, 0xb3e5fc, { m: .3, rings: [0x4fc3f7, 0x4fc3f7] }); A(g, new G.IcosahedronGeometry(.38), GL(0xd6f3ff), 0, .45, 0); [[0, 1], [.4, 1], [-.4, 1], [0, -1], [.4, -1], [-.4, -1]].forEach((s, i) => { const k = A(g, co(.13, .75, 6), GL(0x81d4fa), s[0] * .5, .45 + (i % 3 - 1) * .12, s[1] * .75, s[1] > 0 ? H : -H); k.rotation.z = 0; k.rotation.x = s[1] > 0 ? H : -H; }); },
+            thunder(g) { stripes(g, [0xfdd835, 0x212121], .1, 10, .4); A(g, pr([[-.2, .95], [.5, .95], [.15, .5], [.55, .5], [-.45, -.05], [-.15, .35], [-.6, .35]], .3), E(0xffd600, .9)); A(g, to(.2, .03, 20), E(0xfff59d, 1), 0, 1.0, 0, H); },
+            wind(g) { sh(g, 0xcfd8dc, { m: .3, rings: [0xb3e5fc, 0xb3e5fc] }); [[-.5, .5], [0, .4], [.5, .3]].forEach(s => A(g, to(s[1], .06, 28), GL(0xc8d6e5, { opacity: .85 }), 0, .45, s[0], 0, 0, 0)); [-1, 1].forEach(k => A(g, bx(.03, .5, .35), M(0xeceff1, { metalness: .1 }), .0, .85, k * .6, k * .5)); A(g, sp(.2), M(0xe3f2fd, { roughness: .2 }), 0, .45, 0); },
+            light(g) { sh(g, 0xfff8e1, { m: .4, rings: [0xffe082, 0xffe082], glow: 1 }); A(g, sp(.38), E(0xfff59d, 1.3), 0, .55, 0); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; A(g, co(.07, .45, 6), E(0xfffde7, 1), 0, .55 + Math.sin(a) * .62, Math.cos(a) * .62, -a + 0, 0, 0).rotation.x = a - H + Math.PI; } },
+            dark(g) { sh(g, 0x1b1b2f, { m: .7, rings: [0x7c4dff, 0x7c4dff], glow: 1 }); A(g, bx(.4, .65, 1.4), M(0x0a0a12, { metalness: .8, roughness: .3 }), 0, .35, 0); [[-.5, .95, 0], [.1, 1.1, .1], [.55, .9, -.1]].forEach(s => A(g, sp(.2), GL(0x311b92, { opacity: .55 }), 0, s[1], s[0])); A(g, sp(.12), E(0xb388ff, 1.5), .22, .4, 0); A(g, sp(.05), E(0xffffff, 1), .33, .4, 0); },
+            ancient(g) { sh(g, 0x6d4c41, { m: 0, rg: .9, rings: [0xa1887f, 0xa1887f, 0xa1887f, 0xa1887f] }); A(g, bx(.45, .85, 1.5), M(0x7a7480, { roughness: .95, metalness: 0 }), 0, .43, 0); [-.45, 0, .45].forEach((z, i) => A(g, bx(.05, .3 + (i % 2) * .15, .12), E(0xb388ff, .9), .24, .43, z)); A(g, bx(.5, .12, 1.3), M(0x5a5560, { roughness: 1 }), 0, .9, 0); },
+            galactic(g) { sh(g, 0x1a1a4e, { m: .7, rings: [0x7e57c2, 0xffd54f], glow: 1 }); A(g, sp(.5), M(0x30336b, { metalness: .5, roughness: .3, emissive: 0x1a1a5e, emissiveIntensity: .6 }), 0, .55, 0); const r = A(g, to(.85, .05, 40), E(0xffd54f, .6), 0, .55, 0, H * .8, 0, .3); r.scale.set(1, 1, .4); [[-.3, .8, .3], [.2, .3, -.4], [.3, .75, .1]].forEach(s => A(g, sp(.05), E(0xffffff, 1), s[0] * .3 + .15, s[1], s[2])); },
+            ninja(g) { stripes(g, [0x130f40, 0x130f40, 0xb71c1c], .1, 12, .4); const pts = []; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? .22 : .5; pts.push([Math.cos(a) * r * 1.6, .5 + Math.sin(a) * r]); } A(g, pr(pts, .1), M(0x212121, { metalness: 1, roughness: .15 })); A(g, cy(.12, .12, .16, 18), E(0xd50000, .7), 0, .5, 0, 0, 0, H); },
+            pirate(g) { sh(g, 0x4e342e, { m: .05, rg: .9, grip: 0x212121 }); A(g, bx(.4, .6, 1.5), M(0x3e2723, { roughness: .9, metalness: 0 }), 0, .32, 0); [-.45, .45].forEach(z => A(g, bx(.44, .64, .08), M(0x757575, { metalness: .9, roughness: .4 }), 0, .32, z)); A(g, to(.32, .06, 20, Math.PI * 1.3), M(0xffca28, { metalness: 1, roughness: .25 }), 0, .55, .85, 0, H, 0); A(g, sp(.22), M(0xf5f5f5, { roughness: .7, metalness: 0 }), 0, 1, -.5); [-.08, .08].forEach(z => A(g, sp(.05), M(0x000000), .18, 1.02, -.5 + z)); },
+            space(g) { sh(g, 0xeceff1, { m: .4, rings: [0x1565c0, 0xe53935, 0x1565c0] }); const m = M(0xeceff1, { metalness: .6, roughness: .2 }); A(g, cy(.34, .34, 1.1, 24), m, 0, .4, 0, H); [-.55, .55].forEach(z => A(g, sp(.34), m, 0, .4, z)); A(g, cy(.36, .36, .14, 24), E(0x2979ff, .8), 0, .4, 0, H); A(g, cy(.02, .02, .6), M(0xbdbdbd), 0, .95, .5); A(g, sp(.06), E(0xff1744, 1.2), 0, 1.25, .5); },
+            royal(g) { sh(g, 0x7b1fa2, { m: .3, rings: [0xffd54f, 0xffd54f], grip: 0x4a148c }); A(g, bx(.42, .55, 1.5), M(0x8e24aa, { roughness: .8, metalness: 0 }), 0, .3, 0); A(g, bx(.46, .1, 1.5), M(0xffd54f, { metalness: 1, roughness: .2 }), 0, .03, 0); for (let i = 0; i < 5; i++) A(g, co(.11, .38, 6), M(0xffd54f, { metalness: 1, roughness: .2 }), 0, .72, -.6 + i * .3); [[-.45, 0xe53935], [0, 0x29b6f6], [.45, 0xe53935]].forEach(s => A(g, sp(.1), E(s[1], .8), .22, .3, s[0])); },
+            master(g) { sh(g, 0x2e7d32, { m: .5, rings: [0xffd54f, 0xffd54f] }); A(g, cy(.48, .48, 1.4, 6), M(0x4caf50, { metalness: .5, roughness: .3 }), 0, .45, 0, H, H * 0, 0); [-.7, .7].forEach(z => A(g, to(.44, .06, 6), M(0xffd54f, { metalness: 1, roughness: .2 }), 0, .45, z, 0, 0, 0)); A(g, new G.OctahedronGeometry(.17), E(0xffd54f, .8), 0, 1.0, 0); },
+            pro(g) { sh(g, 0x212121, { m: .6, grip: 0xffffff, rings: [0xe53935] }); A(g, pr([[-.85, 0], [.85, 0], [.85, .55], [.4, .85], [-.85, .85]], .4), M(0xe53935, { metalness: .4, roughness: .15 })); A(g, bx(.04, .6, 1.5), M(0xcfd8dc, { metalness: 1, roughness: .1 }), .22, .4, 0); [-.3, .3].forEach(z => A(g, bx(.44, .06, .18), M(0xffffff), 0, .8, z)); },
+            xmas_cane(g) { stripes(g, [0xe53935, 0xffffff], .12, 12, .1); for (let i = 0; i < 6; i++) A(g, cy(.17, .17, .26), M(i % 2 ? 0xffffff : 0xe53935, { roughness: .3, metalness: .1 }), 0, .3, -.65 + i * .26, H); A(g, sp(.17), M(0xe53935, { roughness: .3 }), 0, .3, .78); A(g, sp(.17), M(0xe53935, { roughness: .3 }), 0, .3, -.78); A(g, sp(.1), M(0xc62828), 0, 1.15, 0); [-1, 1].forEach(k => A(g, co(.1, .4, 8), M(0x2e7d32, { roughness: .6 }), 0, 1.15, k * .22, k * H)); }
+        };
+        window.cgClubDesign = D;
+        try { if (typeof createClub === 'function' && typeof scene !== 'undefined') createClub(); } catch (e) { }
     })();
     </script>
 </body>
