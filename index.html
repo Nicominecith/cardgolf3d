@@ -10766,7 +10766,7 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
         st.textContent = `
         #cg-pv-live{display:flex;flex-direction:column;align-items:center;margin:2px 0 6px}
         #cg-pv-cv{width:min(120px,30vw,15vh);height:min(120px,30vw,15vh);border-radius:50%;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.16),rgba(255,255,255,.03) 70%);box-shadow:0 0 0 1px rgba(255,255,255,.15) inset,0 8px 30px rgba(0,0,0,.35)}
-        #menu-shop{overflow:hidden!important;height:100dvh;max-height:100dvh;box-sizing:border-box;justify-content:flex-start!important;padding-top:calc(8px + var(--safe-t,0px))!important;padding-bottom:calc(8px + var(--safe-b,0px))!important}#menu-shop>*{flex-shrink:0}#menu-shop h2{margin:2px 0 6px!important;font-size:1.2rem}#menu-shop .shop-tabs .btn{padding:8px 14px;min-height:40px;font-size:.85rem}#menu-shop>p{margin-bottom:4px!important;font-size:.9rem}#menu-shop .shop-msg{min-height:0}#menu-shop .shop-grid{flex:1 1 0!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;width:100%;box-sizing:border-box}#menu-shop #promo-code-container{margin-top:6px!important;padding:8px!important}#menu-shop #promo-code-container .btn{padding:6px 14px;min-height:34px;font-size:.78rem;margin:2px}#menu-shop #promo-code-container input{padding:6px 12px!important}#btn-shop-back{margin-top:6px!important;padding:8px 22px;min-height:38px}#cg-pv-live{margin:0 0 2px}#cg-pv-name{margin-top:4px;font-size:.95rem;font-weight:700;color:#ffe0b2;min-height:1.3em;text-align:center}
+        #menu-shop{overflow:hidden!important;height:100dvh;max-height:100dvh;box-sizing:border-box;justify-content:flex-start!important;padding-top:calc(8px + var(--safe-t,0px))!important;padding-bottom:calc(8px + var(--safe-b,0px))!important}#menu-shop>*{flex-shrink:0}#menu-shop h2{margin:2px 0 6px!important;font-size:1.2rem}#menu-shop .shop-tabs .btn{padding:8px 14px;min-height:40px;font-size:.85rem}#menu-shop>p{margin-bottom:4px!important;font-size:.9rem}#menu-shop .shop-msg{min-height:0}#menu-shop .shop-grid{flex:1 1 0!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;width:100%;box-sizing:border-box}#menu-shop #promo-code-container{margin-top:6px!important;padding:8px!important}#menu-shop #promo-code-container .btn{padding:6px 14px;min-height:34px;font-size:.78rem;margin:2px}#menu-shop #promo-code-container input{padding:6px 12px!important}#btn-shop-back{margin-top:6px!important;padding:8px 22px;min-height:38px}#cg-pv-live{margin:0 0 2px}#sco-preview.cf-live{display:flex;justify-content:center}#sco-preview #cg-pv-cv{width:170px;height:170px;max-width:60vw;max-height:60vw}#cg-pv-name{margin-top:4px;font-size:.95rem;font-weight:700;color:#ffe0b2;min-height:1.3em;text-align:center}
         .shop-item .pv-img{display:block;width:64px;height:64px;margin:0 auto 4px;object-fit:contain;pointer-events:none}
         .shop-item.locked-item .pv-img{filter:grayscale(.7) brightness(.6)}
         .cg-av{width:34px;height:34px;border-radius:50%;object-fit:cover;background:rgba(255,255,255,.12);box-shadow:0 0 0 2px rgba(255,255,255,.35);flex:none}
@@ -10968,27 +10968,40 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
             const s = (type === 'ball' ? ballSkins : clubSkins).find(x => x.id === id);
             return s ? ((s.names && (s.names[lang()] || s.names.en)) || id) : id;
         }
+        let blockUntil = 0, cfOpen = false;
+        function restoreCv() {
+            const cv = $('cg-pv-cv'), host = $('cg-pv-live'); if (!cv || !host || cv.parentNode === host) return;
+            host.insertBefore(cv, $('cg-pv-name'));
+        }
+        function closeConfirm() {
+            const ov = $('shop-confirm-overlay'); if (ov) ov.classList.remove('active');
+            blockUntil = Date.now() + 500; cfOpen = false; restoreCv(); setLive(live.type, live.id);
+        }
         function confirmBuy(type, id, price, go) {
             const ov = $('shop-confirm-overlay'); if (!ov) return go();
-            const pv = $('sco-preview'); pv.innerHTML = '';
-            const img = new Image(); img.style.cssText = 'width:110px;height:110px;object-fit:contain;display:block;margin:0 auto'; img.alt = '';
-            pv.appendChild(img); pvSet(img, type, type === 'ball' ? descOf(id) : id);
+            const pv = $('sco-preview'), cv = $('cg-pv-cv'); pv.innerHTML = '';
+            const prev = { type: live.type, id: live.id };
+            if (liveInit() && cv) { pv.appendChild(cv); pv.classList.add('cf-live'); setLive(type, id); live.prev = prev; }
+            else { const img = new Image(); img.style.cssText = 'width:110px;height:110px;object-fit:contain;display:block;margin:0 auto'; pv.appendChild(img); pvSet(img, type, type === 'ball' ? descOf(id) : id); }
             $('sco-name').textContent = nameOf(type, id);
             $('sco-price').textContent = tx('price') + ': ' + price + ' Coins';
             $('sco-balance').textContent = tx('bal') + ': ' + savePath.coins + ' → ' + tx('after') + ': ' + (savePath.coins - price);
             const yes = $('sco-confirm-btn'), no = ov.querySelector('.btn-red');
-            yes.textContent = tx('buy'); if (no) no.textContent = tx('cancel');
-            yes.onclick = () => { ov.classList.remove('active'); go(); };
-            ov.classList.add('active');
+            yes.textContent = tx('buy'); no.textContent = tx('cancel');
+            const stop = e => { e.preventDefault(); e.stopPropagation(); };
+            yes.onclick = e => { stop(e); const pr = live.prev || prev; closeConfirm(); setLive(pr.type, pr.id); go(); };
+            no.onclick = e => { stop(e); const pr = live.prev || prev; closeConfirm(); setLive(pr.type, pr.id); };
+            cfOpen = true; ov.classList.add('active');
         }
         const _bS = window.buySkin, _bC = window.buyClub, _bT = window.buyTrail;
-        window.buySkin = function (id, price) { if (savePath.purchasedSkins.includes(id) || !(price > 0) || savePath.coins < price) return _bS.apply(this, arguments); confirmBuy('ball', id, price, () => _bS(id, price)); };
-        window.buyClub = function (id, price) { if (savePath.purchasedClubs.includes(id) || !(price > 0) || savePath.coins < price) return _bC.apply(this, arguments); confirmBuy('club', id, price, () => _bC(id, price)); };
-        window.buyTrail = function (id, price) { if (!id || (savePath.purchasedTrails || []).includes(id) || !(price > 0) || savePath.coins < price) return _bT.apply(this, arguments); confirmBuy('trail', id, price, () => _bT(id, price)); };
+        window.buySkin = function (id, price) { if (Date.now() < blockUntil || cfOpen) return; if (savePath.purchasedSkins.includes(id) || !(price > 0) || savePath.coins < price) return _bS.apply(this, arguments); confirmBuy('ball', id, price, () => _bS(id, price)); };
+        window.buyClub = function (id, price) { if (Date.now() < blockUntil || cfOpen) return; if (savePath.purchasedClubs.includes(id) || !(price > 0) || savePath.coins < price) return _bC.apply(this, arguments); confirmBuy('club', id, price, () => _bC(id, price)); };
+        window.buyTrail = function (id, price) { if (Date.now() < blockUntil || cfOpen) return; if (!id || (savePath.purchasedTrails || []).includes(id) || !(price > 0) || savePath.coins < price) return _bT.apply(this, arguments); confirmBuy('trail', id, price, () => _bT(id, price)); };
 
         // ---------- Einbindung ----------
         const _sm = window.showMenu;
         window.showMenu = function (id) {
+            if (cfOpen) { const ov = $('shop-confirm-overlay'); if (ov) ov.classList.remove('active'); cfOpen = false; restoreCv(); }
             _sm.apply(this, arguments);
             FR.open = id === 'friends';
             if (id === 'shop') setTimeout(() => liveTab(tab), 0);
