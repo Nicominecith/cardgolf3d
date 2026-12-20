@@ -1038,6 +1038,118 @@
 @media(max-width:600px){#menu-map-editor{padding-left:8px!important;padding-right:8px!important;gap:9px!important;}#menu-map-editor h2{font-size:clamp(1.15rem,5vw,1.6rem);text-align:center;}#menu-map-editor>div{width:100%;}#menu-map-editor>div:nth-of-type(2){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important;}#menu-map-editor>div:nth-of-type(2) .btn{font-size:.82rem;padding:9px 6px;}#menu-map-editor .ws-lbl{grid-column:1/-1;}#map-editor-canvas{width:100%;}#menu-map-editor>div:nth-of-type(4){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important;}#menu-map-editor>div:nth-of-type(4) .btn{font-size:.8rem;padding:9px 5px;}}
 @media(min-width:601px) and (max-width:1024px){#menu-map-editor{padding-left:16px!important;padding-right:16px!important;}#menu-map-editor>div:nth-of-type(2){display:flex;flex-wrap:wrap;justify-content:center;gap:8px;}}
 </style>
+<style id="cg-wood-menu">
+/* ===== HAUPTMENÜ: Holz-/Karton-Look (v33) ===== */
+body #menu-main.menu-screen {
+    background:
+        radial-gradient(90% 55% at 50% 0%, rgba(176,112,82,.55) 0%, rgba(176,112,82,0) 70%),
+        radial-gradient(120% 80% at 50% 100%, rgba(20,8,4,.75) 0%, rgba(20,8,4,0) 60%),
+        linear-gradient(180deg, #6b412f 0%, #4c2a1c 50%, #35190f 100%) !important;
+}
+body #menu-main.menu-screen::before {
+    content: ""; position: absolute; right: -22vmin; top: 2vmin; width: 118vmin; height: 118vmin; z-index: 0; pointer-events: none;
+    background: url("applogoremoved.png") center / contain no-repeat; opacity: .07; filter: sepia(1) brightness(.8); transform: rotate(10deg);
+}
+body #menu-main.menu-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: repeating-linear-gradient(92deg, rgba(255,255,255,.018) 0 3px, rgba(0,0,0,.022) 3px 7px);
+}
+/* Logo groß, Schriftzug und Untertitel entfallen (steht im Logo) */
+#menu-main #main-menu-content > img { width: clamp(170px, 46vw, 270px) !important; max-height: 30vh !important; margin: 4px 0 12px !important;
+    filter: drop-shadow(0 12px 16px rgba(0,0,0,.55)) !important; }
+#menu-main #t-title, #menu-main #t-subtitle { display: none !important; }
+
+/* Event-Banner (Weihnachts-Update / Adventskalender) */
+body #menu-main #xm-row { width: min(340px, 92vw); gap: 10px !important; margin: 0 0 14px !important; flex-wrap: nowrap !important; }
+body #menu-main .xm-pill {
+    flex: 1 1 0; min-width: 0; min-height: 64px; padding: 8px 10px !important; border-radius: 14px !important; font-family: 'Poppins', sans-serif !important;
+    color: #fff !important; text-align: center;
+    border: 3px solid #d9a066 !important;
+    background: linear-gradient(180deg, #d4372f 0%, #a31d1a 55%, #861310 100%) !important;
+    box-shadow: inset 0 0 0 2px rgba(255,226,170,.32), inset 0 -8px 12px rgba(0,0,0,.28), 0 5px 0 #4a1a12, 0 9px 14px rgba(0,0,0,.45) !important;
+}
+body #menu-main .xm-pill b { font-family: 'Poppins', sans-serif !important; font-size: .9rem; line-height: 1.15; text-shadow: 0 2px 3px rgba(0,0,0,.55); }
+body #menu-main .xm-pill small { font-size: .68rem; opacity: .92; }
+
+/* Alle Hauptknöpfe: gebeiztes Holz mit Kante */
+body #menu-main #btn-play,
+body #menu-main #main-menu-rest > .btn:not(#btn-quit) {
+    position: relative; box-sizing: border-box; display: flex !important; align-items: center; justify-content: center; text-align: center;
+    width: min(310px, 86vw) !important; min-height: 56px; padding: 8px 18px 8px 60px !important;
+    margin-left: 5px; margin-right: 5px; margin-bottom: 12px;
+    font-family: 'Poppins', 'Segoe UI', sans-serif; font-weight: 700; font-size: 1.04rem; letter-spacing: .2px; text-transform: none !important;
+    color: #fff3e6 !important; text-shadow: 0 2px 3px rgba(0,0,0,.6);
+    background:
+        repeating-linear-gradient(94deg, rgba(255,255,255,.045) 0 2px, rgba(0,0,0,.035) 2px 6px),
+        linear-gradient(180deg, #8d6152 0%, #74483a 55%, #66403a 100%) !important;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    border: 2px solid #a37a6a !important; border-top-color: #cfa796 !important; border-bottom-color: #3b2017 !important;
+    border-radius: 17px !important;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.2), inset 0 -5px 8px rgba(0,0,0,.28), 0 5px 0 #2a140d, 0 10px 16px rgba(0,0,0,.45) !important;
+    transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+}
+body #menu-main #btn-play:hover, body #menu-main #main-menu-rest > .btn:not(#btn-quit):hover { filter: brightness(1.08); }
+body #menu-main #btn-play:active, body #menu-main #main-menu-rest > .btn:not(#btn-quit):active {
+    transform: translateY(4px);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.18), inset 0 -3px 6px rgba(0,0,0,.3), 0 1px 0 #2a140d, 0 4px 8px rgba(0,0,0,.4) !important;
+}
+/* PLAY größer */
+body #menu-main #btn-play { min-height: 74px; font-size: 1.75rem; letter-spacing: 1.5px; text-transform: uppercase !important; padding-left: 18px !important; margin-bottom: 14px;
+    background: repeating-linear-gradient(94deg, rgba(255,255,255,.05) 0 2px, rgba(0,0,0,.035) 2px 6px), linear-gradient(180deg, #9c6e5e 0%, #7f5042 55%, #6e443a 100%) !important; }
+body #menu-main #btn-play.play-back-btn { background: linear-gradient(180deg, #e0605a, #a8302a) !important; border-color: #f0a29c !important; border-bottom-color: #5a1712 !important; }
+/* Icons links (einfarbig hell, wie auf dem Foto) */
+body #menu-main #btn-play::before,
+body #menu-main #main-menu-rest > .btn::before {
+    background: none !important; height: auto; transition: none !important; z-index: 1; pointer-events: none;
+}
+body #menu-main #main-menu-rest > .btn::before {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 34px; text-align: center; font-size: 1.5rem; line-height: 1; text-shadow: none;
+    filter: grayscale(1) sepia(.25) brightness(1.9) contrast(.85) drop-shadow(0 2px 2px rgba(0,0,0,.45));
+}
+#menu-main #btn-shop-nav::before { content: "🛒"; }
+#menu-main #btn-workshop-nav::before { content: "🔨"; }
+#menu-main #btn-achievements-nav::before { content: "🏅"; filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)) !important; }
+#menu-main #btn-settings-nav::before { content: "⚙️"; }
+#menu-main #btn-rules-nav::before { content: "📖"; }
+/* Workshop/Achievements enthalten ein Emoji im Text: ausblenden, nur das Label bleibt */
+#menu-main #btn-workshop-nav, #menu-main #btn-achievements-nav { font-size: 0 !important; }
+#menu-main #btn-workshop-nav span, #menu-main #btn-achievements-nav span { font-size: 1.04rem; }
+/* Profil-/Freunde-Knopf (Dein Level) */
+body #menu-main #btn-friends-nav { padding-left: 16px !important; justify-content: center; }
+/* Level-Leiste als eingelassenes Holzfeld */
+body #menu-main #main-menu-rest > div:first-child {
+    box-sizing: border-box; width: min(310px, 86vw) !important; margin: 0 0 12px !important; padding: 10px 16px !important; border-radius: 16px !important;
+    background: linear-gradient(180deg, rgba(36,16,9,.7), rgba(52,26,16,.6)) !important; border: 2px solid #7d5545 !important; border-bottom-color: #a4796a !important;
+    box-shadow: inset 0 3px 6px rgba(0,0,0,.45), 0 2px 0 rgba(255,255,255,.08) !important; color: #ffe9d4 !important; font-weight: 700;
+}
+/* Admin = Holz, Creator-Dashboard = lila */
+body #menu-main #main-menu-rest > .btn.btn-gold { padding-left: 18px !important; }
+body #menu-main #main-menu-rest > .btn.btn-gold + .btn.btn-gold:not(#btn-quit) {
+    background: repeating-linear-gradient(94deg, rgba(255,255,255,.05) 0 2px, rgba(0,0,0,.035) 2px 6px), linear-gradient(180deg, #8a4fa8 0%, #6a3586 55%, #582a72 100%) !important;
+    border-color: #b57fd0 !important; border-top-color: #d6aeea !important; border-bottom-color: #35194a !important;
+}
+/* Beenden: flacher, dunkelrot */
+body #menu-main #btn-quit {
+    width: min(310px, 86vw) !important; min-height: 48px; margin: 8px 0 6px !important; font-family: 'Poppins', sans-serif; font-weight: 700; text-transform: none !important; color: #ffe6e0 !important;
+    background: linear-gradient(180deg, #a1403a, #6e231e) !important; border: 2px solid #c8736b !important; border-bottom-color: #3d0f0c !important; border-radius: 16px !important;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.16), 0 4px 0 #2a0c09, 0 8px 12px rgba(0,0,0,.4) !important;
+}
+body #menu-main #btn-continue, body #menu-main #btn-end-game { width: min(310px, 86vw) !important; }
+/* kleiner Handy-Bildschirm: kompakter */
+body #menu-main.menu-screen { justify-content: safe center; }
+@media (max-height: 880px) {
+    body #menu-main #btn-play { min-height: 64px; font-size: 1.5rem; }
+    body #menu-main #btn-play, body #menu-main #main-menu-rest > .btn:not(#btn-quit) { min-height: 50px; margin-bottom: 10px; }
+    #menu-main #main-menu-content > img { max-height: 22vh !important; margin-bottom: 8px !important; }
+    body #menu-main .xm-pill { min-height: 56px; }
+    body #menu-main #main-menu-rest > div:first-child { padding: 7px 14px !important; margin-bottom: 10px !important; }
+}
+@media (max-height: 700px) {
+    body #menu-main #btn-play { min-height: 64px; font-size: 1.5rem; }
+    body #menu-main #btn-play, body #menu-main #main-menu-rest > .btn:not(#btn-quit) { min-height: 50px; margin-bottom: 10px; }
+    #menu-main #main-menu-content > img { max-height: 22vh !important; }
+}
+</style>
 </head>
 <body>
 
