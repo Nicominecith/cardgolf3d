@@ -1039,116 +1039,105 @@
 @media(min-width:601px) and (max-width:1024px){#menu-map-editor{padding-left:16px!important;padding-right:16px!important;}#menu-map-editor>div:nth-of-type(2){display:flex;flex-wrap:wrap;justify-content:center;gap:8px;}}
 </style>
 <style id="cg-wood-menu">
-/* ===== HAUPTMENÜ: Holz-/Karton-Look (v33) ===== */
-body #menu-main.menu-screen {
-    background:
-        radial-gradient(90% 55% at 50% 0%, rgba(176,112,82,.55) 0%, rgba(176,112,82,0) 70%),
-        radial-gradient(120% 80% at 50% 100%, rgba(20,8,4,.75) 0%, rgba(20,8,4,0) 60%),
-        linear-gradient(180deg, #6b412f 0%, #4c2a1c 50%, #35190f 100%) !important;
-}
-body #menu-main.menu-screen::before {
-    content: ""; position: absolute; right: -22vmin; top: 2vmin; width: 118vmin; height: 118vmin; z-index: 0; pointer-events: none;
-    background: url("applogoremoved.png") center / contain no-repeat; opacity: .07; filter: sepia(1) brightness(.8); transform: rotate(10deg);
-}
-body #menu-main.menu-screen::after {
-    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-    background: repeating-linear-gradient(92deg, rgba(255,255,255,.018) 0 3px, rgba(0,0,0,.022) 3px 7px);
-}
-/* Logo groß, Schriftzug und Untertitel entfallen (steht im Logo) */
-#menu-main #main-menu-content > img { width: clamp(170px, 46vw, 270px) !important; max-height: 30vh !important; margin: 4px 0 12px !important;
-    filter: drop-shadow(0 12px 16px rgba(0,0,0,.55)) !important; }
-#menu-main #t-title, #menu-main #t-subtitle { display: none !important; }
+/* ===== CardGolf 3D · Holz-Design für ALLE Menüs (v34) ===== */
+:root{--cg-h:clamp(38px,6vh,50px);--cg-gap:clamp(5px,1.1vh,12px)}
+@supports (height:1dvh){:root{--cg-h:clamp(38px,6dvh,50px);--cg-gap:clamp(5px,1.1dvh,12px)}}
 
-/* Event-Banner (Weihnachts-Update / Adventskalender) */
-body #menu-main #xm-row { width: min(340px, 92vw); gap: 10px !important; margin: 0 0 14px !important; flex-wrap: nowrap !important; }
-body #menu-main .xm-pill {
-    flex: 1 1 0; min-width: 0; min-height: 64px; padding: 8px 10px !important; border-radius: 14px !important; font-family: 'Poppins', sans-serif !important;
-    color: #fff !important; text-align: center;
-    border: 3px solid #d9a066 !important;
-    background: linear-gradient(180deg, #d4372f 0%, #a31d1a 55%, #861310 100%) !important;
-    box-shadow: inset 0 0 0 2px rgba(255,226,170,.32), inset 0 -8px 12px rgba(0,0,0,.28), 0 5px 0 #4a1a12, 0 9px 14px rgba(0,0,0,.45) !important;
-}
-body #menu-main .xm-pill b { font-family: 'Poppins', sans-serif !important; font-size: .9rem; line-height: 1.15; text-shadow: 0 2px 3px rgba(0,0,0,.55); }
-body #menu-main .xm-pill small { font-size: .68rem; opacity: .92; }
+/* ---- Hintergrund jedes Menüs ---- */
+.menu-screen:not(#cgz1):not(#cgz2){background:radial-gradient(90% 55% at 50% 0%,rgba(176,112,82,.55) 0%,rgba(176,112,82,0) 70%),radial-gradient(120% 80% at 50% 100%,rgba(20,8,4,.75) 0%,rgba(20,8,4,0) 60%),linear-gradient(180deg,#6b412f 0%,#4c2a1c 50%,#35190f 100%) !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+.menu-screen:not(#cgz1):not(#cgz2)::before{content:"" !important;position:absolute !important;inset:2vmin -22vmin auto auto !important;width:118vmin !important;height:118vmin !important;z-index:-1 !important;pointer-events:none;background:url("applogoremoved.png") center/contain no-repeat !important;opacity:.07 !important;filter:sepia(1) brightness(.8);transform:rotate(10deg) !important;mix-blend-mode:normal !important;animation:none !important}
+.menu-screen:not(#cgz1):not(#cgz2)::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(92deg,rgba(255,255,255,.018) 0 3px,rgba(0,0,0,.022) 3px 7px)}
+#pause-overlay:not(#cgz1):not(#cgz2),#mp-pause-overlay:not(#cgz1):not(#cgz2){background:linear-gradient(180deg,rgba(107,65,47,.96),rgba(53,25,15,.98)) !important}
 
-/* Alle Hauptknöpfe: gebeiztes Holz mit Kante */
-body #menu-main #btn-play,
-body #menu-main #main-menu-rest > .btn:not(#btn-quit) {
-    position: relative; box-sizing: border-box; display: flex !important; align-items: center; justify-content: center; text-align: center;
-    width: min(310px, 86vw) !important; min-height: 56px; padding: 8px 18px 8px 60px !important;
-    margin-left: 5px; margin-right: 5px; margin-bottom: 12px;
-    font-family: 'Poppins', 'Segoe UI', sans-serif; font-weight: 700; font-size: 1.04rem; letter-spacing: .2px; text-transform: none !important;
-    color: #fff3e6 !important; text-shadow: 0 2px 3px rgba(0,0,0,.6);
-    background:
-        repeating-linear-gradient(94deg, rgba(255,255,255,.045) 0 2px, rgba(0,0,0,.035) 2px 6px),
-        linear-gradient(180deg, #8d6152 0%, #74483a 55%, #66403a 100%) !important;
-    -webkit-backdrop-filter: none; backdrop-filter: none;
-    border: 2px solid #a37a6a !important; border-top-color: #cfa796 !important; border-bottom-color: #3b2017 !important;
-    border-radius: 17px !important;
-    box-shadow: inset 0 2px 0 rgba(255,255,255,.2), inset 0 -5px 8px rgba(0,0,0,.28), 0 5px 0 #2a140d, 0 10px 16px rgba(0,0,0,.45) !important;
-    transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
-}
-body #menu-main #btn-play:hover, body #menu-main #main-menu-rest > .btn:not(#btn-quit):hover { filter: brightness(1.08); }
-body #menu-main #btn-play:active, body #menu-main #main-menu-rest > .btn:not(#btn-quit):active {
-    transform: translateY(4px);
-    box-shadow: inset 0 2px 0 rgba(255,255,255,.18), inset 0 -3px 6px rgba(0,0,0,.3), 0 1px 0 #2a140d, 0 4px 8px rgba(0,0,0,.4) !important;
-}
-/* PLAY größer */
-body #menu-main #btn-play { min-height: 74px; font-size: 1.75rem; letter-spacing: 1.5px; text-transform: uppercase !important; padding-left: 18px !important; margin-bottom: 14px;
-    background: repeating-linear-gradient(94deg, rgba(255,255,255,.05) 0 2px, rgba(0,0,0,.035) 2px 6px), linear-gradient(180deg, #9c6e5e 0%, #7f5042 55%, #6e443a 100%) !important; }
-body #menu-main #btn-play.play-back-btn { background: linear-gradient(180deg, #e0605a, #a8302a) !important; border-color: #f0a29c !important; border-bottom-color: #5a1712 !important; }
-/* Icons links (einfarbig hell, wie auf dem Foto) */
-body #menu-main #btn-play::before,
-body #menu-main #main-menu-rest > .btn::before {
-    background: none !important; height: auto; transition: none !important; z-index: 1; pointer-events: none;
-}
-body #menu-main #main-menu-rest > .btn::before {
-    position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 34px; text-align: center; font-size: 1.5rem; line-height: 1; text-shadow: none;
-    filter: grayscale(1) sepia(.25) brightness(1.9) contrast(.85) drop-shadow(0 2px 2px rgba(0,0,0,.45));
-}
-#menu-main #btn-shop-nav::before { content: "🛒"; }
-#menu-main #btn-workshop-nav::before { content: "🔨"; }
-#menu-main #btn-achievements-nav::before { content: "🏅"; filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)) !important; }
-#menu-main #btn-settings-nav::before { content: "⚙️"; }
-#menu-main #btn-rules-nav::before { content: "📖"; }
-/* Workshop/Achievements enthalten ein Emoji im Text: ausblenden, nur das Label bleibt */
-#menu-main #btn-workshop-nav, #menu-main #btn-achievements-nav { font-size: 0 !important; }
-#menu-main #btn-workshop-nav span, #menu-main #btn-achievements-nav span { font-size: 1.04rem; }
-/* Profil-/Freunde-Knopf (Dein Level) */
-body #menu-main #btn-friends-nav { padding-left: 16px !important; justify-content: center; }
-/* Level-Leiste als eingelassenes Holzfeld */
-body #menu-main #main-menu-rest > div:first-child {
-    box-sizing: border-box; width: min(310px, 86vw) !important; margin: 0 0 12px !important; padding: 10px 16px !important; border-radius: 16px !important;
-    background: linear-gradient(180deg, rgba(36,16,9,.7), rgba(52,26,16,.6)) !important; border: 2px solid #7d5545 !important; border-bottom-color: #a4796a !important;
-    box-shadow: inset 0 3px 6px rgba(0,0,0,.45), 0 2px 0 rgba(255,255,255,.08) !important; color: #ffe9d4 !important; font-weight: 700;
-}
-/* Admin = Holz, Creator-Dashboard = lila */
-body #menu-main #main-menu-rest > .btn.btn-gold { padding-left: 18px !important; }
-body #menu-main #main-menu-rest > .btn.btn-gold + .btn.btn-gold:not(#btn-quit) {
-    background: repeating-linear-gradient(94deg, rgba(255,255,255,.05) 0 2px, rgba(0,0,0,.035) 2px 6px), linear-gradient(180deg, #8a4fa8 0%, #6a3586 55%, #582a72 100%) !important;
-    border-color: #b57fd0 !important; border-top-color: #d6aeea !important; border-bottom-color: #35194a !important;
-}
-/* Beenden: flacher, dunkelrot */
-body #menu-main #btn-quit {
-    width: min(310px, 86vw) !important; min-height: 48px; margin: 8px 0 6px !important; font-family: 'Poppins', sans-serif; font-weight: 700; text-transform: none !important; color: #ffe6e0 !important;
-    background: linear-gradient(180deg, #a1403a, #6e231e) !important; border: 2px solid #c8736b !important; border-bottom-color: #3d0f0c !important; border-radius: 16px !important;
-    box-shadow: inset 0 2px 0 rgba(255,255,255,.16), 0 4px 0 #2a0c09, 0 8px 12px rgba(0,0,0,.4) !important;
-}
-body #menu-main #btn-continue, body #menu-main #btn-end-game { width: min(310px, 86vw) !important; }
-/* kleiner Handy-Bildschirm: kompakter */
-body #menu-main.menu-screen { justify-content: safe center; }
-@media (max-height: 880px) {
-    body #menu-main #btn-play { min-height: 64px; font-size: 1.5rem; }
-    body #menu-main #btn-play, body #menu-main #main-menu-rest > .btn:not(#btn-quit) { min-height: 50px; margin-bottom: 10px; }
-    #menu-main #main-menu-content > img { max-height: 22vh !important; margin-bottom: 8px !important; }
-    body #menu-main .xm-pill { min-height: 56px; }
-    body #menu-main #main-menu-rest > div:first-child { padding: 7px 14px !important; margin-bottom: 10px !important; }
-}
-@media (max-height: 700px) {
-    body #menu-main #btn-play { min-height: 64px; font-size: 1.5rem; }
-    body #menu-main #btn-play, body #menu-main #main-menu-rest > .btn:not(#btn-quit) { min-height: 50px; margin-bottom: 10px; }
-    #menu-main #main-menu-content > img { max-height: 22vh !important; }
-}
+/* ---- Überschriften ---- */
+.menu-screen h1:not(#cgz1):not(#cgz2),.menu-screen h2:not(#cgz1):not(#cgz2),.menu-screen h3:not(#cgz1):not(#cgz2),#pause-overlay h2:not(#cgz1):not(#cgz2),#mp-pause-overlay h2:not(#cgz1):not(#cgz2){font-family:'Poppins','Segoe UI',sans-serif !important;color:#fff3e6 !important;text-shadow:0 2px 3px rgba(0,0,0,.6) !important;letter-spacing:1px}
+
+/* ---- Alle Knöpfe: gebeiztes Holz ---- */
+:is(.menu-screen,#pause-overlay,#mp-pause-overlay,#xmas-modal,#xmas-advent) .btn:not(.btn-hud):not(#cgz1):not(#cgz2){background:repeating-linear-gradient(94deg,rgba(255,255,255,.045) 0 2px,rgba(0,0,0,.035) 2px 6px),linear-gradient(180deg,#8d6152 0%,#74483a 55%,#66403a 100%) !important;color:#fff3e6 !important;text-shadow:0 2px 3px rgba(0,0,0,.6) !important;font-family:'Poppins','Segoe UI',sans-serif;font-weight:700;border:2px solid #a37a6a !important;border-top-color:#cfa796 !important;border-bottom-color:#3b2017 !important;border-radius:16px !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.2),inset 0 -5px 8px rgba(0,0,0,.28),0 4px 0 #2a140d,0 8px 14px rgba(0,0,0,.4) !important;animation:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+:is(.menu-screen,#pause-overlay,#mp-pause-overlay,#xmas-modal,#xmas-advent) .btn:not(.btn-hud):not(#cgz1):not(#cgz2)::before{display:none}
+:is(.menu-screen,#pause-overlay,#mp-pause-overlay,#xmas-modal,#xmas-advent) .btn:not(.btn-hud):not(#cgz1):not(#cgz2):hover{filter:brightness(1.08);transform:none !important}
+:is(.menu-screen,#pause-overlay,#mp-pause-overlay,#xmas-modal,#xmas-advent) .btn:not(.btn-hud):not(#cgz1):not(#cgz2):active{transform:translateY(3px) !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -3px 6px rgba(0,0,0,.3),0 1px 0 #2a140d,0 3px 6px rgba(0,0,0,.4) !important}
+:is(.menu-screen,#pause-overlay,#mp-pause-overlay,#xmas-modal,#xmas-advent) .btn:not(.btn-hud):not(#cgz1):not(#cgz2):disabled{opacity:.45;filter:grayscale(.3)}
+:is(.menu-screen,#pause-overlay,#mp-pause-overlay,#xmas-modal,#xmas-advent) .btn:not(.btn-hud):not(#cgz1):not(#cgz2).btn-red{background:repeating-linear-gradient(94deg,rgba(255,255,255,.04) 0 2px,rgba(0,0,0,.03) 2px 6px),linear-gradient(180deg,#c4483f 0%,#a2332c 55%,#8f2a24 100%) !important;border-color:#e08a82 !important;border-top-color:#f0b3ad !important;border-bottom-color:#4a1511 !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.2),inset 0 -5px 8px rgba(0,0,0,.25),0 4px 0 #3a0f0b,0 8px 14px rgba(0,0,0,.4) !important}
+:is(.menu-screen,#pause-overlay,#mp-pause-overlay,#xmas-modal,#xmas-advent) .btn:not(.btn-hud):not(#cgz1):not(#cgz2).btn-green{background:repeating-linear-gradient(94deg,rgba(255,255,255,.04) 0 2px,rgba(0,0,0,.03) 2px 6px),linear-gradient(180deg,#7ba35f 0%,#5d8647 55%,#4a7138 100%) !important;border-color:#a9cc90 !important;border-top-color:#cde6b9 !important;border-bottom-color:#26401a !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.2),inset 0 -5px 8px rgba(0,0,0,.25),0 4px 0 #1b3012,0 8px 14px rgba(0,0,0,.4) !important}
+:is(.menu-screen,#pause-overlay,#mp-pause-overlay,#xmas-modal,#xmas-advent) .btn:not(.btn-hud):not(#cgz1):not(#cgz2).btn-gold{background:repeating-linear-gradient(94deg,rgba(255,255,255,.05) 0 2px,rgba(0,0,0,.03) 2px 6px),linear-gradient(180deg,#e8bb78 0%,#cc9650 55%,#b07a35 100%) !important;color:#3a2008 !important;text-shadow:0 1px 0 rgba(255,255,255,.4) !important;border-color:#f0cf9a !important;border-top-color:#fbe6c2 !important;border-bottom-color:#5a3a12 !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.3),inset 0 -5px 8px rgba(0,0,0,.2),0 4px 0 #4a2f0e,0 8px 14px rgba(0,0,0,.4) !important}
+:is(.menu-screen,#pause-overlay,#mp-pause-overlay,#xmas-modal,#xmas-advent) .btn:not(.btn-hud):not(#cgz1):not(#cgz2).on{box-shadow:inset 0 0 0 3px #ffcf7a,0 4px 0 #2a140d,0 8px 14px rgba(0,0,0,.4) !important;filter:brightness(1.12)}
+
+/* ---- Reiter und Qualitätsknöpfe (Zustand steckt im Inline-Style) ---- */
+body :is(#mp-tab-host,#mp-tab-list,#mp-tab-join,#q-low,#q-mid,#q-high):not(#cgz1):not(#cgz2):not(#cgz3)[style*="rgba(141"]{background:linear-gradient(180deg,#4a2a1c,#3a2016) !important;color:#d9bba6 !important;border-color:#6b4a3b !important;box-shadow:inset 0 3px 6px rgba(0,0,0,.45) !important}
+body :is(#mp-tab-host,#mp-tab-list,#mp-tab-join,#q-low,#q-mid,#q-high):not(#cgz1):not(#cgz2):not(#cgz3):not([style*="rgba(141"]){background:linear-gradient(180deg,#e8bb78,#b98340) !important;color:#3a2008 !important;text-shadow:0 1px 0 rgba(255,255,255,.35) !important;border-color:#f0cf9a !important}
+
+/* ---- Einstellungen: ein einheitlicher Look ---- */
+#menu-settings > div > div:not(#cgz1):not(#cgz2){background:linear-gradient(180deg,rgba(36,16,9,.55),rgba(52,26,16,.45)) !important;border:2px solid #7d5545 !important;border-bottom-color:#a4796a !important;border-radius:16px !important;box-shadow:inset 0 3px 6px rgba(0,0,0,.4),0 2px 0 rgba(255,255,255,.07) !important}
+#menu-settings label.stats[style*="letter-spacing"]:not(#cgz1):not(#cgz2),.xm-set-h:not(#cgz1):not(#cgz2){color:#ffcf9e !important}
+#menu-settings #buy-link-m:not(#cgz1):not(#cgz2){display:flex !important;align-items:center;justify-content:center;box-sizing:border-box;width:100% !important;margin:0 0 12px !important;padding:12px 14px !important;border-radius:16px !important;text-align:center;text-decoration:none;font:700 .85rem 'Poppins',sans-serif !important;color:#3a2008 !important;background:linear-gradient(180deg,#e8bb78,#b07a35) !important;border:2px solid #f0cf9a !important;border-bottom-color:#5a3a12 !important;box-shadow:0 4px 0 #4a2f0e,0 8px 14px rgba(0,0,0,.4) !important}
+
+/* ---- Eingabefelder, Karten ---- */
+.menu-screen :is(input[type=text],input[type=number],input[type=password],input[type=email],input:not([type]),select,textarea,.ws-input):not(#cgz1):not(#cgz2){background:rgba(30,12,6,.55) !important;border:2px solid #7d5545 !important;color:#fff3e6 !important;border-radius:12px !important}
+.menu-screen :is(.ws-card,.fr-card,.fr-row,.cg-card):not(#cgz1):not(#cgz2){background:linear-gradient(180deg,rgba(36,16,9,.5),rgba(52,26,16,.4)) !important;border:2px solid #7d5545 !important;border-radius:16px !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+
+/* ---- Pop-ups (Weihnachts-Meldung, Adventskalender) ---- */
+.xm-card:not(#cgz1):not(#cgz2){background:radial-gradient(90% 55% at 50% 0%,rgba(176,112,82,.55) 0%,rgba(176,112,82,0) 70%),radial-gradient(120% 80% at 50% 100%,rgba(20,8,4,.75) 0%,rgba(20,8,4,0) 60%),linear-gradient(180deg,#6b412f 0%,#4c2a1c 50%,#35190f 100%) !important;border:3px solid #d9a066 !important;box-shadow:inset 0 0 0 2px rgba(255,226,170,.25),0 20px 60px rgba(0,0,0,.6) !important}
+.xm-card h2:not(#cgz1):not(#cgz2){font-family:'Poppins','Segoe UI',sans-serif !important;color:#fff3e6 !important}
+.xm-set:not(#cgz1):not(#cgz2){background:linear-gradient(180deg,rgba(36,16,9,.55),rgba(52,26,16,.45)) !important;border:2px solid #7d5545 !important}
+.xm-door:not(#cgz1):not(#cgz2){background:linear-gradient(180deg,#d4372f,#861310) !important;border:2px solid #d9a066 !important}
+.xm-door.open:not(#cgz1):not(#cgz2){background:linear-gradient(180deg,#7ba35f,#4a7138) !important}
+
+/* ================= HAUPTMENÜ nach Vorlage ================= */
+body #menu-main#menu-main{overflow:hidden !important;justify-content:center !important;padding:calc(var(--safe-t,0px) + 6px) var(--safe-r,0px) calc(var(--safe-b,0px) + 6px) var(--safe-l,0px) !important}
+body #menu-main#menu-main #main-menu-content{flex:none}
+body #menu-main#menu-main #main-menu-content > img{width:auto !important;height:min(23vh,54vw) !important;height:min(23dvh,54vw) !important;max-height:none !important;max-width:70vw !important;margin:0 0 var(--cg-gap) !important;object-fit:contain;filter:drop-shadow(0 12px 16px rgba(0,0,0,.55)) !important}
+body #menu-main#menu-main #t-title,body #menu-main#menu-main #t-subtitle{display:none !important}
+body #menu-main#menu-main #main-menu-rest{padding:0 !important;flex:none}
+body #menu-main#menu-main #main-menu-rest > #cg-level-pill{display:none !important}
+body #menu-main#menu-main #main-menu-rest > #btn-achievements-nav{display:none !important}
+body #menu-main#menu-main #main-menu-rest > #buy-link-m{display:none !important}
+
+/* Event-Banner */
+body #menu-main#menu-main #xm-row{width:min(340px,92vw) !important;gap:10px !important;margin:0 0 var(--cg-gap) !important;flex-wrap:nowrap !important}
+body #menu-main#menu-main .xm-pill{position:relative;flex:1 1 0;min-width:0;height:calc(var(--cg-h) * 1.2);min-height:0 !important;padding:4px 8px 4px clamp(40px,6dvh,54px) !important;flex-direction:row !important;overflow:hidden;border-radius:14px !important;font-family:'Poppins',sans-serif !important;color:#fff !important;text-align:center;border:3px solid #d9a066 !important;background:linear-gradient(180deg,#d4372f 0%,#a31d1a 55%,#861310 100%) !important;box-shadow:inset 0 0 0 2px rgba(255,226,170,.32),inset 0 -8px 12px rgba(0,0,0,.28),0 5px 0 #4a1a12,0 9px 14px rgba(0,0,0,.45) !important}
+body #menu-main#menu-main .xm-pill::before{content:"🎁";position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:clamp(1.5rem,4dvh,2.1rem);line-height:1}
+body #menu-main#menu-main #xm-adv-pill::before{content:"📅"}
+body #menu-main#menu-main .xm-pill b{font-family:'Poppins',sans-serif !important;font-size:clamp(.74rem,2.1dvh,.95rem);line-height:1.1;text-shadow:0 2px 3px rgba(0,0,0,.55)}
+body #menu-main#menu-main .xm-pill small{display:none !important}
+
+/* Hauptknöpfe */
+body #menu-main#menu-main #btn-play,body #menu-main#menu-main #main-menu-rest > .btn:not(#btn-quit){position:relative;box-sizing:border-box;align-items:center;justify-content:center;text-align:center;width:min(310px,86vw) !important;height:var(--cg-h);min-height:0 !important;padding:0 14px 0 clamp(44px,6.4dvh,58px) !important;margin:0 0 var(--cg-gap) !important;font-size:clamp(.88rem,2.5dvh,1.05rem) !important;line-height:1.1 !important;letter-spacing:.2px;text-transform:none !important;overflow:visible}
+body #menu-main#menu-main #btn-play:not([style*="display: none"]):not([style*="display:none"]),body #menu-main#menu-main #main-menu-rest > .btn:not(#btn-quit):not([style*="display: none"]):not([style*="display:none"]){display:flex !important}
+body #menu-main#menu-main #btn-play{height:calc(var(--cg-h) * 1.3);font-size:clamp(1.2rem,3.6dvh,1.7rem) !important;letter-spacing:1.5px;text-transform:uppercase !important}
+body #menu-main#menu-main #btn-play.play-back-btn{position:fixed !important;left:50%;bottom:calc(var(--safe-b,0px) + 18px);transform:translateX(-50%) !important;margin:0 !important;z-index:230;height:var(--cg-h);font-size:1rem !important;text-transform:none !important;padding-left:14px !important;background:linear-gradient(180deg,#e0605a,#a8302a) !important;border-color:#f0a29c !important;border-bottom-color:#5a1712 !important}
+body #menu-main#menu-main #btn-play.play-back-btn::before{display:none !important}
+body #menu-main#menu-main #btn-continue,body #menu-main#menu-main #btn-end-game{width:min(310px,86vw) !important}
+
+/* Icons wie auf dem Foto */
+body #menu-main#menu-main #btn-play::before,body #menu-main#menu-main #main-menu-rest > .btn:not(#btn-quit)::before{content:"" !important;display:block !important;position:absolute !important;left:clamp(14px,3.6dvh,22px) !important;top:50% !important;width:clamp(22px,3.7dvh,32px) !important;height:clamp(22px,3.7dvh,32px) !important;transform:translateY(-50%) !important;background:#fff3e6 !important;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));transition:none !important;opacity:1 !important;z-index:1}
+body #menu-main#menu-main #btn-play::before{width:clamp(26px,4.6dvh,40px) !important;height:clamp(26px,4.6dvh,40px) !important;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M6.5 3.8v16.4c0 .8.9 1.3 1.6.9l13-8.2c.6-.4.6-1.4 0-1.8L8.1 2.9c-.7-.4-1.6.1-1.6.9z'/%3E%3C/svg%3E")}
+body #menu-main#menu-main #btn-friends-nav::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Ccircle cx='12' cy='7.6' r='4.4'/%3E%3Cpath d='M3.2 21.2c0-5.3 3.6-8 8.8-8s8.8 2.7 8.8 8c0 .6-.4 1-1 1H4.2c-.6 0-1-.4-1-1z'/%3E%3C/svg%3E")}
+body #menu-main#menu-main #btn-shop-nav::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M1.6 3.2h3.3c.5 0 .9.3 1 .8l.5 1.6h15.1c.7 0 1.2.7 1 1.4l-1.9 7c-.1.5-.5.8-1 .8H8.4l.4 1.6h10.6v2H8c-.5 0-.9-.3-1-.8L4.2 5.2H1.6z'/%3E%3Ccircle cx='9.2' cy='20.3' r='1.9'/%3E%3Ccircle cx='17.6' cy='20.3' r='1.9'/%3E%3C/svg%3E")}
+body #menu-main#menu-main #btn-workshop-nav::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cg transform='rotate(-45 12 12)'%3E%3Cpath d='M9.2 2.5h7.1c.9 0 1.5.6 1.5 1.5v3.2c0 .9-.6 1.5-1.5 1.5h-1.2v12.6c0 1-.8 1.8-1.8 1.8h-.2c-1 0-1.8-.8-1.8-1.8V8.7H9.2c-.9 0-1.5-.6-1.5-1.5V4c0-.9.6-1.5 1.5-1.5z'/%3E%3Cpath d='M6.2 3.6c-.5 0-.9.4-.9.9v2.4c0 .5.4.9.9.9h1V3.6z'/%3E%3C/g%3E%3C/svg%3E")}
+body #menu-main#menu-main #btn-settings-nav::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z'/%3E%3C/svg%3E")}
+body #menu-main#menu-main #btn-rules-nav::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M2.6 5.2c3.2-1.2 6.4-.9 8.7 1.1v13.2c-2.3-1.8-5.5-2-8.7-.8c-.5.2-1-.2-1-.7V5.9c0-.3.4-.6 1-.7z'/%3E%3Cpath d='M21.4 5.2c-3.2-1.2-6.4-.9-8.7 1.1v13.2c2.3-1.8 5.5-2 8.7-.8c.5.2 1-.2 1-.7V5.9c0-.3-.4-.6-1-.7z'/%3E%3C/svg%3E")}
+body #menu-main#menu-main #main-menu-rest > #btn-admin-nav.btn::before,body #menu-main#menu-main #main-menu-rest > #btn-dash-nav.btn::before{background:var(--ic) center/contain no-repeat !important;-webkit-mask:none;mask:none}
+body #menu-main#menu-main #main-menu-rest > #btn-admin-nav.btn::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.8l8.4 3.1v6.3c0 5.1-3.5 9.4-8.4 11-4.9-1.6-8.4-5.9-8.4-11V4.9z' fill='%233b82f6' stroke='%23eef1f8' stroke-width='1.7' stroke-linejoin='round'/%3E%3Cpath d='M12 6.6l1.5 3.2 3.4.4-2.5 2.3.7 3.4-3.1-1.8-3.1 1.8.7-3.4-2.5-2.3 3.4-.4z' fill='%23fff'/%3E%3C/svg%3E")}
+body #menu-main#menu-main #main-menu-rest > #btn-dash-nav.btn::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.6 7.8l4.7 4.3L12 4.6l4.7 7.5 4.7-4.3-1.9 10.6H4.5z' fill='%23f7c52f' stroke='%23b97d16' stroke-width='1' stroke-linejoin='round'/%3E%3Ccircle cx='2.6' cy='7.6' r='1.7' fill='%23f7c52f' stroke='%23b97d16' stroke-width='.8'/%3E%3Ccircle cx='12' cy='4.2' r='1.7' fill='%23f7c52f' stroke='%23b97d16' stroke-width='.8'/%3E%3Ccircle cx='21.4' cy='7.6' r='1.7' fill='%23f7c52f' stroke='%23b97d16' stroke-width='.8'/%3E%3Crect x='4.3' y='18.6' width='15.4' height='2.6' rx='1.1' fill='%23e5a420' stroke='%23b97d16' stroke-width='.8'/%3E%3C/svg%3E")}
+
+/* „Dein Level“-Knopf */
+body #menu-main#menu-main #btn-friends-nav .cg-av{display:none !important}
+body #menu-main#menu-main #btn-friends-nav{gap:0 !important}
+body #menu-main#menu-main #btn-friends-nav .cg-chip-t{align-items:center;text-align:center}
+body #menu-main#menu-main #btn-friends-nav .cg-chip-t b{max-width:none;font-size:clamp(.88rem,2.5dvh,1.05rem)}
+body #menu-main#menu-main #btn-friends-nav .cg-chip-t small{font-size:clamp(.58rem,1.5dvh,.7rem);opacity:.85;letter-spacing:.3px}
+
+/* Administration = Holz, Creator Dashboard = lila */
+body #menu-main#menu-main #main-menu-rest > #btn-dash-nav.btn.btn-gold{background:repeating-linear-gradient(94deg,rgba(255,255,255,.05) 0 2px,rgba(0,0,0,.035) 2px 6px),linear-gradient(180deg,#8a4fa8 0%,#6a3586 55%,#582a72 100%) !important;color:#fff3e6 !important;text-shadow:0 2px 3px rgba(0,0,0,.6) !important;border-color:#b57fd0 !important;border-top-color:#d6aeea !important;border-bottom-color:#35194a !important}
+body #menu-main#menu-main #main-menu-rest > #btn-admin-nav.btn.btn-gold{background:repeating-linear-gradient(94deg,rgba(255,255,255,.045) 0 2px,rgba(0,0,0,.035) 2px 6px),linear-gradient(180deg,#8d6152 0%,#74483a 55%,#66403a 100%) !important;color:#fff3e6 !important;text-shadow:0 2px 3px rgba(0,0,0,.6) !important;border-color:#a37a6a !important;border-top-color:#cfa796 !important;border-bottom-color:#3b2017 !important}
+
+/* Beenden (nur Desktop-App) */
+body #menu-main#menu-main #btn-quit{width:min(310px,86vw) !important;height:auto;min-height:40px !important;margin:2px 0 0 !important;font-size:.9rem !important;text-transform:none !important;padding:8px 14px !important}
+body #menu-main#menu-main #btn-quit::before{display:none !important}
+
+/* Querformat / sehr niedrige Fenster: hier darf gescrollt werden */
+@media (max-height:520px){:root{--cg-h:42px}body #menu-main#menu-main{overflow-y:auto !important;justify-content:flex-start !important}body #menu-main#menu-main #main-menu-content > img{height:90px !important}}
 </style>
 </head>
 <body>
@@ -1451,11 +1440,10 @@ body #menu-main.menu-screen { justify-content: safe center; }
             <div id="main-menu-rest" style="display: flex; flex-direction: column; align-items: center; position:relative; z-index:215; transition: opacity 0.4s ease;">
                 <button class="btn" id="btn-friends-nav" style="width: 250px;" onclick="showMenu('friends')"><img id="cg-chip-av" class="cg-av" alt=""><span class="cg-chip-t"><b id="cg-chip-name">Spieler</b><small id="cg-chip-sub">👥 Freunde</small></span><i id="cg-chip-badge" class="cg-badge" style="display:none"></i></button>
                 <button class="btn" id="btn-shop-nav" style="width: 250px;" onclick="showMenu('shop')">Shop (Skins)</button>
-                <button class="btn" id="btn-workshop-nav" style="width: 250px; background: linear-gradient(145deg,#ffcc80,#ffa726); color: #3e2723;" onclick="showMenu('workshop')">🛠️ <span data-lb="wsTitle">Workshop</span></button>
+                <button class="btn" id="btn-workshop-nav" style="width: 250px; background: linear-gradient(145deg,#ffcc80,#ffa726); color: #3e2723;" onclick="showMenu('workshop')"><span data-lb="wsTitle">Workshop</span></button>
                 <button class="btn" id="btn-achievements-nav" style="width: 250px; background: linear-gradient(145deg,#ffe082,#ffd54f); color: #3e2723;" onclick="showMenu('achievements')">🏅 <span id="t-achievements-nav">Achievements</span></button>
                 <button class="btn" id="btn-settings-nav" style="width: 250px;" onclick="settingsReturnToPause = false; showMenu('settings')">Einstellungen</button>
                 <button class="btn" id="btn-rules-nav" style="width: 250px;" onclick="showMenu('rules')">Regeln</button>
-                <a id="buy-link-m" class="buy-link-inline" href="javascript:void(0)" onclick="openBuyInfo()">💬 Spiel kaufen &amp; mit mir weiterprogrammieren?</a>
                 <button class="btn btn-red" id="btn-quit" style="width: 250px; margin-top: 20px;" onclick="quitGame()">Beenden</button>
             </div>
         </div>
@@ -1847,6 +1835,7 @@ body #menu-main.menu-screen { justify-content: safe center; }
                     <div class="ctl-credit" data-lb="ctlCredit">Symbole: „UI Elements“ von Arks (arks.itch.io), Vryell (vryell.itch.io) und „Mobile Controls“ von Kenney (kenney.nl) – siehe controls/CREDITS.txt</div>
                 </div>
 
+                <a id="buy-link-m" class="buy-link-inline" href="javascript:void(0)" onclick="openBuyInfo()">💬 Spiel kaufen &amp; mit mir weiterprogrammieren?</a>
                 <!-- DATEN -->
                 <div style="background: rgba(0,0,0,0.2); border-radius: 14px; padding: 20px 25px; margin-bottom: 4px; border: 1px solid rgba(255,255,255,0.07); pointer-events: auto;">
                     <label class="stats" id="t-settings-data" style="color:#ef9a9a; font-size:0.75rem; letter-spacing:2px; display:block; margin-bottom:12px;">💾 DATEN</label>
@@ -3906,7 +3895,7 @@ body #menu-main.menu-screen { justify-content: safe center; }
                 document.getElementById('btn-play').style.display = canContinue ? 'none' : 'block';
                 // Sub-Buttons (Level/Multiplayer) nur im Hauptmenü, nicht im Pause-Menü
                 if (playPanelsOpen) togglePlaySubMenu();
-                document.getElementById('btn-play').innerText = '▶ ' + T('play');
+                document.getElementById('btn-play').innerText = T('play');
             }
 
             if (id === 'levels') { renderLevelGrid(); unlockAchievement('ACH_211'); }
@@ -6293,7 +6282,7 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
                 if (mid) { mid.style.opacity = '0'; mid.style.pointerEvents = 'none'; }
                 btn.style.marginTop = '0';
                 btn.classList.remove('play-back-btn');
-                btn.innerText = '▶ ' + T('play');
+                btn.innerText = T('play');
                 btn.style.background = '';
                 btn.style.color = '';
                 rest.style.opacity = '1';
@@ -10791,9 +10780,9 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
         // ===== Admin-Menü und Geldgeschenke =====
         (function () {
             const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
-            const btn = el('button', '👑 Admin', 'btn btn-gold'); btn.style.cssText = 'width:250px;display:none';
+            const btn = el('button', 'Administration', 'btn btn-gold'); btn.id = 'btn-admin-nav'; btn.style.cssText = 'width:250px;display:none';
             const quit = document.getElementById('btn-quit'); quit.parentNode.insertBefore(btn, quit);
-            const dashBtn = el('button', '', 'btn btn-gold'); dashBtn.style.cssText = 'width:250px;display:none';
+            const dashBtn = el('button', '', 'btn btn-gold'); dashBtn.id = 'btn-dash-nav'; dashBtn.style.cssText = 'width:250px;display:none';
             quit.parentNode.insertBefore(dashBtn, quit);
             dashBtn.onclick = async () => {
                 let st; try { st = (await WorkshopStore._load(true)).creator; } catch (e) { return showToast('⚠️ ' + e.message); }
@@ -10838,7 +10827,7 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
                     const d = await WorkshopStore._load(true);
                     btn.style.display = d.isAdmin ? '' : 'none';
                     dashBtn.style.display = d.creator ? '' : 'none';
-                    dashBtn.textContent = '📊 ' + X('dash');
+                    dashBtn.textContent = X('dash');
                     await cgSyncCreator();
                     if (d.myGifts > 0) {
                         const r = await WorkshopStore._call('POST', { action: 'claimGifts' }); WorkshopStore._cache = null;
@@ -11041,10 +11030,12 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
                 return _nl.apply(this, arguments);
             };
             // Level-Anzeige im Hauptmenü
+            const LVL_LBL = { de: 'Dein Level', en: 'Your Level', ru: 'Твой уровень', es: 'Tu nivel', tr: 'Seviyen', ar: 'مستواك', fr: 'Ton niveau', ja: 'あなたのレベル', zh: '你的等级', ko: '내 레벨' };
+            window.cgLevelLabel = () => LVL_LBL[savePath.language] || LVL_LBL.en;
             const pill = el('div', '', 'width:250px;margin:6px 0 4px;padding:8px 12px;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid rgba(255,204,128,.3);color:#ffe0b2;font:700 .78rem Poppins,sans-serif;cursor:pointer;text-align:left');
             const bar = el('div', '', 'height:7px;border-radius:6px;background:rgba(255,255,255,.14);margin-top:5px;overflow:hidden'), fill = el('div', '', 'height:100%;width:0;background:linear-gradient(90deg,#ffd54f,#ff8f00);transition:width .6s');
-            const top = el('div'); bar.appendChild(fill); pill.append(top, bar);
-            function pillRefresh() { const xp = savePath.xp || 0, lv = level(xp), a = need(lv), b = need(lv + 1); top.textContent = '⭐ Lv ' + lv + ' · ' + X('xpnext', b - xp, lv + 1); fill.style.width = Math.round((xp - a) / (b - a) * 100) + '%'; }
+            const top = el('div'); bar.appendChild(fill); pill.append(top, bar); pill.id = 'cg-level-pill';
+            function pillRefresh() { const xp = savePath.xp || 0, lv = level(xp), a = need(lv), b = need(lv + 1); top.textContent = '⭐ Lv ' + lv + ' · ' + X('xpnext', b - xp, lv + 1); fill.style.width = Math.round((xp - a) / (b - a) * 100) + '%'; try { const cn = $('cg-chip-name'), cs = $('cg-chip-sub'); if (cn) cn.textContent = window.cgLevelLabel(); if (cs) cs.textContent = '⭐ Lv ' + lv + ' · ' + Math.round((xp - a) / (b - a) * 100) + '%'; } catch (e) {} }
             const rest = $('main-menu-rest'); if (rest) rest.insertBefore(pill, rest.firstChild);
             pill.onclick = openStats;
             const overlay = el('div', '', 'position:fixed;inset:0;z-index:950;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(20,12,8,.94);color:#fbe9e7;padding:20px;font-family:Poppins,sans-serif;text-align:center;overflow:auto');
@@ -11097,16 +11088,11 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
                 const sh = q !== 'low'; renderer.shadowMap.enabled = sh; if (typeof sun !== 'undefined') sun.castShadow = sh;
                 scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); });
             }
-            let q0 = 'high'; try { q0 = localStorage.getItem('cgGfx') || ((matchMedia('(pointer: coarse)').matches && (window.devicePixelRatio || 1) > 2.2) ? 'mid' : 'high'); } catch (e) {}
+            let q0 = ({ low: 'low', medium: 'mid', high: 'high' })[(savePath && savePath.quality) || 'medium'] || 'mid';
             applyGfx(q0);
-            const list = document.querySelector('#menu-settings > div');
-            if (list) {
-                const row = el('div', '', 'background:rgba(0,0,0,.2);border-radius:14px;padding:14px 22px;margin-bottom:12px;border:1px solid rgba(255,204,128,.22);display:flex;align-items:center;justify-content:space-between;gap:12px');
-                const lab = el('label', '', 'font-weight:700;color:#ffe0b2'), sel = el('select', '', ''); sel.className = 'ws-input';
-                const fillSel = () => { lab.textContent = '🖥️ ' + X('gfx'); [['high', 'ghigh'], ['mid', 'gmid'], ['low', 'glow']].forEach(([v, k], i) => { (sel.options[i] || sel.appendChild(new Option('', v))).textContent = X(k); }); sel.value = q0; };
-                sel.onchange = () => { q0 = sel.value; applyGfx(q0); }; fillSel(); row.append(lab, sel); list.insertBefore(row, list.firstChild);
-                setInterval(fillSel, 3000);
-            }
+            // Qualität (Einstellungen) setzt zugleich die Grafik-Stufe – es gibt nur noch EINE Auswahl
+            const _sq = window.setQuality;
+            window.setQuality = function (lvl) { const r = _sq.apply(this, arguments); try { applyGfx(({ low: 'low', medium: 'mid', high: 'high' })[lvl] || 'mid'); } catch (e) {} return r; };
             // ---------- Kaufbestätigung ----------
             const ask = (price, go) => {
                 const box = el('div', '', 'position:fixed;inset:0;z-index:980;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6)');
@@ -11297,8 +11283,6 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
         function avatar(ball, cls) { const img = new Image(); img.className = cls || 'cg-av'; img.alt = ''; img.draggable = false; pvSet(img, 'ball', ball); return img; }
         function chipRefresh() {
             const av = $('cg-chip-av'); if (av) pvSet(av, 'ball', descOf(savePath.currentSkin || 'white'));
-            const n = $('cg-chip-name'); if (n) n.textContent = savePath.playerName || savePath.twitchName || 'Player';
-            const s = $('cg-chip-sub'); if (s) s.textContent = tx('title');
             const b = $('cg-chip-badge'), c = FR.st ? FR.st.inc.length : 0; if (b) { b.style.display = c ? 'flex' : 'none'; b.textContent = c; }
         }
 
@@ -11339,6 +11323,9 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
             const h = document.createElement('h2'); h.style.cssText = 'text-align:center;color:#fbe9e7;letter-spacing:3px;margin:0'; h.textContent = tx('title'); w.appendChild(h);
             const me = document.createElement('div'); me.className = 'fr-card'; me.appendChild(avatar(descOf(savePath.currentSkin || 'white')));
             const mi = document.createElement('div'); mi.className = 'fr-info'; mi.innerHTML = `<b>${esc(savePath.playerName || savePath.twitchName || 'Player')}</b><small>${esc(tx('you'))}${savePath.twitchName ? ' · 📺 ' + esc(savePath.twitchName) : ''}</small>`; me.appendChild(mi); w.appendChild(me);
+            const hub = document.createElement('div'); hub.style.cssText = 'display:flex;gap:8px'; w.appendChild(hub);
+            [['⭐ ' + (window.cgLevelLabel ? window.cgLevelLabel() : 'Level'), () => { const p = $('cg-level-pill'); if (p) p.click(); }],
+             ['🏅 ' + ((($('t-achievements-nav') || {}).textContent) || 'Achievements'), () => showMenu('achievements')]].forEach(([t, f]) => { const b = document.createElement('button'); b.className = 'btn'; b.style.cssText = 'flex:1;margin:0'; b.textContent = t; b.onclick = f; hub.appendChild(b); });
             if (!logged) {
                 const p = document.createElement('div'); p.className = 'fr-empty'; p.textContent = tx('login'); w.appendChild(p);
                 const b = document.createElement('button'); b.className = 'btn'; b.textContent = tx('connect'); b.onclick = () => { settingsReturnToPause = false; showMenu('settings'); }; w.appendChild(b);
