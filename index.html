@@ -3232,40 +3232,63 @@ body #menu-main#menu-main #btn-quit::before{display:none !important}
             }
         };
 
-        // ===== HINTERGRUNDMUSIK (Lobby-Musik, geloopt) =====
+        // ===== HINTERGRUNDMUSIK (Playlist mit Miniplayer) =====
+        const MUSIC_TRACKS = [["Lobby", "Sounds/lobby-music.mp3"], ["Christmas", "Sounds/xmas-music.mp3"], ["a nostalgic walk home", "Sounds/music/a-nostalgic-walk-home.mp3"], ["Gamebgmus", "Sounds/music/gamebgmus.mp3"], ["Chip Up", "Sounds/music/imphenzia-chip-up.mp3"], ["First One", "Sounds/music/imphenzia-first-one.mp3"], ["Golf N Grenades", "Sounds/music/imphenzia-golf-n-grenades.mp3"], ["Lift Me Up Platformer", "Sounds/music/imphenzia-lift-me-up-platformer.mp3"], ["Nostalgia", "Sounds/music/imphenzia-nostalgia.mp3"], ["Once Upon a Platform", "Sounds/music/imphenzia-once-upon-a-platform.mp3"], ["Past Times", "Sounds/music/imphenzia-past-times.mp3"], ["Pixels", "Sounds/music/imphenzia-pixels.mp3"], ["Secret Game 2", "Sounds/music/imphenzia-secret-game-2.mp3"], ["Look into the void", "Sounds/music/look-into-the-void.mp3"], ["noooooooooooo brain tune", "Sounds/music/noooooooooooo-brain-tune.mp3"], ["Rest for the wicked", "Sounds/music/rest-for-the-wicked.mp3"], ["Running searching background", "Sounds/music/running-searching-background.mp3"], ["Running searching with theme", "Sounds/music/running-searching-with-theme.mp3"], ["Searching background with theme", "Sounds/music/searching-background-with-theme.mp3"], ["searching background", "Sounds/music/searching-background.mp3"], ["we'll drink some tea and take a nap", "Sounds/music/well-drink-some-tea-and-take-a-nap.mp3"], ["you can feel the storm heading this way", "Sounds/music/you-can-feel-the-storm-heading-this-way.mp3"]];
         const MusicEngine = {
             audio: null,
             initialized: false,
+            index: 0,
+            xmas: false,
+            errors: 0,
             init() {
                 if (this.initialized) return;
                 this.initialized = true;
-                this.audio = new Audio(this.track());
-                this.audio.loop = true;
+                this.audio = new Audio();
                 this.audio.preload = 'auto';
-                this.audio.volume = savePath.musicMuted ? 0 : (savePath.musicVolume !== undefined ? savePath.musicVolume : 0.5);
-                const tryPlay = () => { this.audio.play().catch(() => {}); };
-                tryPlay();
-                // Falls Autoplay vom Browser blockiert wurde: beim nächsten Klick/Touch erneut versuchen
-                const resumeOnce = () => {
-                    if (this.audio && this.audio.paused) tryPlay();
-                };
-                document.addEventListener('click', resumeOnce, { once: false });
-                document.addEventListener('touchstart', resumeOnce, { once: false });
+                this.audio.addEventListener('ended', () => this.step(1));
+                this.audio.addEventListener('playing', () => { this.errors = 0; this.render(); });
+                this.audio.addEventListener('pause', () => this.render());
+                // Kaputte Datei überspringen, aber nicht endlos
+                this.audio.addEventListener('error', () => { if (++this.errors < MUSIC_TRACKS.length) this.step(1); });
+                this.load();
+                // Falls Autoplay blockiert wurde: beim nächsten Klick/Touch erneut versuchen
+                const resume = () => { if (this.audio.paused) this.play(); };
+                document.addEventListener('click', resume);
+                document.addEventListener('touchstart', resume);
             },
-            xmas: false,
-            track() { return this.xmas ? 'Sounds/xmas-music.mp3' : 'Sounds/lobby-music.mp3'; },
+            load() {
+                this.audio.src = MUSIC_TRACKS[this.index][1];
+                this.setVolume(savePath.musicVolume !== undefined ? savePath.musicVolume : 0.5);
+                this.play();
+                this.render();
+            },
+            play() { if (!savePath.musicMuted) this.audio.play().catch(() => {}); },
+            step(d) {
+                this.index = (this.index + d + MUSIC_TRACKS.length) % MUSIC_TRACKS.length;
+                this.load();
+            },
             setXmas(on) {
                 if (this.xmas === on) return;
                 this.xmas = on;
-                if (this.audio) { this.audio.src = this.track(); this.audio.play().catch(() => {}); }
+                this.index = on ? 1 : 0;
+                if (this.audio) this.load();
             },
             setVolume(v) {
                 savePath.musicVolume = v;
-                if (this.audio && !savePath.musicMuted) this.audio.volume = v;
+                if (this.audio) this.audio.volume = v;
             },
             setMuted(m) {
                 savePath.musicMuted = m;
-                if (this.audio) this.audio.volume = m ? 0 : (savePath.musicVolume !== undefined ? savePath.musicVolume : 0.5);
+                if (this.audio) { if (m) this.audio.pause(); else this.play(); }
+                this.render();
+            },
+            render() {
+                const title = document.getElementById('cg-music-title');
+                if (!title) return;
+                title.textContent = MUSIC_TRACKS[this.index][0];
+                title.title = title.textContent;
+                const off = !!savePath.musicMuted;
+                document.getElementById('cg-music-toggle').textContent = off ? '▶' : '⏸';
             }
         };
 
@@ -11475,5 +11498,46 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
         try { if (typeof createClub === 'function' && typeof scene !== 'undefined') createClub(); } catch (e) { }
     })();
     </script>
+<style>
+#cg-music{position:fixed;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:870;display:flex;align-items:center;gap:4px;padding:5px 8px;border-radius:12px;background:rgba(62,39,35,.9);border:2px solid #8d6e63;color:#efebe9;font-size:13px;user-select:none}
+#cg-music-title{width:110px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#cg-music button{width:32px;height:32px;border:0;border-radius:8px;background:#6d4c41;color:#ffcc80;cursor:pointer;font-size:14px;padding:0}
+</style>
+<div id="cg-music">
+<span>🎵</span><span id="cg-music-title"></span>
+<button type="button" data-a="prev" title="Zurück">⏮</button>
+<button type="button" data-a="toggle" id="cg-music-toggle" title="Musik an/aus">⏸</button>
+<button type="button" data-a="next" title="Weiter">⏭</button>
+</div>
+<script>
+(() => {
+    const box = document.getElementById('cg-music');
+    // Klicks auf den Player dürfen keinen Schlag und keine Kamerabewegung auslösen
+    ['pointerdown','mousedown','mouseup','touchstart','wheel'].forEach(t => box.addEventListener(t, e => {
+        e.stopPropagation();
+        if (t === 'mousedown') e.preventDefault(); // kein Fokus, sonst löst die Leertaste den Button aus
+    }, { passive: t !== 'mousedown' }));
+    box.addEventListener('click', e => {
+        e.stopPropagation();
+        const b = e.target.closest('button');
+        if (!b) return;
+        MusicEngine.init();
+        if (b.dataset.a === 'toggle') {
+            // Wurde Autoplay blockiert, startet der erste Klick die Musik
+            const off = !savePath.musicMuted && !MusicEngine.audio.paused;
+            MusicEngine.setMuted(off);
+            document.getElementById('toggle-music-mute').checked = off;
+            saveProgress();
+        } else MusicEngine.step(b.dataset.a === 'next' ? 1 : -1);
+    });
+    // Neben die Touch-Buttons rücken, wenn diese sichtbar sind
+    setInterval(() => {
+        const t = document.getElementById('cg-touch-btns');
+        const r = t && t.getBoundingClientRect();
+        box.style.right = r && r.width ? (window.innerWidth - r.left + 8) + 'px' : '';
+    }, 500);
+    MusicEngine.render();
+})();
+</script>
 </body>
 </html>
