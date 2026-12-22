@@ -1045,7 +1045,7 @@
 
 /* ---- Hintergrund jedes Menüs ---- */
 .menu-screen:not(#cgz1):not(#cgz2){background:radial-gradient(90% 55% at 50% 0%,rgba(176,112,82,.55) 0%,rgba(176,112,82,0) 70%),radial-gradient(120% 80% at 50% 100%,rgba(20,8,4,.75) 0%,rgba(20,8,4,0) 60%),linear-gradient(180deg,#6b412f 0%,#4c2a1c 50%,#35190f 100%) !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
-.menu-screen:not(#cgz1):not(#cgz2)::before{content:"" !important;position:absolute !important;inset:2vmin -22vmin auto auto !important;width:118vmin !important;height:118vmin !important;z-index:-1 !important;pointer-events:none;background:url("applogoremoved.png") center/contain no-repeat !important;opacity:.07 !important;filter:sepia(1) brightness(.8);transform:rotate(10deg) !important;mix-blend-mode:normal !important;animation:none !important}
+.menu-screen:not(#cgz1):not(#cgz2)::before{content:"" !important;position:absolute !important;inset:0 !important;width:auto !important;height:auto !important;z-index:-1 !important;pointer-events:none;background:url("applogoremoved.png") right -22vmin top 2vmin/118vmin 118vmin no-repeat !important;opacity:.07 !important;filter:sepia(1) brightness(.8);transform:none !important;mix-blend-mode:normal !important;animation:none !important}
 .menu-screen:not(#cgz1):not(#cgz2)::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(92deg,rgba(255,255,255,.018) 0 3px,rgba(0,0,0,.022) 3px 7px)}
 #pause-overlay:not(#cgz1):not(#cgz2),#mp-pause-overlay:not(#cgz1):not(#cgz2){background:linear-gradient(180deg,rgba(107,65,47,.96),rgba(53,25,15,.98)) !important}
 
@@ -1441,7 +1441,7 @@ body #menu-main#menu-main #btn-quit::before{display:none !important}
                 <button class="btn" id="btn-friends-nav" style="width: 250px;" onclick="showMenu('friends')"><img id="cg-chip-av" class="cg-av" alt=""><span class="cg-chip-t"><b id="cg-chip-name">Spieler</b><small id="cg-chip-sub">👥 Freunde</small></span><i id="cg-chip-badge" class="cg-badge" style="display:none"></i></button>
                 <button class="btn" id="btn-shop-nav" style="width: 250px;" onclick="showMenu('shop')">Shop (Skins)</button>
                 <button class="btn" id="btn-workshop-nav" style="width: 250px; background: linear-gradient(145deg,#ffcc80,#ffa726); color: #3e2723;" onclick="showMenu('workshop')"><span data-lb="wsTitle">Workshop</span></button>
-                <button class="btn" id="btn-achievements-nav" style="width: 250px; background: linear-gradient(145deg,#ffe082,#ffd54f); color: #3e2723;" onclick="showMenu('achievements')">🏅 <span id="t-achievements-nav">Achievements</span></button>
+                <button class="btn" id="btn-achievements-nav" style="width: 250px; background: linear-gradient(145deg,#ffe082,#ffd54f); color: #3e2723;" onclick="showMenu('achievements')"><span id="t-achievements-nav">Achievements</span></button>
                 <button class="btn" id="btn-settings-nav" style="width: 250px;" onclick="settingsReturnToPause = false; showMenu('settings')">Einstellungen</button>
                 <button class="btn" id="btn-rules-nav" style="width: 250px;" onclick="showMenu('rules')">Regeln</button>
                 <button class="btn btn-red" id="btn-quit" style="width: 250px; margin-top: 20px;" onclick="quitGame()">Beenden</button>
@@ -3232,40 +3232,64 @@ body #menu-main#menu-main #btn-quit::before{display:none !important}
             }
         };
 
-        // ===== HINTERGRUNDMUSIK (Lobby-Musik, geloopt) =====
+        // ===== HINTERGRUNDMUSIK (Playlist mit Miniplayer) =====
+        const MUSIC_TRACKS = [["Lobby", "Sounds/lobby-music.mp3"], ["Christmas", "Sounds/xmas-music.mp3"], ["a nostalgic walk home", "Sounds/music/a-nostalgic-walk-home.mp3"], ["Gamebgmus", "Sounds/music/gamebgmus.mp3"], ["Chip Up", "Sounds/music/imphenzia-chip-up.mp3"], ["First One", "Sounds/music/imphenzia-first-one.mp3"], ["Golf N Grenades", "Sounds/music/imphenzia-golf-n-grenades.mp3"], ["Lift Me Up Platformer", "Sounds/music/imphenzia-lift-me-up-platformer.mp3"], ["Nostalgia", "Sounds/music/imphenzia-nostalgia.mp3"], ["Once Upon a Platform", "Sounds/music/imphenzia-once-upon-a-platform.mp3"], ["Past Times", "Sounds/music/imphenzia-past-times.mp3"], ["Pixels", "Sounds/music/imphenzia-pixels.mp3"], ["Secret Game 2", "Sounds/music/imphenzia-secret-game-2.mp3"], ["Look into the void", "Sounds/music/look-into-the-void.mp3"], ["noooooooooooo brain tune", "Sounds/music/noooooooooooo-brain-tune.mp3"], ["Rest for the wicked", "Sounds/music/rest-for-the-wicked.mp3"], ["Running searching background", "Sounds/music/running-searching-background.mp3"], ["Running searching with theme", "Sounds/music/running-searching-with-theme.mp3"], ["Searching background with theme", "Sounds/music/searching-background-with-theme.mp3"], ["searching background", "Sounds/music/searching-background.mp3"], ["we'll drink some tea and take a nap", "Sounds/music/well-drink-some-tea-and-take-a-nap.mp3"], ["you can feel the storm heading this way", "Sounds/music/you-can-feel-the-storm-heading-this-way.mp3"]];
         const MusicEngine = {
             audio: null,
             initialized: false,
+            index: 0,
+            xmas: false,
+            errors: 0,
             init() {
                 if (this.initialized) return;
                 this.initialized = true;
-                this.audio = new Audio(this.track());
-                this.audio.loop = true;
+                this.audio = new Audio();
                 this.audio.preload = 'auto';
-                this.audio.volume = savePath.musicMuted ? 0 : (savePath.musicVolume !== undefined ? savePath.musicVolume : 0.5);
-                const tryPlay = () => { this.audio.play().catch(() => {}); };
-                tryPlay();
-                // Falls Autoplay vom Browser blockiert wurde: beim nächsten Klick/Touch erneut versuchen
-                const resumeOnce = () => {
-                    if (this.audio && this.audio.paused) tryPlay();
-                };
-                document.addEventListener('click', resumeOnce, { once: false });
-                document.addEventListener('touchstart', resumeOnce, { once: false });
+                this.audio.addEventListener('ended', () => this.step(1));
+                this.audio.addEventListener('playing', () => { this.errors = 0; this.render(); });
+                this.audio.addEventListener('pause', () => this.render());
+                // Kaputte Datei überspringen, aber nicht endlos
+                this.audio.addEventListener('error', () => { if (++this.errors < MUSIC_TRACKS.length) this.step(this.dir || 1); });
+                this.load();
+                // Falls Autoplay blockiert wurde: beim nächsten Klick/Touch erneut versuchen
+                const resume = () => { if (this.audio.paused) this.play(); };
+                document.addEventListener('click', resume);
+                document.addEventListener('touchstart', resume);
             },
-            xmas: false,
-            track() { return this.xmas ? 'Sounds/xmas-music.mp3' : 'Sounds/lobby-music.mp3'; },
+            load() {
+                this.audio.src = MUSIC_TRACKS[this.index][1];
+                this.setVolume(savePath.musicVolume !== undefined ? savePath.musicVolume : 0.5);
+                this.play();
+                this.render();
+            },
+            play() { if (!savePath.musicMuted) this.audio.play().catch(() => {}); },
+            step(d) {
+                this.dir = d;
+                this.index = (this.index + d + MUSIC_TRACKS.length) % MUSIC_TRACKS.length;
+                this.load();
+            },
             setXmas(on) {
                 if (this.xmas === on) return;
                 this.xmas = on;
-                if (this.audio) { this.audio.src = this.track(); this.audio.play().catch(() => {}); }
+                this.index = on ? 1 : 0;
+                if (this.audio) this.load();
             },
             setVolume(v) {
                 savePath.musicVolume = v;
-                if (this.audio && !savePath.musicMuted) this.audio.volume = v;
+                if (this.audio) this.audio.volume = v;
             },
             setMuted(m) {
                 savePath.musicMuted = m;
-                if (this.audio) this.audio.volume = m ? 0 : (savePath.musicVolume !== undefined ? savePath.musicVolume : 0.5);
+                if (this.audio) { if (m) this.audio.pause(); else this.play(); }
+                this.render();
+            },
+            render() {
+                const title = document.getElementById('cg-music-title');
+                if (!title) return;
+                title.textContent = MUSIC_TRACKS[this.index][0];
+                title.title = title.textContent;
+                const off = !!savePath.musicMuted;
+                document.getElementById('cg-music-toggle').textContent = off ? '▶' : '⏸';
             }
         };
 
@@ -10451,7 +10475,7 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
             const unclaimed = () => { const t = todayDoor(); return (t && !gotDoors()[t]) ? 1 : 0; };
 
             // ---------- CSS / Schrift ----------
-            const css = document.createElement('style'); css.id = 'xm-css'; css.textContent = "/* ===== WEIHNACHTS-UPDATE 2026 (nur aktiv bis 30.12.2026 0 Uhr Berlin) ===== */\n#itch-badge{display:none!important}\nbody.xmas-menu .menu-screen{background:linear-gradient(160deg,rgba(12,44,38,.97) 0%,rgba(14,28,56,.98) 55%,rgba(74,18,32,.96) 100%)}\nbody.xmas-menu #t-title{font-family:'Mountains of Christmas','Segoe UI',cursive,sans-serif;color:#fff;letter-spacing:2px;text-shadow:0 0 18px rgba(255,255,255,.45),0 3px 0 #b3262e,0 6px 18px rgba(0,0,0,.5)}\nbody.xmas-menu .menu-screen h2{font-family:'Mountains of Christmas','Segoe UI',sans-serif;text-shadow:0 2px 12px rgba(0,0,0,.5)}\nbody.xmas-menu #t-subtitle{color:#ffd9d9!important}\nbody.xmas-menu #btn-play{background:linear-gradient(145deg,#ef5350,#b71c1c)!important;color:#fff!important}\nbody.xmas-menu #btn-shop-nav{background:linear-gradient(145deg,#66bb6a,#2e7d32)!important;color:#fff!important}\nbody.xmas #pause-overlay{background:linear-gradient(160deg,rgba(12,36,32,.94),rgba(40,16,28,.95))!important}\nbody.xmas #mp-pause-overlay{background:linear-gradient(160deg,rgba(10,30,44,.94),rgba(12,50,40,.95))!important}\nbody.xmas #pause-overlay h2,body.xmas #mp-pause-overlay h2{font-family:'Mountains of Christmas','Segoe UI',sans-serif}\n#xm-lights{display:none;position:fixed;left:0;right:0;top:0;height:calc(30px + env(safe-area-inset-top,0px));pointer-events:none;z-index:230;overflow:hidden}\nbody.xmas-menu #xm-lights{display:block}\n#xm-lights i{position:absolute;left:0;right:0;bottom:0;height:30px;background-repeat:repeat-x;background-size:120px 30px}\n#xm-lights i.a{background-image:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='30'><path d='M0 3 Q30 25 60 3 T120 3' fill='none' stroke='%23222' stroke-width='2'/><circle cx='15' cy='14' r='5' fill='%23ff5252'/><circle cx='45' cy='19' r='5' fill='%23ffd740'/><circle cx='75' cy='14' r='5' fill='%2369f0ae'/><circle cx='105' cy='19' r='5' fill='%2340c4ff'/></svg>\");animation:xmA 1.6s ease-in-out infinite}\n#xm-lights i.b{background-image:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='30'><circle cx='15' cy='14' r='5' fill='%2340c4ff'/><circle cx='45' cy='19' r='5' fill='%2369f0ae'/><circle cx='75' cy='14' r='5' fill='%23ffd740'/><circle cx='105' cy='19' r='5' fill='%23ff5252'/></svg>\");animation:xmB 1.6s ease-in-out infinite}\n@keyframes xmA{0%,100%{opacity:1}50%{opacity:.15}}\n@keyframes xmB{0%,100%{opacity:.15}50%{opacity:1}}\n#xm-snow{display:none;position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:225}\nbody.xmas-menu #xm-snow{display:block}\n#xm-row{display:none;flex-wrap:wrap;gap:8px;justify-content:center;margin:-6px 0 clamp(14px,4vh,26px);position:relative;z-index:216}\n.xm-pill{font-family:'Mountains of Christmas','Segoe UI',sans-serif;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 16px;min-height:44px;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;background:linear-gradient(145deg,#d32f2f,#8e1b1b);box-shadow:0 4px 14px rgba(0,0,0,.35);animation:xmPulse 2.4s ease-in-out infinite}\n.xm-pill b{font-size:clamp(.95rem,3.6vw,1.2rem)}\n.xm-pill small{font-size:.7rem;opacity:.9;font-family:'Segoe UI',Tahoma,sans-serif}\n.xm-pill.g{background:linear-gradient(145deg,#2e9e57,#145c2f)}\n@keyframes xmPulse{50%{transform:scale(1.04);box-shadow:0 6px 20px rgba(255,255,255,.25)}}\n@keyframes xmIn{from{opacity:0;transform:scale(.92) translateY(14px)}to{opacity:1;transform:none}}\n#xmas-modal,#xmas-advent{display:none;position:fixed;inset:0;z-index:10000;align-items:center;justify-content:center;box-sizing:border-box;background:rgba(5,10,24,.72);backdrop-filter:blur(8px);padding:calc(12px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))}\n.xm-card{position:relative;width:min(560px,100%);max-height:100%;overflow-y:auto;box-sizing:border-box;padding:22px 22px 18px;border-radius:22px;color:#fff;text-align:center;display:flex;flex-direction:column;gap:12px;background:linear-gradient(160deg,#12362e 0%,#0e1c38 55%,#4a1220 100%);border:2px solid rgba(255,255,255,.22);box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 40px rgba(255,255,255,.04);animation:xmIn .35s cubic-bezier(.34,1.56,.64,1);scrollbar-width:thin}\n.xm-card h2{margin:0;font-family:'Mountains of Christmas','Segoe UI',sans-serif;font-size:clamp(1.5rem,6vw,2.3rem);letter-spacing:1px;text-shadow:0 0 14px rgba(255,255,255,.35),0 3px 0 #b3262e}\n.xm-card p{margin:0;font-size:clamp(.85rem,3.3vw,1rem);line-height:1.45;color:#e8f1ee}\n.xm-gar{font-size:1.6rem;letter-spacing:6px}\n.xm-ends{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:.8rem}\n.xm-ends span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:4px 10px;border-radius:999px;font-weight:700}\n.xm-skins{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}\n.xm-skins span{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14);padding:5px 10px;border-radius:999px;font-size:.78rem}\n.xm-skins i{width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);flex:none}\n.xm-act{display:flex;flex-direction:column;gap:8px}\n.xm-act .btn{margin:0;width:100%;box-sizing:border-box}\n.xm-x{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;font-size:1rem;cursor:pointer}\n[dir=rtl] .xm-x{right:auto;left:8px}\n.xm-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}\n.xm-door{aspect-ratio:1;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:linear-gradient(145deg,#b3262e,#7b1420);color:#fff;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:2px;font-family:inherit;min-width:0}\n.xm-door b{font-size:clamp(.9rem,3.6vw,1.25rem)}\n.xm-door small{font-size:.62rem}\n.xm-door:disabled{cursor:default}\n.xm-door:disabled:not(.open){opacity:.55;filter:grayscale(.4)}\n.xm-door.open{background:linear-gradient(145deg,#2e7d32,#14451a)}\n.xm-door.today{animation:xmPulse 1.6s infinite;border-color:#ffd54f;box-shadow:0 0 14px rgba(255,213,79,.7)}\n.xm-set{background:rgba(46,125,50,.14);border:1px solid rgba(165,214,167,.4);border-radius:14px;padding:16px 22px;margin-bottom:12px}\n.xm-set-h{display:block;font-size:.75rem;letter-spacing:2px;margin-bottom:8px;color:#a5d6a7}\n.xm-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;color:#efebe9}\n.xm-sw{position:relative;width:46px;height:24px;display:inline-block;flex:none}\n.xm-sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:2}\n.xm-sw i{position:absolute;inset:0;border-radius:24px;background:rgba(141,110,99,.55);transition:.2s}\n.xm-sw i::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}\n.xm-sw input:checked+i{background:#66bb6a}\n.xm-sw input:checked+i::after{transform:translateX(22px)}\n.xm-itch{display:flex;align-items:center;gap:8px;padding:8px 14px;margin:0;font-size:.85rem}\n.xm-itch img{height:22px}\n.xm-shop{border-color:#ffd54f!important;box-shadow:0 0 12px rgba(255,213,79,.5);position:relative}\n.xm-tag{position:absolute;top:-8px;right:-6px;font-style:normal;font-size:.55rem;background:#d32f2f;color:#fff;padding:2px 6px;border-radius:999px;font-weight:800}\n@media (max-width:520px){.xm-grid{grid-template-columns:repeat(4,1fr)}}\n@media (max-height:520px){.xm-card{padding:12px 16px;gap:6px}.xm-gar,.xm-skins{display:none}.xm-act{flex-direction:row;flex-wrap:wrap}.xm-act .btn{flex:1 1 30%;padding:10px 8px;font-size:.85rem}.xm-grid{grid-template-columns:repeat(8,1fr)}.xm-card p{font-size:.8rem}}\n@media (min-width:1500px){.xm-card{width:min(720px,55vw)}.xm-card h2{font-size:2.6rem}.xm-card p{font-size:1.2rem}.xm-act .btn{font-size:1.15rem;padding:18px}.xm-pill b{font-size:1.4rem}}\n"; document.head.appendChild(css);
+            const css = document.createElement('style'); css.id = 'xm-css'; css.textContent = "/* ===== WEIHNACHTS-UPDATE 2026 (nur aktiv bis 30.12.2026 0 Uhr Berlin) ===== */\nbody.xmas-menu .menu-screen{background:linear-gradient(160deg,rgba(12,44,38,.97) 0%,rgba(14,28,56,.98) 55%,rgba(74,18,32,.96) 100%)}\nbody.xmas-menu #t-title{font-family:'Mountains of Christmas','Segoe UI',cursive,sans-serif;color:#fff;letter-spacing:2px;text-shadow:0 0 18px rgba(255,255,255,.45),0 3px 0 #b3262e,0 6px 18px rgba(0,0,0,.5)}\nbody.xmas-menu .menu-screen h2{font-family:'Mountains of Christmas','Segoe UI',sans-serif;text-shadow:0 2px 12px rgba(0,0,0,.5)}\nbody.xmas-menu #t-subtitle{color:#ffd9d9!important}\nbody.xmas-menu #btn-play{background:linear-gradient(145deg,#ef5350,#b71c1c)!important;color:#fff!important}\nbody.xmas-menu #btn-shop-nav{background:linear-gradient(145deg,#66bb6a,#2e7d32)!important;color:#fff!important}\nbody.xmas #pause-overlay{background:linear-gradient(160deg,rgba(12,36,32,.94),rgba(40,16,28,.95))!important}\nbody.xmas #mp-pause-overlay{background:linear-gradient(160deg,rgba(10,30,44,.94),rgba(12,50,40,.95))!important}\nbody.xmas #pause-overlay h2,body.xmas #mp-pause-overlay h2{font-family:'Mountains of Christmas','Segoe UI',sans-serif}\n#xm-lights{display:none;position:fixed;left:0;right:0;top:0;height:calc(30px + env(safe-area-inset-top,0px));pointer-events:none;z-index:230;overflow:hidden}\nbody.xmas-menu #xm-lights{display:block}\n#xm-lights i{position:absolute;left:0;right:0;bottom:0;height:30px;background-repeat:repeat-x;background-size:120px 30px}\n#xm-lights i.a{background-image:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='30'><path d='M0 3 Q30 25 60 3 T120 3' fill='none' stroke='%23222' stroke-width='2'/><circle cx='15' cy='14' r='5' fill='%23ff5252'/><circle cx='45' cy='19' r='5' fill='%23ffd740'/><circle cx='75' cy='14' r='5' fill='%2369f0ae'/><circle cx='105' cy='19' r='5' fill='%2340c4ff'/></svg>\");animation:xmA 1.6s ease-in-out infinite}\n#xm-lights i.b{background-image:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='30'><circle cx='15' cy='14' r='5' fill='%2340c4ff'/><circle cx='45' cy='19' r='5' fill='%2369f0ae'/><circle cx='75' cy='14' r='5' fill='%23ffd740'/><circle cx='105' cy='19' r='5' fill='%23ff5252'/></svg>\");animation:xmB 1.6s ease-in-out infinite}\n@keyframes xmA{0%,100%{opacity:1}50%{opacity:.15}}\n@keyframes xmB{0%,100%{opacity:.15}50%{opacity:1}}\n#xm-snow{display:none;position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:225}\nbody.xmas-menu #xm-snow{display:block}\n#xm-row{display:none;flex-wrap:wrap;gap:8px;justify-content:center;margin:-6px 0 clamp(14px,4vh,26px);position:relative;z-index:216}\n.xm-pill{font-family:'Mountains of Christmas','Segoe UI',sans-serif;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 16px;min-height:44px;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;background:linear-gradient(145deg,#d32f2f,#8e1b1b);box-shadow:0 4px 14px rgba(0,0,0,.35);animation:xmPulse 2.4s ease-in-out infinite}\n.xm-pill b{font-size:clamp(.95rem,3.6vw,1.2rem)}\n.xm-pill small{font-size:.7rem;opacity:.9;font-family:'Segoe UI',Tahoma,sans-serif}\n.xm-pill.g{background:linear-gradient(145deg,#2e9e57,#145c2f)}\n@keyframes xmPulse{50%{transform:scale(1.04);box-shadow:0 6px 20px rgba(255,255,255,.25)}}\n@keyframes xmIn{from{opacity:0;transform:scale(.92) translateY(14px)}to{opacity:1;transform:none}}\n#xmas-modal,#xmas-advent{display:none;position:fixed;inset:0;z-index:10000;align-items:center;justify-content:center;box-sizing:border-box;background:rgba(5,10,24,.72);backdrop-filter:blur(8px);padding:calc(12px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))}\n.xm-card{position:relative;width:min(560px,100%);max-height:100%;overflow-y:auto;box-sizing:border-box;padding:22px 22px 18px;border-radius:22px;color:#fff;text-align:center;display:flex;flex-direction:column;gap:12px;background:linear-gradient(160deg,#12362e 0%,#0e1c38 55%,#4a1220 100%);border:2px solid rgba(255,255,255,.22);box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 40px rgba(255,255,255,.04);animation:xmIn .35s cubic-bezier(.34,1.56,.64,1);scrollbar-width:thin}\n.xm-card h2{margin:0;font-family:'Mountains of Christmas','Segoe UI',sans-serif;font-size:clamp(1.5rem,6vw,2.3rem);letter-spacing:1px;text-shadow:0 0 14px rgba(255,255,255,.35),0 3px 0 #b3262e}\n.xm-card p{margin:0;font-size:clamp(.85rem,3.3vw,1rem);line-height:1.45;color:#e8f1ee}\n.xm-gar{font-size:1.6rem;letter-spacing:6px}\n.xm-ends{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:.8rem}\n.xm-ends span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:4px 10px;border-radius:999px;font-weight:700}\n.xm-skins{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}\n.xm-skins span{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14);padding:5px 10px;border-radius:999px;font-size:.78rem}\n.xm-skins i{width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);flex:none}\n.xm-act{display:flex;flex-direction:column;gap:8px}\n.xm-act .btn{margin:0;width:100%;box-sizing:border-box}\n.xm-x{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;font-size:1rem;cursor:pointer}\n[dir=rtl] .xm-x{right:auto;left:8px}\n.xm-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}\n.xm-door{aspect-ratio:1;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:linear-gradient(145deg,#b3262e,#7b1420);color:#fff;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:2px;font-family:inherit;min-width:0}\n.xm-door b{font-size:clamp(.9rem,3.6vw,1.25rem)}\n.xm-door small{font-size:.62rem}\n.xm-door:disabled{cursor:default}\n.xm-door:disabled:not(.open){opacity:.55;filter:grayscale(.4)}\n.xm-door.open{background:linear-gradient(145deg,#2e7d32,#14451a)}\n.xm-door.today{animation:xmPulse 1.6s infinite;border-color:#ffd54f;box-shadow:0 0 14px rgba(255,213,79,.7)}\n.xm-set{background:rgba(46,125,50,.14);border:1px solid rgba(165,214,167,.4);border-radius:14px;padding:16px 22px;margin-bottom:12px}\n.xm-set-h{display:block;font-size:.75rem;letter-spacing:2px;margin-bottom:8px;color:#a5d6a7}\n.xm-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;color:#efebe9}\n.xm-sw{position:relative;width:46px;height:24px;display:inline-block;flex:none}\n.xm-sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:2}\n.xm-sw i{position:absolute;inset:0;border-radius:24px;background:rgba(141,110,99,.55);transition:.2s}\n.xm-sw i::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}\n.xm-sw input:checked+i{background:#66bb6a}\n.xm-sw input:checked+i::after{transform:translateX(22px)}\n.xm-itch{display:flex;align-items:center;gap:8px;padding:8px 14px;margin:0;font-size:.85rem}\n.xm-itch img{height:22px}\n.xm-shop{border-color:#ffd54f!important;box-shadow:0 0 12px rgba(255,213,79,.5);position:relative}\n.xm-tag{position:absolute;top:-8px;right:-6px;font-style:normal;font-size:.55rem;background:#d32f2f;color:#fff;padding:2px 6px;border-radius:999px;font-weight:800}\n@media (max-width:520px){.xm-grid{grid-template-columns:repeat(4,1fr)}}\n@media (max-height:520px){.xm-card{padding:12px 16px;gap:6px}.xm-gar,.xm-skins{display:none}.xm-act{flex-direction:row;flex-wrap:wrap}.xm-act .btn{flex:1 1 30%;padding:10px 8px;font-size:.85rem}.xm-grid{grid-template-columns:repeat(8,1fr)}.xm-card p{font-size:.8rem}}\n@media (min-width:1500px){.xm-card{width:min(720px,55vw)}.xm-card h2{font-size:2.6rem}.xm-card p{font-size:1.2rem}.xm-act .btn{font-size:1.15rem;padding:18px}.xm-pill b{font-size:1.4rem}}\n"; document.head.appendChild(css);
 
             // ---------- UI bauen ----------
             let modal, adv, advGrid;
@@ -11475,5 +11499,57 @@ const bB=cgCT(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillSt
         try { if (typeof createClub === 'function' && typeof scene !== 'undefined') createClub(); } catch (e) { }
     })();
     </script>
+<style>
+#cg-music{position:fixed;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:870;display:flex;align-items:center;gap:4px;padding:5px 8px;border-radius:12px;background:rgba(62,39,35,.9);border:2px solid #8d6e63;color:#efebe9;font-size:13px;user-select:none}
+#cg-music-title{width:110px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#cg-music button{width:32px;height:32px;border:0;border-radius:8px;background:#6d4c41;color:#ffcc80;cursor:pointer;font-size:14px;padding:0}
+</style>
+<div id="cg-music">
+<span>🎵</span><span id="cg-music-title"></span>
+<button type="button" data-a="prev" title="Zurück">⏮</button>
+<button type="button" data-a="toggle" id="cg-music-toggle" title="Musik an/aus">⏸</button>
+<button type="button" data-a="next" title="Weiter">⏭</button>
+</div>
+<script>
+(() => {
+    const box = document.getElementById('cg-music');
+    // Klicks auf den Player dürfen keinen Schlag und keine Kamerabewegung auslösen
+    ['pointerdown','mousedown','mouseup','touchstart','wheel'].forEach(t => box.addEventListener(t, e => {
+        e.stopPropagation();
+        if (t === 'mousedown') e.preventDefault(); // kein Fokus, sonst löst die Leertaste den Button aus
+    }, { passive: t !== 'mousedown' }));
+    box.addEventListener('click', e => {
+        e.stopPropagation();
+        const b = e.target.closest('button');
+        if (!b) return;
+        MusicEngine.init();
+        if (b.dataset.a === 'toggle') {
+            // Wurde Autoplay blockiert, startet der erste Klick die Musik
+            const off = !savePath.musicMuted && !MusicEngine.audio.paused;
+            MusicEngine.setMuted(off);
+            document.getElementById('toggle-music-mute').checked = off;
+            saveProgress();
+        } else MusicEngine.step(b.dataset.a === 'next' ? 1 : -1);
+    });
+    // Neben die Touch-Buttons rücken, wenn diese sichtbar sind
+    setInterval(() => {
+        const t = document.getElementById('cg-touch-btns');
+        const r = t && t.getBoundingClientRect();
+        box.style.right = r && r.width ? (window.innerWidth - r.left + 8) + 'px' : '';
+        // Liegt das itch.io-Zeichen unten rechts, rückt der Player darüber
+        const itch = document.getElementById('itch-badge');
+        const i = itch && itch.getBoundingClientRect();
+        const unten = i && i.height && i.top > window.innerHeight / 2 && getComputedStyle(itch).opacity !== '0';
+        box.style.bottom = unten ? (window.innerHeight - i.top + 8) + 'px' : '';
+    }, 500);
+    MusicEngine.render();
+})();
+</script>
+<style>
+body #menu-main#menu-main #btn-achievements-nav::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 2h12v2h4v3c0 2.800-2 4.800-4.600 5-.900 1.700-2.400 2.800-4.400 3v3h4v4H7v-4h4v-3c-2-.200-3.500-1.300-4.400-3C4 11.800 2 9.800 2 7V4h4zM4 6v1c0 1.400.800 2.500 2 2.900V6zm14 0v3.900c1.200-.400 2-1.500 2-2.900V6z'/%3E%3C/svg%3E")}
+body #menu-main#menu-main .xm-pill::before{display:none !important}
+body #menu-main#menu-main .xm-pill{padding-left:6px !important;padding-right:6px !important;min-width:0 !important}
+body #menu-main#menu-main .xm-pill b{font-size:clamp(.7rem,1.9dvh,.85rem) !important}
+</style>
 </body>
 </html>
