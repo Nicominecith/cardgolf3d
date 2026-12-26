@@ -14,6 +14,11 @@
   to = "/.netlify/functions/workshop"
   status = 200
 
+[[redirects]]
+  from = "/api/ranked/*"
+  to = "/.netlify/functions/ranked/:splat"
+  status = 200
+
 # Desktop-/Build-Dateien gehören nicht auf die Webseite
 [[redirects]]
   from = "/main.js"
