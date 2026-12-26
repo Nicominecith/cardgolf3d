@@ -22,8 +22,7 @@
       "Sounds/**/*",
       "Fonts/**/*",
       "controls/**/*",
-      "build/**/*",
-      "schach/**/*"
+      "build/**/*"
     ],
     "win": {
       "target": [
