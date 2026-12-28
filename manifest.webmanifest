@@ -1,6 +1,6 @@
 {
-  "name": "CardGolf 3D",
-  "short_name": "CardGolf",
+  "name": "CardCollection",
+  "short_name": "CardCollection",
   "description": "Mini-Golf im Karton-Look – Kampagne, Zufallslevel, Workshop und Online-Multiplayer.",
   "start_url": "./index.html",
   "scope": "./",

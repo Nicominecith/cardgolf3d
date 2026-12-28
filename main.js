@@ -5,7 +5,7 @@ function createWindow() {
   const win = new BrowserWindow({
     width: 1920,
     height: 1080,
-    title: "CardGolf 3D",
+    title: "CardCollection",
     fullscreen: false,
     center: true,
     autoHideMenuBar: true,

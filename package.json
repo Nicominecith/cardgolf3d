@@ -10,12 +10,15 @@
   },
   "build": {
     "appId": "com.nicominecit.cardgolf3d",
-    "productName": "CardGolf 3D",
+    "productName": "CardCollection",
     "copyright": "Copyright © 2026 Nicominecit",
     "files": [
       "applogoremoved.png",
       "applogo.png",
       "index.html",
+      "hub.js",
+      "cardschach-logo.png",
+      "cardschach-tab.png",
       "main.js",
       "icon.ico",
       "three.min.js",
@@ -38,7 +41,7 @@
       "installerIcon": "icon.ico",
       "uninstallerIcon": "icon.ico",
       "createDesktopShortcut": "always",
-      "shortcutName": "CardGolf 3D"
+      "shortcutName": "CardCollection"
     },
     "directories": {
       "output": "dist",
@@ -50,6 +53,6 @@
     "electron-builder": "^24.13.3"
   },
   "dependencies": {
-    "@netlify/blobs": "^8.1.0"
+    "@netlify/blobs": "^10.0.0"
   }
 }
